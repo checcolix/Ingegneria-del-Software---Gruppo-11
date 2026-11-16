@@ -1,7 +1,10 @@
-# Ingegneria del Software
+# Ingegneria del Software UNISA DIEM a.a 2026/2027
 **Corso di Laurea in Ingegneria Informatica**  
-P. Ritrovato – N. Capuano  
-DIEM – Università di Salerno
+Gruppo 11 - Membri:
+* Annecchiarico Francesco 0612710933 
+* Bonito Francesco 0612710265
+* Bruno Alessio 0612710203
+* Centore Sebastiano 0612710202
 
 ---
 
