@@ -1,6 +1,5 @@
 # Ingegneria del Software
 **Corso di Laurea in Ingegneria Informatica**  
-*Lezione 22 - Project Assignment*  
 P. Ritrovato – N. Capuano  
 DIEM – Università di Salerno
 
