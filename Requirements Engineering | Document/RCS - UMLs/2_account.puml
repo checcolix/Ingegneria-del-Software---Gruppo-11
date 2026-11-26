@@ -1,0 +1,27 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+
+actor "Utente" as User
+
+rectangle "Sistema Gestione Aule e Prenotazioni Dipartimentali" {
+
+  package "Gestione Account" {
+    usecase "VisualizzazioneDatiAccount" as UC_ViewAcc
+    usecase "ModificaNomeCognome" as UC_ModName
+    usecase "ModificaEmail" as UC_ModEmail
+    usecase "CambioPassword" as UC_ChgPwd
+  }
+}
+
+User --> UC_ModName
+User --> UC_ModEmail
+User --> UC_ChgPwd
+
+UC_ModName ..> UC_ViewAcc : <<include>>
+UC_ModEmail ..> UC_ViewAcc : <<include>>
+UC_ChgPwd ..> UC_ViewAcc : <<include>>
+
+@enduml

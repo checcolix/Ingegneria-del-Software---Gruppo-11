@@ -1,0 +1,30 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+
+actor "Utente" as User
+
+rectangle "Sistema Gestione Aule e Prenotazioni Dipartimentali" {
+
+  package "Gestione Prenotazioni" {
+    usecase "InserimentoPrenotazione" as UC_InsPren
+    usecase "Cancellazione Prenotazione" as UC_DelPren
+    usecase "ModificaPrenotazione" as UC_ModPren
+    usecase "VisualizzazionePrenotazioni" as UC_ViewPren
+    usecase "RicercaPrenotazioni" as UC_SearchPren
+  }
+}
+
+User --> UC_InsPren
+User --> UC_DelPren
+User --> UC_ModPren
+User --> UC_ViewPren
+User --> UC_SearchPren
+
+UC_DelPren ..> UC_ViewPren : <<include>>
+UC_ModPren ..> UC_ViewPren : <<include>>
+UC_SearchPren ..> UC_ViewPren : <<extend>>
+
+@enduml

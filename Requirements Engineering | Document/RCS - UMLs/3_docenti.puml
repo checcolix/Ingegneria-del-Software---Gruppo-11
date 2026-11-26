@@ -1,0 +1,30 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+
+actor "Utente" as User
+
+rectangle "Sistema Gestione Aule e Prenotazioni Dipartimentali" {
+
+  package "Gestione Docenti" {
+    usecase "InserimentoDocente" as UC_InsDoc
+    usecase "CancellazioneDocente" as UC_DelDoc
+    usecase "ModificaDocente" as UC_ModDoc
+    usecase "VisualizzazioneDocenti" as UC_ViewDoc
+    usecase "RicercaDocenti" as UC_SearchDoc
+  }
+}
+
+User --> UC_InsDoc
+User --> UC_DelDoc
+User --> UC_ModDoc
+User --> UC_ViewDoc
+User --> UC_SearchDoc
+
+UC_DelDoc ..> UC_ViewDoc : <<include>>
+UC_ModDoc ..> UC_ViewDoc : <<include>>
+UC_SearchDoc ..> UC_ViewDoc : <<extend>>
+
+@enduml

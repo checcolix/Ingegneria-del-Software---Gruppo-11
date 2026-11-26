@@ -1,0 +1,97 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+
+' Definizione degli Attori
+actor "UtenteNonRegistrato" as Unreg
+actor "Utente" as User
+
+rectangle "Sistema Gestione Aule e Prenotazioni Dipartimentali" {
+
+  package "Autenticazione & Registrazione" {
+    usecase "Registrazione" as UC_Reg
+    usecase "Login" as UC_Login
+    usecase "Logout" as UC_Logout
+  }
+
+  package "Gestione Account" {
+    usecase "Visualizzazione Dati Account" as UC_ViewAcc
+    usecase "ModificaNomeCognome" as UC_ModName
+    usecase "ModificaEmail" as UC_ModEmail
+    usecase "CambioPassword" as UC_ChgPwd
+  }
+
+  package "Gestione Docenti" {
+    usecase "InserimentoDocente" as UC_InsDoc
+    usecase "CancellazioneDocente" as UC_DelDoc
+    usecase "ModificaDocente" as UC_ModDoc
+    usecase "Visualizzazione Docenti" as UC_ViewDoc
+    usecase "Ricerca Docenti" as UC_SearchDoc
+  }
+
+  package "Gestione Aule" {
+    usecase "InserimentoAula" as UC_InsAula
+    usecase "CancellazioneAula" as UC_DelAula
+    usecase "Modifica Aula" as UC_ModAula
+    usecase "VisualizzazioneAule" as UC_ViewAula
+    usecase "RicercaAule" as UC_SearchAula
+  }
+
+  package "Gestione Prenotazioni" {
+    usecase "InserimentoPrenotazione" as UC_InsPren
+    usecase "Cancellazione Prenotazione" as UC_DelPren
+    usecase "ModificaPrenotazione" as UC_ModPren
+    usecase "Visualizzazione Prenotazioni" as UC_ViewPren
+    usecase "Ricerca Prenotazioni" as UC_SearchPren
+  }
+}
+
+' ASSOCIAZIONI ATTORI - CASI D'USO
+
+Unreg --> UC_Reg
+User --> UC_Login
+User --> UC_Logout
+
+User --> UC_ModName
+User --> UC_ModEmail
+User --> UC_ChgPwd
+
+User --> UC_InsDoc
+User --> UC_DelDoc
+User --> UC_ModDoc
+User --> UC_ViewDoc
+User --> UC_SearchDoc
+
+User --> UC_InsAula
+User --> UC_DelAula
+User --> UC_ModAula
+User --> UC_ViewAula
+User --> UC_SearchAula
+
+User --> UC_InsPren
+User --> UC_DelPren
+User --> UC_ModPren
+User --> UC_ViewPren
+User --> UC_SearchPren
+
+' RELAZIONI TRA CASI D'USO
+
+UC_ModName ..> UC_ViewAcc : <<include>>
+UC_ModEmail ..> UC_ViewAcc : <<include>>
+UC_ChgPwd ..> UC_ViewAcc : <<include>>
+
+UC_DelDoc ..> UC_ViewDoc : <<include>>
+UC_ModDoc ..> UC_ViewDoc : <<include>>
+UC_SearchDoc ..> UC_ViewDoc : <<extend>>
+
+UC_DelAula ..> UC_ViewAula : <<include>>
+UC_ModAula ..> UC_ViewAula : <<include>>
+UC_SearchAula ..> UC_ViewAula : <<extend>>
+
+UC_DelPren ..> UC_ViewPren : <<include>>
+UC_ModPren ..> UC_ViewPren : <<include>>
+UC_SearchPren ..> UC_ViewPren : <<extend>>
+
+@enduml
