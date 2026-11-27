@@ -20,5 +20,11 @@ import java.sql.SQLException;
  * @version 1.0
  */
 public class Database {
+    private static final String URL =
+        "";
+    private static final String USER = "";
+    private static final String PASSWORD = "";
     
+    private static Database istanza;
+    private Connection connection;
 }
