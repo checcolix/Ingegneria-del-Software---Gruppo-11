@@ -9,9 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- *
- * @author ALESSIO BRUNO
+ * @brief Rappresenta un docente del dipartimento.
  */
+
+
 public class Docente extends Persona{
     private String dipartimento;
     private List<String> corsiSostenuti;
@@ -52,6 +53,11 @@ public class Docente extends Persona{
     public boolean removeCorso(String corso) {
         return corsiSostenuti.remove(corso); 
     }
+    
+    /**
+     * Scelta progettuale: Override di setEmail che lancia eccezione.
+     * Impedisce la modifica dell'email istituzionale univoca anche in caso di upcast a Persona. 
+     */
     
     @Override
     public void setEmail(String emailDocente){
