@@ -25,6 +25,30 @@ public class Database {
     private static final String USER = "";
     private static final String PASSWORD = "";
     
-    private static Database istanza;
-    private Connection connection;
+    private final static Database istanza;
+    private final Connection connection;
+    
+    /**
+    * @brief Costrutture di default della classe
+    * 
+    * Tale costruttore è dichiarato private, così da poter realizzare un singleton. Al suo interno si invoca il metodo che inizializza la connessione al database
+    * 
+    * @return l'oggetto di tipo database
+    */
+    private Database() {
+	}
+    
+    public static Database getInstance() {
+        return istanza;
+    }
+    public Connection getConnection() {
+        return connection;
+    }
+    public void initDatabase() {
+        return;
+    }
+    public void chiudiConnessione() {
+        return;
+    }
+    
 }
