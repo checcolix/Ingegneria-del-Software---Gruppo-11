@@ -15,9 +15,17 @@ public class Operatore extends Persona {
     private final String tokenAccount;
     private String password;
     
-    public Operatore(String nome, String cognome, String email, String tokenAccount, String password){
+    //Costruttore per prima registrazione
+    public Operatore(String nome, String cognome, String email, String password){
         super(nome, cognome, email);
         this.tokenAccount = UUID.randomUUID().toString(); ;
+        this.password = password;
+    }
+    
+    //Costruttore che permette di ricostruire l'oggetto esatto preservando l'identificativo originale
+    public Operatore (String tokenAccount, String nome, String cognome, String email, String password){
+        super(nome, cognome,email);
+        this.tokenAccount = tokenAccount;
         this.password = password;
     }
     
