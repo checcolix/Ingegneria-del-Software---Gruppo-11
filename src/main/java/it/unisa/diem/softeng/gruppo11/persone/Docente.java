@@ -5,10 +5,57 @@
  */
 package it.unisa.diem.softeng.gruppo11.persone;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  *
  * @author ALESSIO BRUNO
  */
-public class Docente {
+public class Docente extends Persona{
+    private String dipartimento;
+    private List<String> corsiSostenuti;
+    private String emailDocente;
     
+    public Docente(String nome, String cognome, String email, String dipartimento, ArrayList corsiSostenuti){
+        super(nome, cognome, email);
+        this.dipartimento = dipartimento;
+        this.corsiSostenuti = new ArrayList<>();
+    }
+ 
+//    --------Getter & Setter---------
+    public String getDipartimento(){
+        return this.dipartimento;
+    }
+    
+    public void setDipartimento(String dipartimento){
+        this.dipartimento = dipartimento;
+    }
+    
+    public List<String> getCorsiSostenuti(){
+        return corsiSostenuti;
+    }
+    
+    public void setCorsiSostenuti(ArrayList<String> corsiSostenuti){
+        this.corsiSostenuti = corsiSostenuti;
+    }
+    
+    public boolean addCorso(String corso) { 
+        if (corso != null && !corsiSostenuti.contains(corso)) { 
+            corsiSostenuti.add(corso);
+            return true;
+        }else{
+            return false;
+        } 
+    }
+    
+    public boolean removeCorso(String corso) {
+        return corsiSostenuti.remove(corso); 
+    }
+    
+    @Override
+    public void setEmail(String emailDocente){
+        this.emailDocente = emailDocente;
+    }
+            
 }
