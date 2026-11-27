@@ -3,8 +3,9 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package it.unisa.diem.softeng.gruppo11.GestioneSpazi;
+package it.unisa.diem.softeng.gruppo11.gestionespazi;
 
+import it.unisa.diem.softeng.gruppo11.gestionespazi.Aula;
 import java.time.LocalDateTime;
 
 /**

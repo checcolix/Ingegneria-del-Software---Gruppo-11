@@ -4,6 +4,7 @@
  * and open the template in the editor.
  */
 package it.unisa.diem.softeng.gruppo11.elenchi;
+import it.unisa.diem.softeng.gruppo11.gestionespazi.Aula;
 import it.unisa.diem.softeng.gruppo11.*;
 /**
  *
