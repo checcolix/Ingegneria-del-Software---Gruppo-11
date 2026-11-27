@@ -4,11 +4,15 @@
  * and open the template in the editor.
  */
 package it.unisa.diem.softeng.gruppo11.elenchi;
-
+import java.util.*;
 /**
  *
  * @author sebastiano
  */
 public abstract class Elenco<T> {
+    private Map<String, T> elenco;
+    
+    public Elenco(){
+    }
     
 }
