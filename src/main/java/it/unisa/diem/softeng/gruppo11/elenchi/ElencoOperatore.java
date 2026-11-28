@@ -19,25 +19,36 @@ public class ElencoOperatore extends Elenco<Operatore> {
         super(repository);
     }
 
-    @Override
-    protected String getId(Operatore elemento){
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
-
     public List<Aula> cercaPerCapienza(int capienzaMinima){
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
-
+    /**
+     * 
+     * @param elemento 
+     * @brief aggiunge l'operatore all'elenco al RunTime e alla repository ai fini della memorizzazione
+     * @post l'operatore viene aggiunto all'elenco esterno e all'elenco interno
+     */
     @Override
     public void aggiungi(Operatore elemento) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
-
+    
+    /**
+     * 
+     * @param elemento 
+     * @brief elimina l'operatore dall'elenco al RunTime e dalla repository ai fini della memorizzazione
+     * @post l'operatore viene eliminato dall'elenco esterno e dall'elenco interno
+     */
     @Override
     public void elimina(Operatore elemento) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
-
+    
+    /**
+     * @brief popola la lista con gli operatori ottenuti mediante l'interfaccia repository
+     * @return la lista popolata con gli operatori ottenuti dall'interfaccia repository
+     *
+     */
     @Override
     public List<Operatore> getElementi() {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
@@ -45,3 +56,9 @@ public class ElencoOperatore extends Elenco<Operatore> {
 
     
 }
+
+    
+    
+    
+    
+    
