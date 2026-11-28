@@ -6,6 +6,7 @@
 package it.unisa.diem.softeng.gruppo11.gestionespazi;
 
 import it.unisa.diem.softeng.gruppo11.gestionespazi.Aula;
+import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.time.LocalDateTime;
 
 /**

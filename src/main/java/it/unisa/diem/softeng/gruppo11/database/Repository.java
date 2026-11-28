@@ -9,6 +9,6 @@ package it.unisa.diem.softeng.gruppo11.database;
  *
  * @author francescob
  */
-public class Repository {
+public class Repository<T> {
     
 }
