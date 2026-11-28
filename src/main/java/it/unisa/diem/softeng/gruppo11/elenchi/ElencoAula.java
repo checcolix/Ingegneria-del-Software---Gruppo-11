@@ -11,6 +11,7 @@ import java.util.List;
 /**
  *
  * @author sebastiano
+ * @brief specializzazione della classe elenco, modella una collezione di aule che interagisce con la repository mediante il reference alla medesima interfaccia
  */
 public class ElencoAula extends Elenco<Aula> {
 
@@ -24,11 +25,6 @@ public class ElencoAula extends Elenco<Aula> {
     }
 
     public List<Aula> cercaPerCapienza(int capienzaMinima){
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
-
-    @Override
-    public void popolaFiltri() {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 

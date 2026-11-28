@@ -26,7 +26,7 @@ public abstract class Elenco<T> {
         this.repository=repository;
         this.elementi = new HashMap<>();
     }
-
+    
     public abstract void aggiungi(T elemento);
 
     public abstract void elimina(T elemento);

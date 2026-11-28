@@ -11,6 +11,7 @@ import java.util.*;
 /**
  *
  * @author sebastiano
+ * @brief specializzazione della classe elenco, modella una collezione di docenti che interagisce con la repository mediante il reference alla medesima interfaccia
  */
 public abstract class ElencoDocente extends Elenco<Docente>{
     
