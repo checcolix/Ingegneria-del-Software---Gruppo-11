@@ -18,7 +18,7 @@ public class Operatore extends Persona {
     //Costruttore per prima registrazione
     public Operatore(String nome, String cognome, String email, String password){
         super(nome, cognome, email);
-        this.tokenAccount = UUID.randomUUID().toString(); ;
+        this.tokenAccount = UUID.randomUUID().toString();
         this.password = password;
     }
     

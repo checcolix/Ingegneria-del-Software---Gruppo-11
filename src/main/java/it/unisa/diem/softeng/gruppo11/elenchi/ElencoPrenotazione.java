@@ -33,11 +33,6 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
     }
 
     @Override
-    public void popolaFiltri() {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
-
-    @Override
     public void aggiungi(Prenotazione elemento) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
