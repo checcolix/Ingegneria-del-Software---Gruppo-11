@@ -19,6 +19,8 @@ public class Aula {
     private int capienza;
     private boolean elettrificata;
     
+    //costruttore
+    
     public Aula (String codice, String nome, String edificio, int piano, int capienza, boolean elettrificata){
         this.codice = codice;
         this.nome = nome;
