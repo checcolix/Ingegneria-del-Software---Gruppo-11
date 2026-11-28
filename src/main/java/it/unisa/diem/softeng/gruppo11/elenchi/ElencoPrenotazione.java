@@ -11,6 +11,7 @@ import java.util.*;
 /**
  *
  * @author sebastiano
+ * @brief specializzazione della classe elenco, modella una collection di prenotazioni che interagisce con la repository mediante il reference alla medesima interfaccia
  */
 public class ElencoPrenotazione extends Elenco<Prenotazione> {
 
@@ -28,11 +29,6 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
     }
 
     public List<Prenotazione> cercaPerAula(Aula aula){
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
-
-    @Override
-    public void popolaFiltri() {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 

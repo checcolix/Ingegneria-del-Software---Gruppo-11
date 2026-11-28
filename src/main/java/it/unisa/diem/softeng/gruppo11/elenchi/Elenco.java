@@ -8,7 +8,15 @@ import java.util.*;
 import it.unisa.diem.softeng.gruppo11.database.*;
 /**
  *
+ * 
  * @author sebastiano
+ */
+
+/**
+ * 
+ * @author sebastiano
+ * @brief Classe astratta che modella un generico elenco che può scambiare elementi della classe T mediante l'interfaccia repository, modella quindi una collection di T  
+ * @param <T> 
  */
 public abstract class Elenco<T> {
     protected final Repository<T> repository;
@@ -18,9 +26,7 @@ public abstract class Elenco<T> {
         this.repository=repository;
         this.elementi = new HashMap<>();
     }
-
-    public abstract void popolaFiltri();
-
+    
     public abstract void aggiungi(T elemento);
 
     public abstract void elimina(T elemento);

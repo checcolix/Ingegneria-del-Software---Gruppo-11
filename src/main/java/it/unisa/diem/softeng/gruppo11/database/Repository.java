@@ -4,11 +4,17 @@
  * and open the template in the editor.
  */
 package it.unisa.diem.softeng.gruppo11.database;
-
+import java.util.*;
 /**
  *
  * @author francescob
+ * @param <T>
  */
-public class Repository<T> {
+public interface Repository<T> {
     
+    List<T> caricaTutti();
+
+    void salva(T elemento);
+
+    void elimina(String id);
 }
