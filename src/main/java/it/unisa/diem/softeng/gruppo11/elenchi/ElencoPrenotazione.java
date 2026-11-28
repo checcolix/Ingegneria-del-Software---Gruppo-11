@@ -11,6 +11,7 @@ import java.util.*;
 /**
  *
  * @author sebastiano
+ * @brief specializzazione della classe elenco, modella una collection di prenotazioni che interagisce con la repository mediante il reference alla medesima interfaccia
  */
 public class ElencoPrenotazione extends Elenco<Prenotazione> {
 

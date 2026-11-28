@@ -60,8 +60,8 @@ public class Docente extends Persona{
      */
     
     @Override
-    public void setEmail(String emailDocente){
-        this.emailDocente = emailDocente;
+    public void setEmail(String emailDocente) throws IllegalStateException{
+        throw new IllegalStateException("Non è possibile modificare la mail di un docente");
     }
             
 }
