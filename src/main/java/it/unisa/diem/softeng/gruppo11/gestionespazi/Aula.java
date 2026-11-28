@@ -53,4 +53,30 @@ public class Aula {
     public boolean getElettrificata (){
         return this.elettrificata;
     }
+
+    //metodi setter
+
+    public void setCodice(String codice){
+        this.codice = codice;
+    }
+
+    public void setNome (String nome){
+        this.nome = nome;
+    }
+
+    public void setEdificio (String edificio){
+        this.edificio = edificio;
+    }
+
+    public void setPiano (int piano){
+        this.piano = piano;
+    }
+
+    public void setCapienza (int capienza){
+        this.capienza = capienza;
+    }
+
+    public void setElettrificata (boolean elettrificata){
+        this.elettrificata = elettrificata;
+    }
 }
