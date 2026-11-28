@@ -52,13 +52,12 @@ public class OperatoreRepository implements Repository<Operatore>{
     }
     
     /**
-     * 
-     * @param filtro , una stringa opportunamente costruita per effettuare una query al database
-     * @return una lista di tutti gli elementi prelevati dalla query inviata al database
-     * @throws DatabaseException in caso di errore di comunicazione da e per il database
-     */
+    * @param campo nome del campo di dominio su cui filtrare
+    * @param valore valore da cercare
+    * @return gli elementi che corrispondono al filtro
+    */
     @Override
-    public List<Operatore> scaricaConFiltro(String filtro )throws DatabaseException{
+    public List<Operatore> scaricaConFiltro(String filtro , String valore) throws DatabaseException{
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
     

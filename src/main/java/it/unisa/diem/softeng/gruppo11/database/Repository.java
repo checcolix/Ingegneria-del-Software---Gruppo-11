@@ -21,11 +21,11 @@ public interface Repository<T> {
     
     
     /**
-     * @brief la funzione preleva dalla memoria una lista di elementi di tipo T che rispettano una proprietà espressa mediante il parametro di input
-     * @return una lista contenente gli elementi filtrati
-     * @param[in] filtro , stringa opportunamente costruita, il cui formato è definito nelle classi che lo implementano che serve a dare in input alla funzione un criterio di selezione
-     */
-    List<T> scaricaConFiltro(String filtro);
+        * @param campo nome del campo di dominio su cui filtrare (es. "cognome", "email")
+        * @param valore valore da cercare
+        * @return gli elementi che corrispondono al filtro
+    */
+    List<T> scaricaConFiltro(String campo, String valore);
     
     
     /**
