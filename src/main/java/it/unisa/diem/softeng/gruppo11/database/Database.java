@@ -1,7 +1,18 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file Database.java
+ * @brief Gestisce la connessione al database PostgreSQL.
+ *
+ * Questa classe si occupa di stabilire, mantenere e chiudere
+ * la connessione al database utilizzato dall'applicazione
+ * per la gestione e la visualizzazione degli elementi.
+ *
+ * La classe implementa il pattern Singleton, garantendo
+ * l'esistenza di una sola istanza condivisa.
+ *
+ * @author Francesco Bonito
+ * @date 27 November 2026
+ * @version 1.0
+ *
  */
 package it.unisa.diem.softeng.gruppo11.database;
 
@@ -10,15 +21,168 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 /**
- * @file Database.java
- * @brief Questa classe si occupa dell'implementazione di un database per la gestione e la visualizzazione degli elementi
- * 
- * Essa è progettata come un singleton, al fine di istanziare dall'interno un solo oggetto. Ha lo scopo di aprire e chiudere la connessione con un database
- * 
- * @author francescob
- * @date November 27, 2026
- * @version 1.0
+ * @brief Gestisce la connessione al database PostgreSQL.
+ *
+ * La classe implementa il pattern Singleton, impedendo
+ * la creazione di più istanze e centralizzando la gestione
+ * della connessione al database.
+ *
+ * @invariant Esiste una sola istanza condivisa della classe Database.
+ *
+ * @see java.sql.Connection
+ * @see java.sql.DriverManager
  */
 public class Database {
-    
+
+    /**
+     * @brief URL di connessione al database PostgreSQL.
+     */
+    private static final String URL = "";
+
+    /**
+     * @brief Nome dell'utente PostgreSQL utilizzato per autenticarsi al database.
+     */
+    private static final String USER = "";
+
+    /**
+     * @brief Password dell'utente PostgreSQL utilizzata per l'autenticazione.
+     */
+    private static final String PASSWORD = "";
+
+    /**
+     * @brief Unica istanza della classe Database.
+     *
+     * Viene creata internamente alla classe e condivisa
+     * attraverso il metodo getInstance().
+     *
+     * @see #getInstance()
+     */
+    private static final Database istanza = new Database();
+
+    /**
+     * @brief Riferimento alla connessione JDBC con PostgreSQL.
+     *
+     * Mantiene il riferimento all'oggetto Connection utilizzato
+     * dall'applicazione per comunicare con il database.
+     *
+     * Il valore è null quando non è stata ancora stabilita
+     * una connessione oppure quando questa è stata chiusa.
+     *
+     * @see java.sql.Connection
+     * @see #initDatabase()
+     * @see #chiudiConnessione()
+     */
+    private Connection connection;
+
+    /**
+     * @brief Costruttore privato della classe Database.
+     *
+     * Impedisce la creazione diretta di istanze dall'esterno,
+     * consentendo l'implementazione del pattern Singleton.
+     *
+     * Durante la costruzione viene inizializzata la connessione
+     * al database PostgreSQL tramite il metodo initDatabase().
+     *
+     * @post Viene inizializzata l'unica istanza della classe Database
+     *       e viene tentata l'apertura della connessione al database.
+     *
+     * @throws RuntimeException Se si verifica un errore durante
+     *         l'inizializzazione della connessione.
+     *
+     * @see #istanza
+     * @see #getInstance()
+     * @see #initDatabase()
+     */
+    private Database() {
+    }
+
+    /**
+     * @brief Restituisce l'unica istanza della classe Database.
+     *
+     * Permette di accedere all'istanza condivisa della classe,
+     * senza crearne di nuove.
+     *
+     * @post Viene restituita l'unica istanza della classe Database.
+     * @return L'unica istanza della classe Database.
+     *
+     * @see #istanza
+     * @see #Database()
+     */
+    public static Database getInstance() {
+        return istanza;
+    }
+
+    /**
+     * @brief Restituisce il riferimento alla connessione JDBC.
+     *
+     * Permette di accedere alla connessione attualmente
+     * memorizzata nell'attributo connection.
+     *
+     * @pre La connessione deve essere stata inizializzata.
+     * @post Viene restituito il riferimento alla connessione corrente.
+     *
+     * @return L'oggetto Connection utilizzato per comunicare con PostgreSQL.
+     *
+     * 
+     *
+     * @see #connection
+     * @see #initDatabase()
+     */
+    public Connection getConnection() {
+        return connection;
+    }
+
+    /**
+     * @brief Inizializza la connessione al database PostgreSQL.
+     *
+     * Utilizza DriverManager e JDBC per stabilire una connessione
+     * con il database, utilizzando URL, USER e PASSWORD.
+     *
+     * La connessione stabilita viene memorizzata nell'attributo
+     * connection e può essere successivamente recuperata tramite
+     * il metodo getConnection().
+     *
+     * Se la connessione esiste già ed è attiva, non viene
+     * aperta una nuova connessione.
+     *
+     * @pre URL, USER e PASSWORD devono essere configurati correttamente.
+     * @post Se l'operazione termina correttamente, connection
+     *       contiene il riferimento alla connessione attiva.
+     *
+     * @throws SQLException Se si verifica un errore durante
+     *         l'apertura o il controllo della connessione.
+     *
+     * @see java.sql.DriverManager#getConnection(String, String, String)
+     * @see java.sql.Connection
+     * @see #connection
+     * @see #getConnection()
+     * @see #chiudiConnessione()
+     */
+    private void initDatabase() throws SQLException {
+
+    }
+
+    /**
+     * @brief Chiude la connessione al database PostgreSQL.
+     *
+     * Utilizza il metodo close() dell'oggetto Connection
+     * per terminare la connessione JDBC con il database.
+     *
+     * Dopo la chiusura, il riferimento connection viene
+     * impostato a null.
+     *
+     * @pre La connessione deve essere inizializzata e aperta.
+     * @post La connessione viene chiusa e connection viene
+     *       impostato a null.
+     *
+     * @throws SQLException Se si verifica un errore durante
+     *         la chiusura della connessione.
+     *
+     * @see java.sql.Connection#close()
+     * @see #connection
+     * @see #initDatabase()
+     */
+    public void chiudiConnessione() throws SQLException {
+        connection = null;
+    }
 }
