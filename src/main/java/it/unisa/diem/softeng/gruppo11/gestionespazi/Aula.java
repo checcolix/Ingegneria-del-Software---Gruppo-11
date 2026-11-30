@@ -38,7 +38,21 @@ public class Aula {
     private int capienza;
     private boolean elettrificata;
     
-    //costruttore
+    /* @brief Costruttore della classe Aula.
+     *
+     * @param codice Identificativo univoco dell'aula.
+     * @param nome Nome dell'aula.
+     * @param edificio Edificio in cui si trova l'aula.
+     * @param piano Piano dell'edificio in cui si trova l'aula.
+     * @param capienza Numero massimo di persone che l'aula può contenere.
+     * @param elettrificata Indica se l'aula è elettrificata o meno.
+     *
+     * @pre Il codice deve essere univoco per ogni aula.
+     * @post Viene creata un'istanza della classe Aula con i parametri forniti.
+     *
+     * @throws IllegalArgumentException Se il codice non è univoco o se i parametri non sono validi. 
+    
+    */
     
     public Aula (String codice, String nome, String edificio, int piano, int capienza, boolean elettrificata){
         this.codice = codice;
@@ -71,7 +85,7 @@ public class Aula {
         return this.capienza;
     }
     
-    public boolean getElettrificata (){
+    public boolean isElettrificata (){
         return this.elettrificata;
     }
 
