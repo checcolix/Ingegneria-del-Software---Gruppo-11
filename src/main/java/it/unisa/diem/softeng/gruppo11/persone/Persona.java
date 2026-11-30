@@ -1,29 +1,50 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file Persona.java
+ * @brief Definizione della classe astratta Persona.
+ *
+ * Il file contiene l'implementazione della classe astratta Persona, che
+ * rappresenta il modello di base delle entità personali coinvolte nel sistema.
+ * Definisce gli attributi anagrafici e di contatto comuni alle relative
+ * specializzazioni, fornendo metodi per la gestione e l'aggiornamento
+ * delle informazioni personali.
+ *
+ *
+ * @author Alessio Bruno
+ * @date 30 November 2026
+ * @version 1.1
  */
+
 package it.unisa.diem.softeng.gruppo11.persone;
 
 import java.util.Objects;
 
 /**
- * @file Persona.java
- * @brief Definizione della classe astratta Persona.
- * 
- * Contiene la rappresentazione di base delle entità personali coinvolte nel sistema
- * (come Docenti e Operatori), incapsulando i dati anagrafici comuni e la logica
- * di uguaglianza basata sull'indirizzo email.
- */
-
-/**
  * @brief Classe astratta che modella una generica persona nel sistema.
- * 
- * Fornisce gli attributi e i metodi fondamentali condivisi da tutte le specializzazioni
- * di persona (nome, cognome ed email), definendo il contratto base per la gestione
- * dell'identità tramite l'indirizzo email.
- * 
- * @author ALESSIO BRUNO
+ *
+ * La classe Persona costituisce la struttura di base per la rappresentazione
+ * delle entità personali del sistema e fornisce gli attributi e le operazioni
+ * comuni alle classi che la estendono.
+ *
+ * Incapsula le informazioni anagrafiche e di contatto attraverso tre attributi:
+ * nome, cognome ed email. Mette a disposizione appositi metodi getter e setter
+ * per accedere e aggiornare tali informazioni.
+ *
+ * Definisce inoltre una logica di uguaglianza attraverso la ridefinizione
+ * dei metodi equals() e hashCode(). Due istanze sono considerate uguali
+ * se appartengono alla stessa classe concreta e possiedono lo stesso
+ * indirizzo email. Il codice hash viene calcolato utilizzando esclusivamente
+ * l'indirizzo email, mantenendo la coerenza con il criterio di uguaglianza
+ * adottato.
+ *
+ * Essendo una classe astratta, Persona non può essere istanziata direttamente,
+ * ma viene utilizzata come superclasse per le diverse tipologie di persone
+ * rappresentate nel sistema.
+ *
+ * @author Alessio Bruno
+ * @date 30 November 2026
+ * @version 1.1
+ *
+ * @see Objects
  */
 public abstract class Persona {
     

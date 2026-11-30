@@ -1,29 +1,59 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file Operatore.java
+ * @brief Definizione della classe Operatore, specializzazione della classe Persona.
+ *
+ * Il file contiene l'implementazione della classe Operatore, che rappresenta un
+ * operatore di segreteria abilitato all'accesso al sistema. La classe estende
+ * Persona, ereditandone i dati anagrafici e l'indirizzo email, e introduce
+ * gli attributi necessari alla gestione dell'account e all'autenticazione.
+ *
+ * In particolare, prevede un token identificativo univoco e immutabile,
+ * generato automaticamente mediante UUID oppure acquisito durante la
+ * ricostruzione di un account esistente, e una password modificabile
+ * utilizzata per le credenziali di accesso.
+ *
+ * @author Alessio Bruno
+ * @date 30 November 2026
+ * @version 1.1
  */
+
 package it.unisa.diem.softeng.gruppo11.persone;
 
 import java.util.UUID;
-
 /**
- * @file Operatore.java
- * @brief Definizione della classe Operatore, specializzazione di Persona.
- * 
- * Contiene l'implementazione della classe che modella un operatore di segreteria
- * abilitato alla gestione del sistema, includendo un token identificativo univoco
- * immutabile e le credenziali di accesso (password).
+ * Importa la classe UUID del package java.util, utilizzata per generare
+ * identificativi univoci universali. In particolare, consente di creare
+ * un token identificativo casuale mediante il metodo statico randomUUID(),
+ * utilizzato per identificare univocamente l'account di un operatore.
  */
 
 /**
  * @brief Rappresenta un operatore di segreteria del sistema.
- * 
- * Questa classe estende Persona per ereditare i dati anagrafici e l'indirizzo email,
- * aggiungendo un identificativo univoco di account (tokenAccount) generato automaticamente
- * alla registrazione e la password per l'autenticazione.
- * 
- * @author ALESSIO BRUNO
+ *
+ * La classe Operatore modella un utente abilitato alla gestione del sistema
+ * e costituisce una specializzazione della classe Persona, dalla quale eredita
+ * le informazioni anagrafiche e l'indirizzo email.
+ *
+ * Oltre agli attributi ereditati, gestisce un tokenAccount che identifica
+ * univocamente l'account dell'operatore e una password utilizzata per
+ * l'autenticazione.
+ *
+ * Il tokenAccount è dichiarato final, pertanto non può essere modificato
+ * dopo l'inizializzazione dell'istanza. La classe mette a disposizione due
+ * costruttori: il primo genera automaticamente un nuovo identificativo
+ * mediante UUID casuale, mentre il secondo consente di ricostruire un
+ * operatore esistente preservandone il token identificativo originale.
+ *
+ * La password, invece, può essere letta e aggiornata attraverso gli
+ * appositi metodi getter e setter. Il tokenAccount è accessibile
+ * esclusivamente in lettura.
+ *
+ * @author Alessio Bruno
+ * @date 30 November 2026
+ * @version 1.1
+ *
+ * @see Persona
+ * @see java.util.UUID
  */
 public class Operatore extends Persona {
     
@@ -46,6 +76,11 @@ public class Operatore extends Persona {
      */
     public Operatore(String nome, String cognome, String email, String password) {
         super(nome, cognome, email);
+        
+        
+        /*
+        Genera un UUID casuale e lo converte in Stringa per inizializzare il token identificativo dell'account.
+        */
         this.tokenAccount = UUID.randomUUID().toString();
         this.password = password;
     }

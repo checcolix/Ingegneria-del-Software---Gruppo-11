@@ -1,17 +1,38 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file ElencoOperatore.java
+ * @brief Gestisce una collezione di operatori sincronizzata con il meccanismo di persistenza.
+ *
+ * Questo file contiene la definizione di una classe specializzata
+ * per la gestione degli oggetti Operatore, che consente di organizzare
+ * gli operatori localmente e di interagire con il database.
+ *
+ * @author sebastiano
+ * @date 30 November 2026
+ * @version 1.1
+ *
  */
 package it.unisa.diem.softeng.gruppo11.elenchi;
 import it.unisa.diem.softeng.gruppo11.database.*;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.util.List;
+
 /**
+ * @brief Modella una collezione di operatori gestita attraverso un repository.
  *
- * @author sebastiano
- * @brief specializzazione della classe elenco, modella una collezione di aule che interagisce con la repository mediante il reference alla medesima interfaccia
+ * La classe ElencoOperatore specializza la classe astratta Elenco<Operatore>,
+ * definendo una struttura dedicata alla gestione degli oggetti Operatore.
+ *
+ * Consente di aggiungere ed eliminare operatori dalla collezione
+ * e di recuperare gli elementi presenti.
+ *
+ * Utilizza l'interfaccia Repository<Operatore> per interagire con
+ * il meccanismo di persistenza, mantenendo la gestione delle
+ * operazioni di memorizzazione separata dalla logica applicativa.
+ *
+ * @see Elenco
+ * @see Operatore
+ * @see Repository
  */
 public class ElencoOperatore extends Elenco<Operatore> {
 

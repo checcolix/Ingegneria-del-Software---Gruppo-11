@@ -1,17 +1,45 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file Prenotazione.java
+ * @brief Definisce la struttura e le caratteristiche di una prenotazione.
+ *
+ * Questo file contiene la definizione della classe Prenotazione,
+ * che modella una prenotazione relativa a un'aula e a un docente,
+ * specificando il tipo e la denominazione dell'attività,
+ * l'intervallo temporale previsto e il token dell'operatore
+ * che ha effettuato la prenotazione.
+ *
+ * @author Francesco Annecchiarico
+ * @date 30 November 2026
+ * @version 1.1
+ *
  */
 package it.unisa.diem.softeng.gruppo11.gestionespazi;
 
-import it.unisa.diem.softeng.gruppo11.gestionespazi.Aula;
+import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.time.LocalDateTime;
 
 /**
+ * @brief Modella una prenotazione associata a un'aula e a un docente.
  *
- * @author user
+ * La classe Prenotazione rappresenta una prenotazione di un'aula
+ * per lo svolgimento di una determinata attività, definendone
+ * le informazioni identificative, organizzative e temporali.
+ *
+ * Contiene gli attributi relativi all'identificativo univoco,
+ * all'aula prenotata, al docente associato, al tipo e alla
+ * denominazione dell'attività, alla data e all'ora di inizio
+ * e fine e al token dell'operatore che ha effettuato la prenotazione.
+ *
+ * Fornisce un costruttore per inizializzare una prenotazione,
+ * metodi getter per accedere ai suoi attributi e metodi setter
+ * per modificarne le caratteristiche, ad eccezione dell'identificativo,
+ * che viene definito come immutabile.
+ *
+ * @see Aula
+ * @see Docente
+ * @see TipoAttivita
+ * @see LocalDateTime
  */
 public class Prenotazione {
     private final String id;
