@@ -1,22 +1,3 @@
-/**
- * @file Operatore.java
- * @brief Definizione della classe Operatore, specializzazione della classe Persona.
- *
- * Il file contiene l'implementazione della classe Operatore, che rappresenta un
- * operatore di segreteria abilitato all'accesso al sistema. La classe estende
- * Persona, ereditandone i dati anagrafici e l'indirizzo email, e introduce
- * gli attributi necessari alla gestione dell'account e all'autenticazione.
- *
- * In particolare, prevede un token identificativo univoco e immutabile,
- * generato automaticamente mediante UUID oppure acquisito durante la
- * ricostruzione di un account esistente, e una password modificabile
- * utilizzata per le credenziali di accesso.
- *
- * @author Alessio Bruno
- * @date 30 November 2026
- * @version 1.1
- */
-
 package it.unisa.diem.softeng.gruppo11.persone;
 
 import java.util.UUID;

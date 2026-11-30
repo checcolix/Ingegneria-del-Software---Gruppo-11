@@ -1,23 +1,10 @@
-/**
- * @file Docente.java
- * @brief Definisce la struttura e le caratteristiche di un docente universitario.
- *
- * Questo file contiene la definizione della classe Docente,
- * che rappresenta un docente universitario e ne gestisce
- * le informazioni relative al dipartimento di appartenenza,
- * ai corsi sostenuti e all'indirizzo email istituzionale.
- *
- * @author Alessio Bruno
- * @date 30 November 2026
- * @version 1.1
- *
- */
 package it.unisa.diem.softeng.gruppo11.persone;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * @file Docente.java
  * @brief Modella un docente universitario specializzando la classe Persona.
  *
  * La classe Docente estende la classe Persona, ereditandone
@@ -35,6 +22,17 @@ import java.util.List;
  *
  * @see Persona
  * @see ArrayList
+ */
+
+
+/**
+ * @brief Rappresenta un docente del dipartimento universitario.
+ * 
+ * Questa classe estende Persona per riutilizzare i dati anagrafici di base e
+ * specializza il comportamento rendendo l'email istituzionale (identificativo univoco)
+ * non modificabile dopo la creazione.
+ * 
+ * @author ALESSIO BRUNO
  */
 public class Docente extends Persona{
     private String dipartimento;
