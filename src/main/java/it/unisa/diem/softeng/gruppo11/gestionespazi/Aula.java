@@ -1,24 +1,35 @@
-package it.unisa.diem.softeng.gruppo11.gestionespazi;
-/*
-* @file Aula.java
-* @brief Definizione della classe Aula
-*
-* Questa classe rappresenta un'aula all'interno di un edificio universitario, contenente informazioni come 
-* codice identificativo, nome, edificio, piano, capienza e se è elettrificata o meno.
-*
-* @author Annecchiarico
-* @date 30 November 2026
-* 
-*/
-
-/*
- * @brief Rappresenta un'aula all'interno di un edificio universitario.
- * 
- * La classe prevede che ci sia un codice identificativo univoco per ogni aula, al fine di evitare duplicati.
- * 
- * 
+/**
+ * @file Aula.java
+ * @brief Definisce la struttura e le caratteristiche di un'aula.
+ *
+ * Questo file contiene la definizione della classe Aula,
+ * che modella un'aula attraverso le sue caratteristiche
+ * identificative e strutturali, come il codice, il nome,
+ * l'edificio, il piano, la capienza e la disponibilità
+ * di collegamenti elettrici.
+ *
+ * @author Francesco Annecchiarico
+ * @date 30 November 2026
+ * @version 1.1
+ *
  */
+package it.unisa.diem.softeng.gruppo11.gestionespazi;
 
+/**
+ * @brief Modella un'aula e ne gestisce gli attributi descrittivi.
+ *
+ * La classe Aula rappresenta un'aula appartenente a un edificio
+ * e ne definisce le principali caratteristiche identificative
+ * e strutturali.
+ *
+ * Contiene gli attributi relativi al codice identificativo,
+ * al nome, all'edificio, al piano, alla capienza e alla
+ * presenza di collegamenti elettrici.
+ *
+ * Fornisce un costruttore per inizializzare un'aula e metodi
+ * getter e setter per accedere ai suoi attributi e modificarli.
+ *
+ */
 public class Aula {
     private String codice; //identificativo univoco
     private String nome;

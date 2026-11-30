@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.softeng.gruppo11.persone;
 
 import java.util.ArrayList;
@@ -10,11 +5,23 @@ import java.util.List;
 
 /**
  * @file Docente.java
- * @brief Definizione della classe Docente, specializzazione di Persona.
- * 
- * Contiene l'implementazione della classe che modella un docente universitario,
- * gestendo il dipartimento di afferenza, i corsi erogati e l'immutabilità
- * dell'indirizzo email istituzionale.
+ * @brief Modella un docente universitario specializzando la classe Persona.
+ *
+ * La classe Docente estende la classe Persona, ereditandone
+ * le informazioni anagrafiche e introducendo attributi specifici
+ * relativi al dipartimento di appartenenza, ai corsi sostenuti
+ * e all'indirizzo email istituzionale.
+ *
+ * Consente di gestire l'elenco dei corsi del docente attraverso
+ * operazioni di aggiunta e rimozione, evitando l'inserimento
+ * di corsi duplicati.
+ *
+ * Ridefinisce inoltre il metodo setEmail della superclasse
+ * per impedire la modifica dell'indirizzo email istituzionale,
+ * utilizzato come identificativo del docente.
+ *
+ * @see Persona
+ * @see ArrayList
  */
 
 
@@ -24,6 +31,8 @@ import java.util.List;
  * Questa classe estende Persona per riutilizzare i dati anagrafici di base e
  * specializza il comportamento rendendo l'email istituzionale (identificativo univoco)
  * non modificabile dopo la creazione.
+ * 
+ * @author ALESSIO BRUNO
  */
 public class Docente extends Persona{
     private String dipartimento;
