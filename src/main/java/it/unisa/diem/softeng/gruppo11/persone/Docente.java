@@ -1,7 +1,16 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file Docente.java
+ * @brief Definisce la struttura e le caratteristiche di un docente universitario.
+ *
+ * Questo file contiene la definizione della classe Docente,
+ * che rappresenta un docente universitario e ne gestisce
+ * le informazioni relative al dipartimento di appartenenza,
+ * ai corsi sostenuti e all'indirizzo email istituzionale.
+ *
+ * @author Alessio Bruno
+ * @date 30 November 2026
+ * @version 1.1
+ *
  */
 package it.unisa.diem.softeng.gruppo11.persone;
 
@@ -9,21 +18,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * @file Docente.java
- * @brief Definizione della classe Docente, specializzazione di Persona.
- * 
- * Contiene l'implementazione della classe che modella un docente universitario,
- * gestendo il dipartimento di afferenza, i corsi erogati e l'immutabilità
- * dell'indirizzo email istituzionale.
- */
-
-
-/**
- * @brief Rappresenta un docente del dipartimento universitario.
- * 
- * Questa classe estende Persona per riutilizzare i dati anagrafici di base e
- * specializza il comportamento rendendo l'email istituzionale (identificativo univoco)
- * non modificabile dopo la creazione.
+ * @brief Modella un docente universitario specializzando la classe Persona.
+ *
+ * La classe Docente estende la classe Persona, ereditandone
+ * le informazioni anagrafiche e introducendo attributi specifici
+ * relativi al dipartimento di appartenenza, ai corsi sostenuti
+ * e all'indirizzo email istituzionale.
+ *
+ * Consente di gestire l'elenco dei corsi del docente attraverso
+ * operazioni di aggiunta e rimozione, evitando l'inserimento
+ * di corsi duplicati.
+ *
+ * Ridefinisce inoltre il metodo setEmail della superclasse
+ * per impedire la modifica dell'indirizzo email istituzionale,
+ * utilizzato come identificativo del docente.
+ *
+ * @see Persona
+ * @see ArrayList
  */
 public class Docente extends Persona{
     private String dipartimento;

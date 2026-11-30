@@ -1,17 +1,41 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file ElencoPrenotazione.java
+ * @brief Gestisce una collezione di prenotazioni sincronizzata con il meccanismo di persistenza.
+ *
+ * Questo file contiene la definizione di una classe specializzata
+ * per la gestione degli oggetti Prenotazione, che consente di organizzare
+ * le prenotazioni localmente e di interagire con il database.
+ *
+ * @author sebastiano
+ * @date 30 November 2026
+ * @version 1.1
+ *
  */
 package it.unisa.diem.softeng.gruppo11.elenchi;
 import it.unisa.diem.softeng.gruppo11.database.*;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.util.*;
+
 /**
+ * @brief Modella una collezione di prenotazioni gestita attraverso un repository.
  *
- * @author sebastiano
- * @brief specializzazione della classe elenco, modella una collection di prenotazioni che interagisce con la repository mediante il reference alla medesima interfaccia
+ * La classe ElencoPrenotazione specializza la classe astratta Elenco<Prenotazione>,
+ * definendo una struttura dedicata alla gestione degli oggetti Prenotazione.
+ *
+ * Consente di aggiungere ed eliminare prenotazioni dalla collezione,
+ * recuperare gli elementi presenti e ricercare le prenotazioni
+ * attraverso specifici criteri, come il docente o l'aula associata.
+ *
+ * Utilizza l'interfaccia Repository<Prenotazione> per interagire con
+ * il meccanismo di persistenza, mantenendo la gestione delle
+ * operazioni di memorizzazione separata dalla logica applicativa.
+ *
+ * @see Elenco
+ * @see Prenotazione
+ * @see Docente
+ * @see Aula
+ * @see Repository
  */
 public class ElencoPrenotazione extends Elenco<Prenotazione> {
 
