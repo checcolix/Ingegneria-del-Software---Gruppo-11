@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.softeng.gruppo11.persone;
 
 import java.util.ArrayList;
@@ -24,6 +19,8 @@ import java.util.List;
  * Questa classe estende Persona per riutilizzare i dati anagrafici di base e
  * specializza il comportamento rendendo l'email istituzionale (identificativo univoco)
  * non modificabile dopo la creazione.
+ * 
+ * @author ALESSIO BRUNO
  */
 public class Docente extends Persona{
     private String dipartimento;
