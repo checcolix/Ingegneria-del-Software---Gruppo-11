@@ -1,3 +1,18 @@
+/**
+ * @file Persona.java
+ * @brief Definizione della classe astratta Persona.
+ *
+ * Il file contiene l'implementazione della classe astratta Persona, che
+ * rappresenta il modello di base delle entità personali coinvolte nel sistema.
+ * Definisce gli attributi anagrafici e di contatto comuni alle relative
+ * specializzazioni, fornendo metodi per la gestione e l'aggiornamento
+ * delle informazioni personali.
+ *
+ *
+ * @author Alessio Bruno
+ * @date 30 November 2026
+ * @version 1.1
+ */
 package it.unisa.diem.softeng.gruppo11.persone;
 
 import java.util.Objects;
