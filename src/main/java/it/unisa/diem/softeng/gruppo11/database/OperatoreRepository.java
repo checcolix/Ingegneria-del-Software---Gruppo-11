@@ -1,7 +1,16 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file OperatoreRepository.java
+ * @brief Gestisce l'accesso ai dati degli operatori memorizzati nel database.
+ *
+ * Questa classe si occupa di recuperare, salvare, eliminare
+ * e filtrare gli oggetti Operatore presenti nel database,
+ * fornendo un livello di astrazione tra la logica applicativa
+ * e la gestione della persistenza dei dati.
+ *
+ * @author sebastianoCentore
+ * @date 30 November 2026
+ * @version 1.1
+ *
  */
 package it.unisa.diem.softeng.gruppo11.database;
 
@@ -11,8 +20,19 @@ import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.util.List;
 
 /**
+ * @brief Gestisce le operazioni di persistenza degli oggetti Operatore.
  *
- * @author sebastiano
+ * La classe implementa l'interfaccia Repository<Operatore>,
+ * definendo le operazioni necessarie per interagire con
+ * il database relativamente ai dati degli operatori.
+ *
+ * Consente di recuperare tutti gli operatori, salvarne di nuovi,
+ * eliminarli e recuperarli attraverso specifici criteri di filtro.
+ *
+ * @see Repository
+ * @see Operatore
+ * @see Database
+ * @see DatabaseException
  */
 public class OperatoreRepository implements Repository<Operatore>{
     private Database database;

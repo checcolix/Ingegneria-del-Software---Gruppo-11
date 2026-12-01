@@ -1,7 +1,15 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file ElencoPrenotazione.java
+ * @brief Gestisce una collezione di prenotazioni sincronizzata con il meccanismo di persistenza.
+ *
+ * Questo file contiene la definizione di una classe specializzata
+ * per la gestione degli oggetti Prenotazione, che consente di organizzare
+ * le prenotazioni localmente e di interagire con il database.
+ *
+ * @author sebastiano
+ * @date 30 November 2026
+ * @version 1.1
+ *
  */
 package it.unisa.diem.softeng.gruppo11.elenchi;
 import it.unisa.diem.softeng.gruppo11.database.*;
@@ -12,6 +20,7 @@ import java.util.*;
 
 
 /**
+ * @brief Modella una collezione di prenotazioni gestita attraverso un repository.
  *
  * @author sebastiano
  * @brief Specializzazione di Elenco che modella una collezione di prenotazioni.

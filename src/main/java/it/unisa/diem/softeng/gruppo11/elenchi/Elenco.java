@@ -1,25 +1,44 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file Elenco.java
+ * @brief Definisce una struttura generica per la gestione di collezioni di elementi.
+ *
+ * Questo file contiene la definizione di una classe astratta
+ * che modella un elenco di elementi di tipo generico T,
+ * consentendo di gestirli sia localmente in memoria sia
+ * attraverso un'interfaccia Repository per la persistenza
+ * dei dati.
+ *
+ * @author sebastiano
+ * @date 30 November 2026
+ * @version 1.1
+ *
  */
 package it.unisa.diem.softeng.gruppo11.elenchi;
 import java.util.*;
 import it.unisa.diem.softeng.gruppo11.database.*;
-/**
- *
- * 
- * @author sebastiano
- */
 
 /**
- * 
- * @author sebastiano
- * @brief Classe astratta che modella un generico elenco che può scambiare elementi della classe T mediante 
- * l'interfaccia repository, modella quindi una collection di T collegata ad un meccanismo di persistenza (database, file, altro)
- * @invariant l'elenco al runtime, in questo caso una mappa e l'elenco "remoto" di interazione mediante repository,
- * vengono mantenuti coerenti in ogni operazione di aggiunta e rimozione
- * @param <T> 
+ * @brief Modella un elenco generico di elementi sincronizzato con un meccanismo di persistenza.
+ *
+ * La classe astratta Elenco<T> rappresenta una collezione
+ * di elementi di tipo generico T, consentendo di gestirli
+ * attraverso una struttura dati locale e un'interfaccia Repository.
+ *
+ * Definisce le operazioni astratte per aggiungere ed eliminare
+ * elementi dall'elenco e per recuperare gli elementi memorizzati,
+ * demandando alle classi concrete l'implementazione delle
+ * operazioni specifiche.
+ *
+ * Utilizza una mappa per organizzare gli elementi localmente
+ * e un repository per gestire la persistenza dei dati.
+ *
+ * @invariant L'elenco locale e quello remoto, gestito attraverso
+ * il repository, vengono mantenuti coerenti durante le operazioni
+ * di aggiunta e rimozione degli elementi.
+ *
+ * @param <T> tipo degli elementi contenuti nell'elenco.
+ *
+ * @see Repository
  */
 public abstract class Elenco<T> {
     /**

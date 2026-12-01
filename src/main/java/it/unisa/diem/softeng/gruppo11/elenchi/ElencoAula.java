@@ -1,7 +1,20 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @brief Modella una collezione di aule gestita attraverso un repository.
+ *
+ * La classe ElencoAula specializza la classe astratta Elenco<Aula>,
+ * definendo una struttura dedicata alla gestione degli oggetti Aula.
+ *
+ * Consente di aggiungere ed eliminare aule dalla collezione,
+ * recuperare gli elementi presenti e ricercare le aule in base
+ * alla capienza minima richiesta.
+ *
+ * Utilizza l'interfaccia Repository<Aula> per interagire con
+ * il meccanismo di persistenza, mantenendo la gestione delle
+ * operazioni di memorizzazione separata dalla logica applicativa.
+ *
+ * @see Elenco
+ * @see Aula
+ * @see Repository
  */
 package it.unisa.diem.softeng.gruppo11.elenchi;
 import it.unisa.diem.softeng.gruppo11.database.*;
