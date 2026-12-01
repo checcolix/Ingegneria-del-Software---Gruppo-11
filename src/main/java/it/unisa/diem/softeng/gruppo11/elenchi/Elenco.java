@@ -47,7 +47,7 @@ public abstract class Elenco<T> {
     protected final Repository<T> repository;
     
     /**
-     * @brief tipo Mappa modellare l'elenco in locale, la chiave è una stringa, il valore è il tipo T
+     * @brief tipo Mappa modella l'elenco in locale, la chiave è una stringa, il valore è il tipo T
      */
     protected Map<String,T> elementi;
     

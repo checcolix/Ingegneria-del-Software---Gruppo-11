@@ -15,47 +15,62 @@ package it.unisa.diem.softeng.gruppo11.elenchi;
 import it.unisa.diem.softeng.gruppo11.database.*;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
+import java.time.LocalDateTime;
 import java.util.*;
+
 
 /**
  * @brief Modella una collezione di prenotazioni gestita attraverso un repository.
  *
- * La classe ElencoPrenotazione specializza la classe astratta Elenco<Prenotazione>,
- * definendo una struttura dedicata alla gestione degli oggetti Prenotazione.
+ * @author sebastiano
+ * @brief Specializzazione di Elenco che modella una collezione di prenotazioni.
  *
- * Consente di aggiungere ed eliminare prenotazioni dalla collezione,
- * recuperare gli elementi presenti e ricercare le prenotazioni
- * attraverso specifici criteri, come il docente o l'aula associata.
+ * Interagisce con il meccanismo di persistenza solo attraverso il riferimento
+ * all'interfaccia Repository<Prenotazione>.
+ * La classe in oggetto dipende solo da quest'ultima, rilanciando la responsabilità
+ * dell'implementazione alle classi che la implementano .
  *
- * Utilizza l'interfaccia Repository<Prenotazione> per interagire con
- * il meccanismo di persistenza, mantenendo la gestione delle
- * operazioni di memorizzazione separata dalla logica applicativa.
- *
- * @see Elenco
- * @see Prenotazione
- * @see Docente
- * @see Aula
- * @see Repository
+ * @invariant L'elenco di RunTime e quello memorizzato nella Repository restano coerenti
+ *            dopo ogni operazione di aggiunta e di eliminazione.
  */
 public class ElencoPrenotazione extends Elenco<Prenotazione> {
-
+    
+    
+    /**
+    * @brief Costruisce un elenco di aule collegato alla repository indicata.
+    *
+    * @pre  repository non è null.
+    * @post L'elenco è collegato alla repository e interagisce con la persistenza esclusivamente attraverso di essa.
+    *
+    * @param[in] repository interfaccia verso il meccanismo di persistenza delle aule
+    */
     public ElencoPrenotazione(Repository<Prenotazione> repository){
         super(repository);
     }
 
-    public List<Prenotazione> cercaPerDocente(Docente docente){
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
-
-    public List<Prenotazione> cercaPerAula(Aula aula){
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    /**
+     * @brief Cerca le prenotazioni che soddisfano tutti i criteri indicati; un criterio null viene ignorato.
+     * @param[in] aula            aula prenotata
+     * @param[in] docente         docente responsabile
+     * @param[in] tipoAttivita    tipo di attività
+     * @param[in] denominazione   testo da cercare nella denominazione
+     * @param[in] dataOraInizio   data e ora di inizio
+     * @param[in] dataOraFine     data e ora di fine
+     * @return le prenotazioni trovate, ordinate per data e ora; lista vuota se nessuna
+     */
+    public List<Prenotazione> cerca(Aula aula, Docente docente, TipoAttivita tipoAttivita,
+            String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine){
+        throw new UnsupportedOperationException("Not supported yet.");
     }
     
+    
     /**
-     * 
-     * @param elemento 
-     * @brief aggiunge la prenotazione all'elenco al RunTime e alla repository ai fini della memorizzazione
-     * @post la prenotazione viene aggiunto all'elenco esterno e all'elenco interno
+     * @brief Aggiunge una prenotazione all'elenco di RunTime e alla repository.
+     *
+     * @pre  elemento non è null e non è già presente nell'elenco.
+     * @post La prenotazione è presente sia nell'elenco di RunTime sia nella repository.
+     *
+     * @param[in] elemento prenotazione da aggiungere
      */
     @Override
     public void aggiungi(Prenotazione elemento) {
@@ -63,10 +78,12 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
     }
     
     /**
-     * 
-     * @param elemento 
-     * @brief elimina la prenotazione dall'elenco al RunTime e dalla repository ai fini della memorizzazione
-     * @post la prenotazione viene eliminato dall'elenco esterno e dall'elenco interno
+     * @brief Elimina una prenotazione dall'elenco di RunTime e dalla repository.
+     *
+     * @pre  elemento non è null.
+     * @post La prenotazione non è più presente né nell'elenco di RunTime né nella repository.
+     *
+     * @param[in] elemento prenotazione da eliminare
      */
     @Override
     public void elimina(Prenotazione elemento) {
@@ -74,13 +91,47 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
     }
     
     /**
-     * @brief popola la lista con le prenotazioni ottenute mediante l'interfaccia repository
-     * @return la lista popolata con le prenotazioni ottenute dall'interfaccia repository
+     * @brief Restituisce le prenotazioni dell'elenco.
      *
+     * @post L'elenco non viene modificato.
+     *
+     * @return una copia (shallow copy) della lista delle prenotazioni presenti nell'elenco
      */
     @Override
     public List<Prenotazione> getElementi() {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
+    
+    /**
+    * @brief Modifica i dati di una prenotazione presente nell'elenco.
+    *
+    * Valgono gli stessi vincoli dell'inserimento: l'aula e il docente devono essere liberi
+    * per tutta la nuova fascia oraria, e la data e ora di fine devono essere successive
+    * a quelle di inizio. L'id della prenotazione non viene modificato.
+    *
+    * @pre  p non è null e i nuovi valori non sono null.
+    * @post Se la prenotazione appartiene all'elenco e i vincoli sono rispettati, i suoi dati
+    *       sono aggiornati sia nell'elenco di RunTime sia nella Repository, e l'operatore
+    *       prenotante diventa quello che ha effettuato la modifica.
+    *       Altrimenti nessun dato viene modificato.
+    *
+    * @param[in] p                         prenotazione da modificare, già presente nell'elenco
+    * @param[in] newAula                   nuova aula prenotata
+    * @param[in] newDocente                nuovo docente responsabile
+    * @param[in] newTipoAttivita           nuovo tipo di attività
+    * @param[in] newDenominazioneAttivita  nuova denominazione dell'attività
+    * @param[in] newDataOraInizio          nuova data e ora di inizio
+    * @param[in] newDataOraFine            nuova data e ora di fine
+    * @param[in] tokenOperatoreModificante token dell'operatore che effettua la modifica
+    *
+    * @return true se la prenotazione esiste nell'elenco ed è stata modificata,
+    *         false se non esiste oppure se i nuovi dati violano i vincoli
+    */
+   public boolean modificaPrenotazione(Prenotazione p, Aula newAula, Docente newDocente,
+           TipoAttivita newTipoAttivita, String newDenominazioneAttivita,
+           LocalDateTime newDataOraInizio, LocalDateTime newDataOraFine,
+           String tokenOperatoreModificante){
+       throw new UnsupportedOperationException("Not supported yet.");
+   }
 
 }

@@ -20,23 +20,50 @@ package it.unisa.diem.softeng.gruppo11.elenchi;
 import it.unisa.diem.softeng.gruppo11.database.*;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
+import java.time.LocalDateTime;
 import java.util.List;
 /**
  *
  * @author sebastiano
- * @brief specializzazione della classe elenco, modella una collezione di aule che interagisce con la repository mediante il reference alla medesima interfaccia
+ * @brief Specializzazione di Elenco che modella una collezione di aule.
+ *
+ * Interagisce con il meccanismo di persistenza solo attraverso il riferimento
+ * all'interfaccia Repository<Aula>.
+ * La classe in oggetto dipende solo da quest'ultima, rilanciando la responsabilità
+ * dell'implementazione alle classi che la implementano .
+ *
+ * @invariant L'elenco di RunTime e quello memorizzato nella Repository restano coerenti
+ *            dopo ogni operazione di aggiunta e di eliminazione.
  */
 public class ElencoAula extends Elenco<Aula> {
     
+    
+    /**
+    * @brief Costruisce un elenco di aule collegato alla repository indicata.
+    *
+    * @pre  repository non è null.
+    * @post L'elenco è collegato alla repository e interagisce con la persistenza esclusivamente attraverso di essa.
+    *
+    * @param[in] repository interfaccia verso il meccanismo di persistenza delle aule
+    */
     public ElencoAula(Repository<Aula> repository){
         super(repository);
     }
 
+   /**
+    * @brief Cerca le aule che soddisfano tutti i criteri indicati; un criterio null viene ignorato.
+    * @param[in] nome           testo da cercare nel nome
+    * @param[in] codice         codice identificativo esatto
+    * @param[in] elettrificata  presenza di elettrificazione
+    * @param[in] capienzaMinima capienza minima (maggiore o uguale)
+    * @return le aule trovate, lista vuota se nessuna
+    */
+   public List<Aula> cerca(String nome, String codice, Boolean elettrificata, Integer capienzaMinima){
+       throw new UnsupportedOperationException("Not supported yet.");
+   }
+
+
     
-    
-    public List<Aula> cercaPerCapienza(int capienzaMinima){
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
     
     /**
      * 
