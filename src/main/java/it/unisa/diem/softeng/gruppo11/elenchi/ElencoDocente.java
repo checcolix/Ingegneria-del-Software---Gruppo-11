@@ -11,10 +11,26 @@ import java.util.*;
 /**
  *
  * @author sebastiano
- * @brief specializzazione della classe elenco, modella una collezione di docenti che interagisce con la repository mediante il reference alla medesima interfaccia
+ * @brief Specializzazione di Elenco che modella una collezione di docenti.
+ *
+ * Interagisce con il meccanismo di persistenza solo attraverso il riferimento
+ * all'interfaccia Repository<Docente>.
+ * La classe in oggetto dipende solo da quest'ultima, rilanciando la responsabilità
+ * dell'implementazione alle classi che la implementano .
+ *
+ * @invariant L'elenco di RunTime e quello memorizzato nella Repository restano coerenti
+ *            dopo ogni operazione di aggiunta e di eliminazione.
  */
 public class ElencoDocente extends Elenco<Docente>{
     
+    /**
+    * @brief Costruisce un elenco di aule collegato alla repository indicata.
+    *
+    * @pre  repository non è null.
+    * @post L'elenco è collegato alla repository e interagisce con la persistenza esclusivamente attraverso di essa.
+    *
+    * @param[in] repository interfaccia verso il meccanismo di persistenza delle aule
+    */
     public ElencoDocente(Repository<Docente> repository){
         super(repository);
     
@@ -52,12 +68,39 @@ public class ElencoDocente extends Elenco<Docente>{
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
     
-    public List<Docente> cercaPerCognome(String cognome){
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
+    /**
+    * @brief Cerca i docenti che soddisfano tutti i criteri indicati; un criterio null viene ignorato.
+    *
+    * Se tutti i criteri sono null vengono restituiti tutti i docenti.
+    *
+    * @param[in] cognome cognome da cercare
+    * @param[in] email   email istituzionale da cercare
+    * @return i docenti trovati, ordinati per cognome e nome; lista vuota se nessuno
+    */
+   public List<Docente> cerca(String cognome, String email){
+       throw new UnsupportedOperationException("Not supported yet.");
+   }
     
-    // restituisce null se non esiste un docente con quella email
-    public Docente cercaPerEmail(String email){
+    
+    
+    /**
+    * @brief Modifica nome, cognome e dipartimento di un docente presente nell'elenco.
+    *
+    * L'email non viene modificata perché identifica univocamente il docente.
+    *
+    * @pre  d non è null e i nuovi valori non sono null.
+    * @post Se il docente appartiene all'elenco, i suoi dati sono aggiornati sia nell'elenco
+    *       di RunTime sia nella Repository, così la persistenza resta sempre coerente.
+    *       Altrimenti nessun dato viene modificato.
+    *
+    * @param[in] d               docente da modificare, già presente nell'elenco
+    * @param[in] newName         nuovo nome del docente
+    * @param[in] newCognome      nuovo cognome del docente
+    * @param[in] newDipartimento nuovo dipartimento di appartenenza del docente
+    *
+    * @return true se il docente esiste nell'elenco ed è stato modificato, false altrimenti
+    */
+    public boolean modificaDocente(Docente d, String newName, String newCognome, String newDipartimento){
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 }

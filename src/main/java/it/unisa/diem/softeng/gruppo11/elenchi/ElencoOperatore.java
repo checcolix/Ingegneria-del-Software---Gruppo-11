@@ -11,17 +11,30 @@ import java.util.List;
 /**
  *
  * @author sebastiano
- * @brief specializzazione della classe elenco, modella una collezione di aule che interagisce con la repository mediante il reference alla medesima interfaccia
+ * @brief Specializzazione di Elenco che modella una collezione di operatori.
+ *
+ * Interagisce con il meccanismo di persistenza solo attraverso il riferimento
+ * all'interfaccia Repository<Operatore>.
+ * La classe in oggetto dipende solo da quest'ultima, rilanciando la responsabilità
+ * dell'implementazione alle classi che la implementano .
+ *
+ * @invariant L'elenco di RunTime e quello memorizzato nella Repository restano coerenti
+ *            dopo ogni operazione di aggiunta e di eliminazione.
  */
 public class ElencoOperatore extends Elenco<Operatore> {
-
+    
+    /**
+    * @brief Costruisce un elenco di aule collegato alla repository indicata.
+    *
+    * @pre  repository non è null.
+    * @post L'elenco è collegato alla repository e interagisce con la persistenza esclusivamente attraverso di essa.
+    *
+    * @param[in] repository interfaccia verso il meccanismo di persistenza delle aule
+    */
     public ElencoOperatore(Repository<Operatore> repository){
         super(repository);
     }
-
-    public List<Aula> cercaPerCapienza(int capienzaMinima){
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
+    
     /**
      * 
      * @param elemento 
@@ -53,7 +66,29 @@ public class ElencoOperatore extends Elenco<Operatore> {
     public List<Operatore> getElementi() {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
-
+    
+    /**
+    * @brief Modifica nome, cognome, email e password di un operatore presente nell'elenco.
+    *
+    * Il token dell'account non viene modificato: identifica univocamente l'operatore
+    * e resta invariato anche quando cambiano gli altri dati.
+    *
+    * @pre  op non è null e i nuovi valori non sono null né vuoti.
+    * @post Se l'operatore appartiene all'elenco, i suoi dati sono aggiornati sia nell'elenco
+    *       di RunTime sia nella Repository, così la persistenza resta sempre coerente.
+    *       Altrimenti nessun dato viene modificato.
+    *
+    * @param[in] op           operatore da modificare, già presente nell'elenco
+    * @param[in] newName      nuovo nome dell'operatore
+    * @param[in] newCognome   nuovo cognome dell'operatore
+    * @param[in] newEmail     nuova email dell'operatore
+    * @param[in] newPassword  nuova password dell'operatore
+    *
+    * @return true se l'operatore esiste nell'elenco ed è stato modificato, false altrimenti
+    */
+   public boolean modificaOperatore(Operatore op, String newName, String newCognome, String newEmail, String newPassword){
+       throw new UnsupportedOperationException("Not supported yet.");
+   }
     
 }
 

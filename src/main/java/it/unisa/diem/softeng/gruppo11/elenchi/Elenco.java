@@ -15,8 +15,10 @@ import it.unisa.diem.softeng.gruppo11.database.*;
 /**
  * 
  * @author sebastiano
- * @brief Classe astratta che modella un generico elenco che può scambiare elementi della classe T mediante l'interfaccia repository, modella quindi una collection di T
- * @invariant l'elenco al runtime, in questo caso una mappa e l'elenco "remoto" di interazione mediante repository, vengono mantenuti coerenti in ogni operazione di aggiunta e rimozione
+ * @brief Classe astratta che modella un generico elenco che può scambiare elementi della classe T mediante 
+ * l'interfaccia repository, modella quindi una collection di T collegata ad un meccanismo di persistenza (database, file, altro)
+ * @invariant l'elenco al runtime, in questo caso una mappa e l'elenco "remoto" di interazione mediante repository,
+ * vengono mantenuti coerenti in ogni operazione di aggiunta e rimozione
  * @param <T> 
  */
 public abstract class Elenco<T> {
@@ -26,7 +28,7 @@ public abstract class Elenco<T> {
     protected final Repository<T> repository;
     
     /**
-     * @brief tipo Mappa modellare l'elenco in locale, la chiave è una stringa, il valore è il tipo T
+     * @brief tipo Mappa modella l'elenco in locale, la chiave è una stringa, il valore è il tipo T
      */
     protected Map<String,T> elementi;
     
