@@ -9,6 +9,6 @@ package it.unisa.diem.softeng.gruppo11;
  *
  * @author sebastiano
  */
-public class blank {
+public class Main {
     
 }
