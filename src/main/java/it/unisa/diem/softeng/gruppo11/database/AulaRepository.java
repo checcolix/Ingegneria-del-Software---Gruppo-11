@@ -73,13 +73,22 @@ public class AulaRepository implements Repository<Aula>{
     }
     
     /**
-    * @param campo nome del campo di dominio su cui filtrare
-    * @param valore valore da cercare
-    * @return gli elementi che corrispondono al filtro
+    * @brief Scarica gli elementi che soddisfano tutti i criteri di filtro indicati.
+    *
+    * I criteri sono espressi da due array allineati per posizione: il criterio
+    * i-esimo è la coppia (filtro[i], valore[i]). Gli elementi restituiti
+    * soddisfano tutte le coppie contemporaneamente.
+    *
+    * @pre  filtro e valore non sono null e hanno la stessa lunghezza.
+    * @pre  Ogni elemento di filtro è il nome di un campo di dominio valido.
+    * @param[in] filtro nomi dei campi su cui filtrare
+    * @param[in] valore valori da cercare, nella stessa posizione del campo corrispondente in filtro
+    * @return gli elementi che corrispondono a tutti i criteri, lista vuota se nessuno corrisponde
+    * @throws DatabaseException se l'accesso al database fallisce
     */
-    @Override
-    public List<Aula> scaricaConFiltro(String filtro , String valore) throws DatabaseException{
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
+   @Override
+   public List<Aula> scaricaConFiltro(String[] filtro, String[] valore) throws DatabaseException {
+       throw new UnsupportedOperationException("Not supported yet.");
+   }
     
 }
