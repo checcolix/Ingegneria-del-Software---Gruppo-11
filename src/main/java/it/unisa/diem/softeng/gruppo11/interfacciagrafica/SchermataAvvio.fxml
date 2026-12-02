@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.image.*?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.text.*?>
+<?import java.lang.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1">      
+    <children>
+        <HBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefWidth="1000.0" spacing="60.0" style="-fx-background-color: #E9ECEF99; -fx-background-radius: 20;" StackPane.alignment="CENTER">
+         <children>
+            <VBox alignment="CENTER" layoutX="93.0" layoutY="213.0" maxWidth="-Infinity" prefWidth="700.0" spacing="20.0">
+               <children>
+                  <Text fill="#282828" strokeType="OUTSIDE" strokeWidth="0.0" text="Login" textAlignment="CENTER">
+                     <font>
+                        <Font name="Segoe UI Bold" size="30.0" />
+                     </font>
+                  </Text>
+                  <TextField maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="38.0" prefWidth="377.0" promptText="Email" style="-fx-background-radius: 10;">
+                     <font>
+                        <Font size="20.0" />
+                     </font>
+                  </TextField>
+                  <TextField maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="42.0" prefWidth="380.0" promptText="Password" style="-fx-background-radius: 10;">
+                     <font>
+                        <Font size="20.0" />
+                     </font>
+                  </TextField>
+                  <Button mnemonicParsing="false" prefHeight="22.0" prefWidth="103.0" style="-fx-background-color: #669BAA;" text="Accedi" textFill="#282828">
+                     <font>
+                        <Font name="Segoe UI Bold" size="16.0" />
+                     </font>
+                  </Button>
+               </children>
+               <padding>
+                  <Insets top="10.0" />
+               </padding>
+            </VBox>
+            <VBox alignment="CENTER" prefWidth="600.0" spacing="20.0">
+               <children>
+                  <Text fill="#282828" strokeType="OUTSIDE" strokeWidth="0.0" text="Registrati" textAlignment="CENTER">
+                     <font>
+                        <Font name="Segoe UI Bold" size="30.0" />
+                     </font>
+                  </Text>
+                  <TextField maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="38.0" prefWidth="377.0" promptText="Nome" style="-fx-background-radius: 10;">
+                     <font>
+                        <Font size="20.0" />
+                     </font>
+                  </TextField>
+                  <TextField maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="42.0" prefWidth="380.0" promptText="Cognome" style="-fx-background-radius: 10;">
+                     <font>
+                        <Font size="20.0" />
+                     </font>
+                  </TextField>
+                  <TextField layoutX="101.0" layoutY="80.0" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="38.0" prefWidth="377.0" promptText="Email" style="-fx-background-radius: 10;">
+                     <font>
+                        <Font size="20.0" />
+                     </font>
+                  </TextField>
+                  <TextField layoutX="101.0" layoutY="259.0" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="38.0" prefWidth="377.0" promptText="Password" style="-fx-background-radius: 10;">
+                     <font>
+                        <Font size="20.0" />
+                     </font>
+                  </TextField>
+                  <Button mnemonicParsing="false" prefHeight="22.0" prefWidth="103.0" style="-fx-background-color: #669BAA;" text="Registrati" textFill="#282828">
+                     <font>
+                        <Font name="Segoe UI Bold" size="16.0" />
+                     </font>
+                  </Button>
+               </children>
+               <padding>
+                  <Insets top="10.0" />
+               </padding>
+            </VBox>
+         </children>
+         <padding>
+            <Insets bottom="80.0" left="80.0" right="80.0" top="80.0" />
+         </padding>
+      </HBox>
+   </children>
+</StackPane>
