@@ -56,13 +56,32 @@ public class ElencoAula extends Elenco<Aula> {
     * @param[in] codice         codice identificativo esatto
     * @param[in] elettrificata  presenza di elettrificazione
     * @param[in] capienzaMinima capienza minima (maggiore o uguale)
+    * @post gli elementi trovati vengono inseriti anche nell'elenco su cui è invocato il metodo
     * @return le aule trovate, lista vuota se nessuna
     */
    public List<Aula> cerca(String nome, String codice, Boolean elettrificata, Integer capienzaMinima){
        throw new UnsupportedOperationException("Not supported yet.");
    }
 
-
+   /**
+    * @brief Cerca le aule disponibili in una data e fascia oraria.
+    *
+    * Un'aula è disponibile se non esiste alcuna prenotazione la cui fascia si
+    * sovrappone a quella richiesta; una fascia che inizia nell'istante in cui
+    * un'altra termina non è in sovrapposizione.
+    *
+    * @pre  dataOraInizio, dataOraFine e prenotazioni non sono null.
+    * @pre  dataOraInizio precede dataOraFine.
+    * @post gli elementi trovati vengono inseriti anche nell'elenco su cui è invocato il metodo
+    * @param[in] dataOraInizio data e ora di inizio della fascia richiesta
+    * @param[in] dataOraFine   data e ora di fine della fascia richiesta
+    * @param[in] prenotazioni  elenco delle prenotazioni da cui ricavare le aule occupate
+    * @return le aule disponibili, lista vuota se nessuna
+    */
+   public List<Aula> cercaDisponibili(LocalDateTime dataOraInizio, LocalDateTime dataOraFine,
+                                      ElencoPrenotazione prenotazioni){
+       throw new UnsupportedOperationException("Not supported yet.");
+   }
     
     
     /**

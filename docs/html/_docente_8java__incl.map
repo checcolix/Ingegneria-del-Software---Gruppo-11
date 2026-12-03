@@ -1,0 +1,7 @@
+<map id="src/main/java/it/unisa/diem/softeng/gruppo11/persone/Docente.java" name="src/main/java/it/unisa/diem/softeng/gruppo11/persone/Docente.java">
+<area shape="rect" id="Node000001" title="Modella un docente universitario specializzando la classe Persona." alt="" coords="53,5,210,61"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,109,128,135"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="114,60,87,98,83,94,109,62"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="152,109,243,135"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="153,59,181,97,176,96,151,64"/>
+</map>

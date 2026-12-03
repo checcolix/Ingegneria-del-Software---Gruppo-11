@@ -1,0 +1,11 @@
+<map id="src/main/java/it/unisa/diem/softeng/gruppo11/elenchi/ElencoOperatore.java" name="src/main/java/it/unisa/diem/softeng/gruppo11/elenchi/ElencoOperatore.java">
+<area shape="rect" id="Node000001" title="Gestisce una collezione di operatori sincronizzata con il meccanismo di persistenza." alt="" coords="492,5,688,61"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,109,271,135"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="493,56,217,108,216,103,491,51"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="294,109,587,135"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="546,61,475,103,474,98,541,62"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="612,109,870,135"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="638,59,709,101,704,101,637,64"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="894,109,985,135"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="689,56,881,106,876,106,688,61"/>
+</map>

@@ -56,6 +56,7 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
      * @param[in] denominazione   testo da cercare nella denominazione
      * @param[in] dataOraInizio   data e ora di inizio
      * @param[in] dataOraFine     data e ora di fine
+     * @post gli elementi trovati vengono inseriti anche nell'elenco su cui è invocato il metodo
      * @return le prenotazioni trovate, ordinate per data e ora; lista vuota se nessuna
      */
     public List<Prenotazione> cerca(Aula aula, Docente docente, TipoAttivita tipoAttivita,
