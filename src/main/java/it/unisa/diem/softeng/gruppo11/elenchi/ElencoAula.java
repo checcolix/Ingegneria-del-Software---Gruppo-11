@@ -69,17 +69,16 @@ public class ElencoAula extends Elenco<Aula> {
     * Un'aula è disponibile se non esiste alcuna prenotazione la cui fascia si
     * sovrappone a quella richiesta; una fascia che inizia nell'istante in cui
     * un'altra termina non è in sovrapposizione.
+    * La ricerca è rimandata al meccanismo di persistenza tramite l'interfaccia repository, pertanto la verifica avviene sull'interno storico
     *
     * @pre  dataOraInizio, dataOraFine e prenotazioni non sono null.
     * @pre  dataOraInizio precede dataOraFine.
     * @post gli elementi trovati vengono inseriti anche nell'elenco su cui è invocato il metodo
     * @param[in] dataOraInizio data e ora di inizio della fascia richiesta
     * @param[in] dataOraFine   data e ora di fine della fascia richiesta
-    * @param[in] prenotazioni  elenco delle prenotazioni da cui ricavare le aule occupate
     * @return le aule disponibili, lista vuota se nessuna
     */
-   public List<Aula> cercaDisponibili(LocalDateTime dataOraInizio, LocalDateTime dataOraFine,
-                                      ElencoPrenotazione prenotazioni){
+   public List<Aula> cercaDisponibili(LocalDateTime dataOraInizio, LocalDateTime dataOraFine){
        throw new UnsupportedOperationException("Not supported yet.");
    }
     
