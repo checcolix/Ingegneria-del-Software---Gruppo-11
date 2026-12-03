@@ -1,45 +1,24 @@
-/**
+/*
  * @file Prenotazione.java
- * @brief Definisce la struttura e le caratteristiche di una prenotazione.
- *
- * Questo file contiene la definizione della classe Prenotazione,
- * che modella una prenotazione relativa a un'aula e a un docente,
- * specificando il tipo e la denominazione dell'attività,
- * l'intervallo temporale previsto e il token dell'operatore
- * che ha effettuato la prenotazione.
- *
- * @author Francesco Annecchiarico
- * @date 30 November 2026
- * @version 1.1
- *
- */
+ * @brief Definizione della classe Prenotazione
+ * 
+ * Questa classe rappresenta una prenotazione di un'aula da parte di un docente per un'attività specifica, 
+ * contenente informazioni come l'aula prenotata, il docente, il tipo di attività, la denominazione dell'attività,
+ * le date e gli orari di inizio e fine della prenotazione, e il token dell'operatore che ha effettuato la prenotazione.
+ * @author Annecchiarico
+ * @date 30 November 2026 
+ * 
+*/
 package it.unisa.diem.softeng.gruppo11.gestionespazi;
 
-import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
+import it.unisa.diem.softeng.gruppo11.gestionespazi.Aula;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.time.LocalDateTime;
 
-/**
- * @brief Modella una prenotazione associata a un'aula e a un docente.
- *
- * La classe Prenotazione rappresenta una prenotazione di un'aula
- * per lo svolgimento di una determinata attività, definendone
- * le informazioni identificative, organizzative e temporali.
- *
- * Contiene gli attributi relativi all'identificativo univoco,
- * all'aula prenotata, al docente associato, al tipo e alla
- * denominazione dell'attività, alla data e all'ora di inizio
- * e fine e al token dell'operatore che ha effettuato la prenotazione.
- *
- * Fornisce un costruttore per inizializzare una prenotazione,
- * metodi getter per accedere ai suoi attributi e metodi setter
- * per modificarne le caratteristiche, ad eccezione dell'identificativo,
- * che viene definito come immutabile.
- *
- * @see Aula
- * @see Docente
- * @see TipoAttivita
- * @see LocalDateTime
+/*
+ * @brief Rappresenta una prenotazione di un'aula da parte di un docente per un'attività specifica.
+ * 
+ * La classe prevede che ci sia un identificativo univoco per ogni prenotazione, al fine di evitare duplicati.
  */
 public class Prenotazione {
     private final String id;
@@ -51,7 +30,23 @@ public class Prenotazione {
     private LocalDateTime dataOraFine;
     private String tokenOperatore; //token dell'operatore che ha effettuato la prenotazione
 
-    //costruttore
+    /*
+    * @brief Costruttore della classe Prenotazione.
+    * @paramin id Identificativo univoco della prenotazione.
+    * @paramin aula Aula prenotata.
+    * @paramin docente Docente che ha effettuato la prenotazione.
+    * @paramin tipoAttivita Tipo di attività per cui è stata effettuata la prenotazione.
+    * @paramin denominazioneAttivita Denominazione dell'attività per cui è stata effettuata la prenotazione.
+    * @paramin dataOraInizio Data e ora di inizio della prenotazione.
+    * @paramin dataOraFine Data e ora di fine della prenotazione.
+    * @paramin tokenOperatore Token dell'operatore che ha effettuato la prenotazione.
+    * 
+    * @pre L'id deve essere univoco per ogni prenotazione.
+    * @post Viene creata un'istanza della classe Prenotazione con i parametri forniti.
+    * 
+    * @return Un'istanza della classe Prenotazione.
+    * @throws IllegalArgumentException Se l'id non è univoco o se i parametri non sono validi. 
+    */
 
     public Prenotazione (String id, Aula aula, Docente docente, TipoAttivita tipoAttivita, String denominazioneAttivita, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, String tokenOperatore){
         this.id = id;
