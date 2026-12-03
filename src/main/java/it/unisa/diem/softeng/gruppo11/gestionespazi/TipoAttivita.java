@@ -21,7 +21,7 @@ package it.unisa.diem.softeng.gruppo11.gestionespazi;
  * previste durante l'utilizzo di un'aula.
  *
  * Comprende le seguenti tipologie: lezione frontale,
- * lezione a distanza, esame, laboratorio, esercitazione o altro.
+ * lezione a distanza, esame, laboratorio ed esercitazione o altro.
  *
  * @see Prenotazione
  */
