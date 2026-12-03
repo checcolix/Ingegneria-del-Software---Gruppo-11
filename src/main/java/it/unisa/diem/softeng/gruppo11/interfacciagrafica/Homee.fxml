@@ -10,23 +10,65 @@
 
 <StackPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="720.0" prefWidth="1280.0" style="-fx-background-color: #CCE8F0;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1">      
     <children>
-      <ImageView pickOnBounds="true" preserveRatio="true" StackPane.alignment="CENTER">
+      <ImageView fitHeight="843.0" fitWidth="1298.0" pickOnBounds="true" preserveRatio="true" StackPane.alignment="CENTER">
          <image>
             <Image url="@unisa_1920x1080_v2.png" />
          </image>
       </ImageView>
-      <VBox alignment="CENTER" StackPane.alignment="CENTER">
+      <VBox StackPane.alignment="CENTER">
          <children>
-            <HBox prefHeight="100.0" prefWidth="200.0">
+            <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" style="-fx-background-color: #1A6CC6;">
                <children>
-                  <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
+                  <ImageView fitHeight="150.0" fitWidth="100.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@logo-unisa-png.png" />
+                        <Image url="@logo_standard.png" />
+                     </image>
+                     <HBox.margin>
+                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                     </HBox.margin>
+                  </ImageView>
+                  <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Gestione Segreteria - UniSA">
+                     <font>
+                        <Font name="System Bold" size="30.0" />
+                     </font>
+                     <HBox.margin>
+                        <Insets bottom="35.0" left="10.0" right="10.0" top="35.0" />
+                     </HBox.margin>
+                  </Text>
+                  <Region prefHeight="120.0" prefWidth="577.0" />
+                  <ImageView fitHeight="51.0" fitWidth="50.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@account_icon.png" />
                      </image>
                   </ImageView>
+                  <Button mnemonicParsing="false" style="-fx-background-color: #99C2CD; -fx-background-radius: 10;" text="Logout">
+                     <HBox.margin>
+                        <Insets left="20.0" right="20.0" />
+                     </HBox.margin>
+                  </Button>
                </children>
             </HBox>
+            <TabPane prefHeight="200.0" prefWidth="200.0" tabClosingPolicy="UNAVAILABLE">
+              <tabs>
+                <Tab text="Aule">
+                  <content>
+                    <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
+                  </content>
+                </Tab>
+                <Tab text="Docenti">
+                  <content>
+                    <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
+                  </content>
+                </Tab>
+                  <Tab text="Prenotazioni">
+                     <content>
+                        <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
+                     </content>
+                  </Tab>
+              </tabs>
+            </TabPane>
          </children>
       </VBox>
+      <VBox prefHeight="200.0" prefWidth="100.0" />
    </children>
 </StackPane>
