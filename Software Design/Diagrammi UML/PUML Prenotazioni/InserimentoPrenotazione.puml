@@ -1,0 +1,98 @@
+@startuml
+title Diagramma di Sequenza - Inserimento Prenotazione (Caso d'Uso)
+
+autonumber
+actor Utente as "Utente\n(Operatore)"
+
+box "Interfaccia Grafica" #Transparent
+participant View as "InserimentoPrenotazioneView\n"
+participant Ctrl as "PrenotazioneController\n<<Controller>>"
+end box
+
+box "Layer interno" #Transparent
+participant Model as "elencoPrenotazioni : ElencoPrenotazione\n<<Model>>"
+participant Entity as "prenotazione : Prenotazione\n<<Entity>>"
+end box
+
+box "Persistenza Dati" #Transparent
+participant Repo as "prenotazioneRepo : PrenotazioneRepository\n<<Repository>>"
+database DB as "Database\n<<Database>>"
+end box
+
+Utente -> View : 1. Accede a "Gestione Prenotazioni"\ne seleziona "Aggiungi Prenotazione"
+activate View
+View --> Utente : Mostra form di inserimento\n(Aula, Docente, TipoAttivita,\nDenominazione, DataInizio, DataFine,\nRicorrenza, DataTermineRicorrenza)
+deactivate View
+
+Utente -> View : 2. Inserisce i dati e invia form\n(aula, docente, tipoAttivita,\ndenominazione, dataOraInizio, dataOraFine,\nricorrente, dataTermineRicorrenza)
+activate View
+View -> Ctrl : inserisciPrenotazione(aula, docente,\ntipoAttivita, denominazione, dataOraInizio,\ndataOraFine, ricorrente, dataTermineRicorrenza)
+activate Ctrl
+
+Ctrl -> Model : isAulaLibera(aula, dataOraInizio,\ndataOraFine, ricorrente, dataTermine)
+activate Model
+Model --> Ctrl : esitoAula
+deactivate Model
+
+alt Flusso 3a: Aula non libera per l'intera durata (esitoAula == false)
+    Ctrl --> View : mostraErrore(\n"L'aula non è libera per tutta\nla durata della prenotazione")
+    View --> Utente : Segnala errore occupazione aula\n(ritorno al passo 2)
+
+else Aula Libera
+    Ctrl -> Model : isDocenteLibero(docente, dataOraInizio,\ndataOraFine, ricorrente, dataTermine)
+    activate Model
+    Model --> Ctrl : esitoDocente
+    deactivate Model
+
+    alt Flusso 3b: Docente non libero per l'intera durata (esitoDocente == false)
+        Ctrl --> View : mostraErrore(\n"Il docente non è libero per tutta\nla durata della prenotazione")
+        View --> Utente : Segnala errore impegno docente\n(ritorno al passo 2)
+
+    else Aula e Docente Liberi
+        Ctrl -> Entity : new Prenotazione(id, aula, docente,\ntipoAttivita, denominazione, dataOraInizio,\ndataOraFine, tokenOperatore)
+        activate Entity
+        Entity --> Ctrl : istanzaPrenotazione
+        deactivate Entity
+
+        Ctrl -> Model : aggiungi(prenotazione)
+        activate Model
+
+        Model -> Repo : salva(prenotazione)
+        activate Repo
+
+        Repo -> DB : executeUpdate(\n"INSERT INTO Prenotazione...")
+        activate DB
+
+        alt Flusso 4a: Errore Persistenza DB / Comunicazione
+            DB --> Repo : SQLException
+            Repo --> Model : throw DatabaseException(\n"Errore registrazione DB")
+            deactivate DB
+            deactivate Repo
+            Model --> Ctrl : catch DatabaseException
+            deactivate Model
+            Ctrl --> View : mostraErrore(\n"Impossibile registrare la prenotazione")
+            View --> Utente : Segnala errore di sistema e porta\nnella sezione "Gestione Prenotazioni"
+
+        else Registrazione DB Riuscita
+            DB --> Repo : success (record inserito)
+            activate DB
+            activate Repo
+            Repo --> Model : esitoPositivo
+            deactivate DB
+            deactivate Repo
+            activate Model
+
+            Model -> Model : elementi.put(id, prenotazione)\n[Aggiorna Mappa Locale]
+            Model --> Ctrl : confermaAggiunta
+            deactivate Model
+
+            Ctrl --> View : mostraConferma(\n"Prenotazione registrata con successo")
+            View --> Utente : Mostra messaggio di successo e\naggiorna l'elenco delle prenotazioni
+        end
+    end
+end
+
+deactivate Ctrl
+deactivate View
+
+@enduml

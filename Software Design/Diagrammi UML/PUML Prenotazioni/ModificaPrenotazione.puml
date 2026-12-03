@@ -1,0 +1,99 @@
+@startuml
+title Diagramma di Sequenza - Modifica Prenotazione (Caso d'Uso)
+
+autonumber
+actor Utente as "Utente\n(Operatore)"
+
+box "Interfaccia Grafica" #Transparent
+participant View as "ModificaPrenotazioneView\n"
+participant Ctrl as "PrenotazioneController\n<<Controller>>"
+end box
+
+box "Layer interno" #Transparent
+participant Model as "elencoPrenotazioni : ElencoPrenotazione\n<<Model>>"
+participant Entity as "prenotazione : Prenotazione\n<<Entity>>"
+end box
+
+box "Persistenza Dati" #Transparent
+participant Repo as "prenotazioneRepo : PrenotazioneRepository\n<<Repository>>"
+database DB as "Database\n<<Database>>"
+end box
+
+Utente -> View : 1. Seleziona una prenotazione dall'elenco\ne richiede "Modifica"
+activate View
+View -> Ctrl : caricaPrenotazione(idPrenotazione)
+activate Ctrl
+
+Ctrl -> Model : cercaPerId(idPrenotazione)
+activate Model
+Model --> Ctrl : prenotazioneSelezionata
+deactivate Model
+
+Ctrl --> View : mostraFormModifica(\nprenotazioneSelezionata)
+View --> Utente : Mostra form con i dati attuali\ne richiede la scelta dell'ambito
+deactivate View
+deactivate Ctrl
+
+Utente -> View : 2. Inserisce i nuovi dati e seleziona l'ambito\n(solo occorrenza corrente vs intera serie futura)
+activate View
+View -> Ctrl : modificaPrenotazione(idPrenotazione, nuovaAula,\nnuovoDocente, nuovoTipo, nuovaDenominazione,\nnuovaDataInizio, nuovaDataFine, ambitoModifica)
+activate Ctrl
+
+Ctrl -> Model : verificaDisponibilitaModifica(nuovaAula,\nnuovoDocente, nuovaDataInizio, nuovaDataFine, ambitoModifica)
+activate Model
+Model --> Ctrl : esitoVerifica
+deactivate Model
+
+alt Flusso 4a: Parametri in conflitto o non validi (esitoVerifica == false)
+    Ctrl --> View : mostraErrore(\n"Conflitto di occupazione aula/docente\no orari non validi")
+    View --> Utente : Segnala il problema sui dati e\nriporta l'utente al passo 2
+
+else Parametri Validi e Nessun Conflitto
+    Ctrl -> Ctrl : aggiornaOperatorePrenotante(tokenOperatoreCorrente)
+
+    Ctrl -> Entity : setAula(nuovaAula)\nsetDocente(nuovoDocente)\nsetTipoAttivita(nuovoTipo)\nsetDenominazione(nuovaDenominazione)\nsetDataOraInizio(nuovaDataInizio)\nsetDataOraFine(nuovaDataFine)\nsetTokenOperatore(tokenCorrente)
+    activate Entity
+    Entity --> Ctrl : confermaAggiornamentoStato
+    deactivate Entity
+
+    Ctrl -> Model : aggiorna(prenotazioneSelezionata, ambitoModifica)
+    activate Model
+
+    Model -> Repo : salva(prenotazioneSelezionata)
+    activate Repo
+
+    Repo -> DB : executeUpdate(\n"UPDATE Prenotazione SET...")
+    activate DB
+
+    alt Flusso 5a: Errore Persistenza DB / Comunicazione
+        DB --> Repo : SQLException
+        Repo --> Model : throw DatabaseException(\n"Errore aggiornamento DB")
+        deactivate DB
+        deactivate Repo
+        Model --> Ctrl : catch DatabaseException
+        deactivate Model
+        Ctrl --> View : mostraErrore(\n"Impossibile aggiornare la prenotazione")
+        View --> Utente : Segnala errore di sistema e\nporta alla sezione "Gestione Prenotazioni"
+
+    else Aggiornamento DB Riuscito
+        DB --> Repo : success (record aggiornato)
+        activate DB
+        activate Repo
+        Repo --> Model : esitoPositivo
+        deactivate DB
+        deactivate Repo
+        activate Model
+
+        Model -> Model : elementi.put(idPrenotazione, prenotazioneSelezionata)\n[Aggiorna Mappa Locale]
+        Model --> Ctrl : confermaModifica
+        deactivate Model
+
+        Ctrl --> View : mostraConferma(\n"Prenotazione aggiornata con successo")
+        View --> Utente : Mostra messaggio di successo e\naggiorna l'elenco delle prenotazioni
+    end
+end
+
+deactivate Ctrl
+deactivate View
+
+@endl

@@ -1,0 +1,68 @@
+@startuml package_diagram
+title Diagramma dei package - SoftEngGruppo11
+
+skinparam packageStyle folder
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 70
+hide empty members
+
+package "it.unisa.diem.softeng.gruppo11" as root {
+
+  class Main
+
+  package "interfacciagrafica" as gui {
+    class GuiModel
+    class AulaController
+    class DocenteController
+    class PrenotazioneController
+    class RegistrazioneLoginController
+  }
+
+  package "elenchi" as elenchi {
+    abstract class "Elenco<T>" as Elenco
+    class ElencoAula
+    class ElencoDocente
+    class ElencoOperatore
+    class ElencoPrenotazione
+  }
+
+  package "database" as database {
+    interface "Repository<T>" as Repository
+    class AulaRepository
+    class DocenteRepository
+    class OperatoreRepository
+    class Database <<Singleton>>
+  }
+
+  package "gestionespazi" as gestionespazi {
+    class Aula
+    class Prenotazione
+    enum TipoAttivita
+  }
+
+  package "persone" as persone {
+    abstract class Persona
+    class Docente
+    class Operatore
+  }
+
+  package "eccezioni" as eccezioni {
+    class DatabaseException
+  }
+}
+
+package "java.sql" as javasql <<external>> {
+}
+
+' ===== Dipendenze tra package =====
+elenchi       ..> database      : <<import>>
+elenchi       ..> gestionespazi : <<import>>
+elenchi       ..> persone       : <<import>>
+database      ..> gestionespazi : <<import>>
+database      ..> persone       : <<import>>
+database      ..> eccezioni     : <<import>>
+database      ..> javasql       : <<import>>
+gestionespazi ..> persone       : <<import>>
+
+@enduml

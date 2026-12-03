@@ -1,0 +1,105 @@
+
+@startuml 2_elenchi
+title Diagramma delle classi - package elenchi
+
+set separator none
+skinparam classAttributeIconSize 0
+left to right direction
+skinparam linetype ortho
+skinparam nodesep 30
+skinparam ranksep 80
+hide empty members
+hide <<esterna>> members
+hide <<esterna>> stereotype
+
+package "it.unisa.diem.softeng.gruppo11.elenchi" {
+
+  abstract class Elenco<T> {
+    # repository : Repository<T> {readOnly}
+    # elementi : Map<String, T>
+    + Elenco(repository : Repository<T>)
+    + {abstract} aggiungi(elemento : T) : void
+    + {abstract} elimina(elemento : T) : void
+    + {abstract} getElementi() : List<T>
+  }
+
+  class ElencoAula {
+    + ElencoAula(repository : Repository<Aula>)
+    + cerca(nome : String, codice : String, elettrificata : Boolean,
+    capienzaMinima : Integer) : List<Aula>
+    + cercaDisponibili(dataOraInizio : LocalDateTime, dataOraFine : LocalDateTime,
+    prenotazioni : ElencoPrenotazione) : List<Aula>
+    + aggiungi(elemento : Aula) : void
+    + elimina(elemento : Aula) : void
+    + getElementi() : List<Aula>
+  }
+
+  class ElencoDocente {
+    + ElencoDocente(repository : Repository<Docente>)
+    + cerca(cognome : String, email : String) : List<Docente>
+    + modificaDocente(d : Docente, newName : String, newCognome : String,
+    newDipartimento : String) : boolean
+    + aggiungi(elemento : Docente) : void
+    + elimina(elemento : Docente) : void
+    + getElementi() : List<Docente>
+  }
+
+  class ElencoOperatore {
+    + ElencoOperatore(repository : Repository<Operatore>)
+    + modificaOperatore(op : Operatore, newName : String, newCognome : String,
+    newEmail : String, newPassword : String) : boolean
+    + aggiungi(elemento : Operatore) : void
+    + elimina(elemento : Operatore) : void
+    + getElementi() : List<Operatore>
+  }
+
+  class ElencoPrenotazione {
+    + ElencoPrenotazione(repository : Repository<Prenotazione>)
+    + cerca(aula : Aula, docente : Docente, tipoAttivita : TipoAttivita,
+    denominazione : String, dataDa : LocalDateTime,
+    dataA : LocalDateTime) : List<Prenotazione>
+    + modificaPrenotazione(p : Prenotazione, newAula : Aula, newDocente : Docente,
+    newTipoAttivita : TipoAttivita, newDenominazioneAttivita : String,
+    newDataOraInizio : LocalDateTime, newDataOraFine : LocalDateTime,
+    tokenOperatoreModificante : String) : boolean
+    + aggiungi(elemento : Prenotazione) : void
+    + elimina(elemento : Prenotazione) : void
+    + getElementi() : List<Prenotazione>
+  }
+}
+
+' Classi di altri package (solo riferimento)
+package "it.unisa.diem.softeng.gruppo11.gestionespazi" #F5F5F5 {
+  class Aula <<esterna>> #EEEEEE
+  class Prenotazione <<esterna>> #EEEEEE
+  enum TipoAttivita <<esterna>> #EEEEEE
+}
+package "it.unisa.diem.softeng.gruppo11.persone" #F5F5F5 {
+  class Docente <<esterna>> #EEEEEE
+  class Operatore <<esterna>> #EEEEEE
+}
+' package esterno con la sola interfaccia Repository
+package "it.unisa.diem.softeng.gruppo11.database" #F5F5F5 {
+  interface Repository <<esterna>> #EEEEEE
+}
+
+' ---- Is (generalizzazione) ----
+ElencoAula         --|> Elenco
+ElencoDocente      --|> Elenco
+ElencoOperatore    --|> Elenco
+ElencoPrenotazione --|> Elenco
+
+' ---- Has (aggregazione) ----
+Elenco             "1" o-- "1"    Repository : repository
+ElencoAula         "1" o-- "0..*" Aula
+ElencoDocente      "1" o-- "0..*" Docente
+ElencoOperatore    "1" o-- "0..*" Operatore
+ElencoPrenotazione "1" o-- "0..*" Prenotazione
+
+' ---- Use (dipendenza) ----
+ElencoAula         ..> ElencoPrenotazione
+ElencoPrenotazione ..> Aula
+ElencoPrenotazione ..> Docente
+ElencoPrenotazione ..> TipoAttivita
+
+@enduml

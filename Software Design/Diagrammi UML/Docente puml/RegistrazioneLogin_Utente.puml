@@ -1,0 +1,132 @@
+@startuml
+title Diagramma di Sequenza Dettagliato e Sicuro - Registrazione e Login Utente (Caso d'Uso)
+
+autonumber
+actor Utente as "Utente\n(Operatore)"
+
+box "Interfaccia Grafica" #Transparent
+participant View as "LoginRegistrazioneView\n"
+participant Ctrl as "AuthController\n<<Controller>>"
+end box
+
+box "Layer interno" #Transparent
+participant Model as "elencoOperatori : ElencoOperatore\n<<Model>>"
+participant Entity as "operatore : Operatore\n<<Entity>>"
+end box
+
+box "Persistenza Dati" #Transparent
+participant Repo as "operatoreRepo : OperatoreRepository\n<<Repository>>"
+database DB as "Database\n<<Database>>"
+end box
+
+== FASE 1: Registrazione Nuovo Utente ==
+
+Utente -> View : 1. Invia form di registrazione\n(Nome, Cognome, Email,\nPassword, ConfermaPassword)
+activate View
+View -> Ctrl : registraUtente(nome, cognome,\nemail, password, confermaPassword)
+activate Ctrl
+
+alt Flusso 1a: Coincidenza Password (password != confermaPassword)
+    Ctrl --> View : mostraErrore(\n"Le password inserite non coincidono")
+    View --> Utente : Notifica errore coincidenza password\n(ritorno al form registrazione)
+
+else Flusso 1b: Sintassi Email o Password debole (!isFormatoValido)
+    Ctrl --> View : mostraErrore(\n"Formato email non valido\no password troppo debole")
+    View --> Utente : Notifica errore sintassi/sicurezza\n(ritorno al form registrazione)
+
+else Validazione Input Registrazione OK
+    Ctrl -> Model : cercaPerEmail(email)
+    activate Model
+    Model --> Ctrl : operatoreEsistente
+    deactivate Model
+
+    alt Flusso 1c: Email già registrata (operatoreEsistente != null)
+        Ctrl --> View : mostraErrore(\n"Email già associata ad un altro account")
+        View --> Utente : Notifica errore email duplicata\n(ritorno al form registrazione)
+
+    else Email Univoca e Dati Validi
+        Ctrl -> Entity : new Operatore(nome, cognome,\nemail, hashPassword)
+        activate Entity
+        Entity -> Entity : super(nome, cognome, email)\n[Inizializza Persona & Token UUID]
+        Entity --> Ctrl : istanzaOperatore
+        deactivate Entity
+
+        Ctrl -> Model : aggiungi(operatore)
+        activate Model
+
+        Model -> Repo : salva(operatore)
+        activate Repo
+
+        Repo -> DB : executeUpdate(\n"INSERT INTO Operatore...")
+        activate DB
+
+        alt Errore Persistenza DB / Comunicazione
+            DB --> Repo : SQLException
+            Repo --> Model : throw DatabaseException(\n"Errore salvataggio DB")
+            deactivate DB
+            deactivate Repo
+            Model --> Ctrl : catch DatabaseException
+            deactivate Model
+            Ctrl --> View : mostraErrore(\n"Impossibile completare la registrazione\nsul database")
+            View --> Utente : Segnala errore di sistema e\nrimane sul form registrazione
+
+        else Salvataggio DB Riuscito
+            DB --> Repo : success (record inserito)
+            activate DB
+            activate Repo
+            Repo --> Model : esitoPositivo
+            deactivate DB
+            deactivate Repo
+            activate Model
+
+            Model -> Model : elementi.put(email, operatore)\n[Aggiorna Mappa Locale]
+            Model --> Ctrl : confermaRegistrazione
+            deactivate Model
+
+            Ctrl --> View : mostraConferma(\n"Registrazione completata con successo.\nProcedere al Login")
+            View --> Utente : Mostra messaggio di successo e\npredispone il form di Login
+        end
+    end
+end
+
+deactivate Ctrl
+deactivate View
+
+== FASE 2: Autenticazione (Login) ==
+
+Utente -> View : 2. Invia credenziali di accesso\n(Email, Password)
+activate View
+View -> Ctrl : autenticaUtente(email, password)
+activate Ctrl
+
+alt Flusso 2a: Campi Incompleti (!isInputCompleto)
+    Ctrl --> View : mostraErrore(\n"Inserire sia email che password")
+    View --> Utente : Notifica campi obbligatori mancanti
+
+else Input Login Valido
+    Ctrl -> Model : cercaPerEmail(email)
+    activate Model
+    Model --> Ctrl : operatoreTrovato
+    deactivate Model
+
+    alt Flusso 2b: Credenziali Errate o Utente Inesistente\n(operatoreTrovato == null || !verificaPassword)
+        Ctrl --> View : mostraErrore(\n"Credenziali errate o utente non trovato")
+        View --> Utente : Notifica errore autenticazione\n(ritorno al form Login)
+
+    else Credenziali Corrette (Login Riuscito)
+        Ctrl -> Entity : getPassword()
+        activate Entity
+        Entity --> Ctrl : hashMemorizzato
+        deactivate Entity
+
+        Ctrl -> Ctrl : generaSessioneUtente(tokenAccount)
+
+        Ctrl --> View : mostraDashboard(\n"Accesso effettuato con successo")
+        View --> Utente : Redireziona l'utente alla\nDashboard Principale di sistema
+    end
+end
+
+deactivate Ctrl
+deactivate View
+
+@enduml

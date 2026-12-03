@@ -1,0 +1,16 @@
+@startuml 6_interfacciagrafica
+title Diagramma delle classi - package interfacciagrafica
+
+set separator none
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "it.unisa.diem.softeng.gruppo11.interfacciagrafica" {
+  class GuiModel
+  class RegistrazioneLoginController
+  class AulaController
+  class DocenteController
+  class PrenotazioneController
+}
+
+@enduml

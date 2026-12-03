@@ -1,0 +1,101 @@
+
+@startuml
+title Diagramma di Sequenza - Inserimento Docente (Caso d'Uso)
+
+autonumber
+actor Utente as "Utente\n(Operatore)"
+
+box "Interfaccia Grafica" #Transparent
+participant View as "InserimentoDocenteView\n"
+participant Ctrl as "DocenteController\n<<Controller>>"
+end box
+
+box "Layer interno" #Transparent
+participant Model as "elencoDocenti : ElencoDocente\n<<Model>>"
+participant Entity as "docente : Docente\n<<Entity>>"
+end box
+
+box "Persistenza Dati" #Transparent
+participant Repo as "docenteRepo : DocenteRepository\n<<Repository>>"
+database DB as "Database\n<<Database>>"
+end box
+
+Utente -> View : 1. Seleziona "Nuovo Docente"
+activate View
+View --> Utente : Mostra form inserimento\n(Nome, Cognome, Dipartimento,\nEmail1, Email2, Corsi)
+deactivate View
+
+Utente -> View : 2. Invio dati form ()
+activate View
+View -> Ctrl : inserisciDocente(nome, cognome,\ndipartimento, email1, email2, corsi)
+activate Ctrl
+
+note over Ctrl : **Controlli di Sicurezza e Validazione Input**
+
+alt Flusso 5a: Coincidenza Email (email1 != email2)
+    Ctrl --> View : mostraErrore(\n"Le email inserite non coincidono")
+    View --> Utente : Notifica errore coincidenza mail\n(ritorno al passo 2)
+
+else Flusso 5b: Sintassi Email (!isFormatValido(email1))
+    Ctrl --> View : mostraErrore(\n"Sintassi email non valida")
+    View --> Utente : Notifica errore sintassi mail\n(ritorno al passo 2)
+
+else Validazione Coincidenza e Sintassi OK
+    Ctrl -> Model : cercaPerEmail(email1)
+    activate Model
+    Model --> Ctrl : docenteEsistente
+    deactivate Model
+
+    alt Flusso 5c: Email già registrata\n(docenteEsistente != null)
+        Ctrl --> View : mostraErrore(\n"Email già associata\n ad un altro docente")
+        View --> Utente : Notifica errore mail duplicata\n(ritorno al passo 2)
+
+    else Email Univoca e Dati Validi
+        Ctrl -> Entity : new Docente()
+        activate Entity
+        Entity -> Entity : super(...)\n[Inizializza Persona]
+        Entity --> Ctrl : istanzaDocente
+        deactivate Entity
+
+        Ctrl -> Model : aggiungi(docente)
+        activate Model
+
+        Model -> Repo : salva(docente)
+        activate Repo
+
+        Repo -> DB : executeUpdate(\n"INSERT INTO Docente...")
+        activate DB
+
+        alt Errore Persistenza DB / Comunicazione
+            DB --> Repo : SQLException
+            Repo --> Model : throw DatabaseException(\n"Errore salvataggio DB")
+            deactivate DB
+            deactivate Repo
+            Model --> Ctrl : catch DatabaseException
+            deactivate Model
+            Ctrl --> View : mostraErrore(\n"Impossibile salvare\n il docente sul database")
+            View --> Utente : Segnala errore di sistema e\nritorna alla sezione Docenti
+
+        else Salvataggio DB Riuscito
+            DB --> Repo : success (record inserito)
+            activate DB
+            activate Repo
+            Repo --> Model : esitoPositivo
+            deactivate DB
+            deactivate Repo
+            activate Model
+
+            Model -> Model : elementi.put(email1, docente)\n[Aggiorna Mappa Locale]
+            Model --> Ctrl : confermaAggiunta
+            deactivate Model
+
+            Ctrl --> View : mostraConferma(\n"Docente registrato con successo")
+            View --> Utente : Mostra messaggio di successo\ne aggiorna elenco visivo
+        end
+    end
+end
+
+deactivate Ctrl
+deactivate View
+
+@enduml

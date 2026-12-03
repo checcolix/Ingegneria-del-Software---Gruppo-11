@@ -75,6 +75,7 @@ public class ElencoDocente extends Elenco<Docente>{
     *
     * @param[in] cognome cognome da cercare
     * @param[in] email   email istituzionale da cercare
+    * @post gli elementi trovati vengono inseriti anche nell'elenco su cui è invocato il metodo
     * @return i docenti trovati, ordinati per cognome e nome; lista vuota se nessuno
     */
    public List<Docente> cerca(String cognome, String email){

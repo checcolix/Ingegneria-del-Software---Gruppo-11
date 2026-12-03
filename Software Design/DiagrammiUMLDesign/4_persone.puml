@@ -1,0 +1,60 @@
+@startuml 4_persone
+title Diagramma delle classi - package persone
+
+set separator none
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 50
+skinparam ranksep 60
+hide empty members
+
+package "it.unisa.diem.softeng.gruppo11.persone" {
+
+  abstract class Persona {
+    - nome : String
+    - cognome : String
+    - email : String
+    + Persona(nome : String, cognome : String, email : String)
+    + getNome() : String
+    + setNome(nome : String) : void
+    + getCognome() : String
+    + setCognome(cognome : String) : void
+    + getEmail() : String
+    + setEmail(email : String) : void
+    + equals(o : Object) : boolean
+    + hashCode() : int
+  }
+
+  class Docente {
+    - dipartimento : String
+    - corsiSostenuti : List<String>
+    - emailDocente : String
+    + Docente(nome : String, cognome : String, email : String,
+    dipartimento : String, corsiSostenuti : ArrayList)
+    + getDipartimento() : String
+    + setDipartimento(dipartimento : String) : void
+    + getCorsiSostenuti() : List<String>
+    + setCorsiSostenuti(corsiSostenuti : ArrayList<String>) : void
+    + addCorso(corso : String) : boolean
+    + removeCorso(corso : String) : boolean
+    + setEmail(emailDocente : String) : void
+  }
+
+  class Operatore {
+    - tokenAccount : String {readOnly}
+    - password : String
+    + Operatore(nome : String, cognome : String,
+    email : String, password : String)
+    + Operatore(tokenAccount : String, nome : String,
+    cognome : String, email : String, password : String)
+    + getTokenAccount() : String
+    + getPassword() : String
+    + setPassword(password : String) : void
+  }
+}
+
+' ---- Is (generalizzazione) ----
+Docente   --|> Persona
+Operatore --|> Persona
+
+@enduml

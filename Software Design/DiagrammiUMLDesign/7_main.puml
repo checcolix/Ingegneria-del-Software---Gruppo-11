@@ -1,0 +1,12 @@
+@startuml 7_main
+title Diagramma delle classi - package it.unisa.diem.softeng.gruppo11
+
+set separator none
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "it.unisa.diem.softeng.gruppo11" {
+  class Main
+}
+
+@enduml
