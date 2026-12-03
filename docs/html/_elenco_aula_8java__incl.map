@@ -1,0 +1,13 @@
+<map id="src/main/java/it/unisa/diem/softeng/gruppo11/elenchi/ElencoAula.java" name="src/main/java/it/unisa/diem/softeng/gruppo11/elenchi/ElencoAula.java">
+<area shape="rect" id="Node000001" title=" " alt="" coords="658,5,823,61"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,109,271,135"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="659,49,238,109,238,104,658,44"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="294,109,587,135"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="661,58,498,107,497,102,655,59"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="612,109,870,135"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="743,59,743,95,739,92,739,63"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="894,109,1060,135"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="815,59,932,104,927,103,814,64"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="1084,109,1176,135"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="824,50,1072,107,1067,107,823,55"/>
+</map>
