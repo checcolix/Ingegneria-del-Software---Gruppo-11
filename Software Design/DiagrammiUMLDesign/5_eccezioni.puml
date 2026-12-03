@@ -1,0 +1,15 @@
+@startuml 5_eccezioni
+title Diagramma delle classi - package eccezioni
+
+set separator none
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "it.unisa.diem.softeng.gruppo11.eccezioni" {
+  class DatabaseException {
+    + DatabaseException()
+    + DatabaseException(msg : String)
+  }
+}
+
+@enduml

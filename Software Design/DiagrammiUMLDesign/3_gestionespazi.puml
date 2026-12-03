@@ -1,0 +1,92 @@
+@startuml 3_gestionespazi
+title Diagramma delle classi - package gestionespazi
+
+set separator none
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 50
+skinparam ranksep 60
+hide empty members
+hide <<esterna>> members
+hide <<esterna>> stereotype
+
+package "it.unisa.diem.softeng.gruppo11.gestionespazi" {
+
+  class Aula {
+    - codice : String
+    - nome : String
+    - edificio : String
+    - piano : int
+    - capienza : int
+    - elettrificata : boolean
+    + Aula(codice : String, nome : String, edificio : String, piano : int,
+    capienza : int, elettrificata : boolean)
+    + getCodice() : String
+    + getNome() : String
+    + getEdificio() : String
+    + getPiano() : int
+    + getCapienza() : int
+    + isElettrificata() : boolean
+    + setCodice(codice : String) : void
+    + setNome(nome : String) : void
+    + setEdificio(edificio : String) : void
+    + setPiano(piano : int) : void
+    + setCapienza(capienza : int) : void
+    + setElettrificata(elettrificata : boolean) : void
+  }
+
+  class Prenotazione {
+    - id : String {readOnly}
+    - aula : Aula
+    - docente : Docente
+    - tipoAttivita : TipoAttivita
+    - denominazioneAttivita : String
+    - dataOraInizio : LocalDateTime
+    - dataOraFine : LocalDateTime
+    - tokenOperatore : String
+    + Prenotazione(id : String, aula : Aula, docente : Docente, tipoAttivita : TipoAttivita,
+    denominazioneAttivita : String, dataOraInizio : LocalDateTime,
+    dataOraFine : LocalDateTime, tokenOperatore : String)
+    + getId() : String
+    + getAula() : Aula
+    + getDocente() : Docente
+    + getTipoAttivita() : TipoAttivita
+    + getDenominazioneAttivita() : String
+    + getDataOraInizio() : LocalDateTime
+    + getDataOraFine() : LocalDateTime
+    + getTokenOperatore() : String
+    + setAula(aula : Aula) : void
+    + setDocente(docente : Docente) : void
+    + setTipoAttivita(tipoAttivita : TipoAttivita) : void
+    + setDenominazioneAttivita(denominazioneAttivita : String) : void
+    + setDataOraInizio(dataOraInizio : LocalDateTime) : void
+    + setDataOraFine(dataOraFine : LocalDateTime) : void
+    + setTokenOperatore(tokenOperatore : String) : void
+  }
+
+  enum TipoAttivita {
+    LezioneFrontale
+    LezioneADistanza
+    Esame
+    Laboratorio
+    Esercitazione
+    Altro
+  }
+}
+
+' Classi di altri package (solo riferimento)
+package "it.unisa.diem.softeng.gruppo11.persone" #F5F5F5 {
+  class Docente <<esterna>> #EEEEEE
+}
+
+' ---- Has (aggregazione) ----
+Prenotazione "1..1" o-- "1..1" Aula         : aula
+Prenotazione "1..1" o-- "1..1" Docente      : docente
+Prenotazione "1..1" o-- "1..1" TipoAttivita : tipoAttivita
+
+' ---- Use (dipendenza) ----
+Prenotazione "1..1" ..> "1..1" Aula
+Prenotazione "1..1" ..> "1..1" Docente
+Prenotazione "1..1" ..> "1..1" TipoAttivita
+
+@enduml

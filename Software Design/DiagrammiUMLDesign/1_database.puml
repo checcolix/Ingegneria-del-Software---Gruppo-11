@@ -1,0 +1,92 @@
+
+@startuml 1_database
+title Diagramma delle classi - package database
+
+set separator none
+skinparam classAttributeIconSize 0
+left to right direction
+skinparam linetype polyline
+skinparam nodesep 90
+skinparam padding 6
+skinparam classFontSize 13
+skinparam packagePadding 30
+skinparam ArrowFontSize 11
+skinparam ranksep 160
+hide empty members
+hide <<esterna>> members
+hide <<esterna>> stereotype
+
+package "it.unisa.diem.softeng.gruppo11.database" {
+
+  class AulaRepository {
+    - database : Database
+    + scaricaTutti() : List<Aula>
+    + salva(elemento : Aula) : void
+    + elimina(id : String) : void
+    + scaricaConFiltro(filtro : String[], valore : String[]) : List<Aula>
+  }
+
+  class Database {
+    - {static} URL : String {readOnly}
+    - {static} USER : String {readOnly}
+    - {static} PASSWORD : String {readOnly}
+    - {static} istanza : Database {readOnly}
+    - connection : Connection
+    - Database()
+    + {static} getInstance() : Database
+    + getConnection() : Connection
+    - initDatabase() : void
+    + chiudiConnessione() : void
+  }
+
+  interface Repository {
+    ~ scaricaTutti() : List<T>
+    ~ scaricaConFiltro(campi : String[], valori : String[]) : List<T>
+    ~ salva(elemento : T) : void
+    ~ elimina(id : String) : void
+  }
+
+  class OperatoreRepository {
+    - database : Database
+    + scaricaTutti() : List<Operatore>
+    + salva(elemento : Operatore) : void
+    + elimina(id : String) : void
+    + scaricaConFiltro(filtro : String[], valore : String[]) : List<Operatore>
+  }
+
+  class DocenteRepository {
+    - database : Database
+    + scaricaTutti() : List<Docente>
+    + salva(elemento : Docente) : void
+    + elimina(id : String) : void
+    + scaricaConFiltro(filtro : String[], valore : String[]) : List<Docente>
+  }
+}
+
+' Classi di altri package (solo riferimento)
+package "it.unisa.diem.softeng.gruppo11.gestionespazi" #F5F5F5 {
+  class Aula <<esterna>> #EEEEEE
+}
+package "it.unisa.diem.softeng.gruppo11.persone" #F5F5F5 {
+  class Docente <<esterna>> #EEEEEE
+  class Operatore <<esterna>> #EEEEEE
+}
+
+' ---- Implements ----
+AulaRepository      ..|> Repository : <<implements>>
+DocenteRepository   ..|> Repository : <<implements>>
+OperatoreRepository ..|> Repository : <<implements>>
+
+' ---- Has (aggregazione) ----
+AulaRepository      "1..1" o-- "1..1" Database : database
+DocenteRepository   "1..1" o-- "1..1" Database : database
+OperatoreRepository "1..1" o-- "1..1" Database : database
+Database            "1..1" o-- "1..1" Database : istanza
+
+' ---- Use (dipendenza) ----
+AulaRepository      "1..1" ..> "1..1" Aula
+DocenteRepository   "1..1" ..> "1..1" Docente
+OperatoreRepository "1..1" ..> "1..1" Operatore
+Database            "1..1" ..> "1..1" Database
+
+@enduml
