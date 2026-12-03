@@ -1,0 +1,97 @@
+@startuml
+title Diagramma di Sequenza Modifica Docente (Caso d'Uso)
+
+autonumber
+actor Utente as "Utente\n(Operatore)"
+
+box "Interfaccia Grafica" #Transparent
+participant View as "ModificaDocenteView\n"
+participant Ctrl as "DocenteController\n<<Controller>>"
+end box
+
+box "Layer interno" #Transparent
+participant Model as "elencoDocenti : ElencoDocente\n<<Model>>"
+participant Entity as "docente : Docente\n<<Entity>>"
+end box
+
+box "Persistenza Dati" #Transparent
+participant Repo as "docenteRepo : DocenteRepository\n<<Repository>>"
+database DB as "Database\n<<Database>>"
+end box
+
+Utente -> View : 1. Seleziona docente da modificare
+activate View
+View -> Ctrl : caricaDatiDocente(emailDocente)
+activate Ctrl
+
+Ctrl -> Model : cercaPerEmail(emailDocente)
+activate Model
+Model --> Ctrl : docenteEsistente
+deactivate Model
+
+alt Docente Non Trovato (docenteEsistente == null)
+    Ctrl --> View : mostraErrore(\n"Docente non trovato in archivio")
+    View --> Utente : Notifica errore e ripristina la vista
+else Docente Trovato in Archivio
+    Ctrl --> View : mostraFormModifica(\ndocenteEsistente)
+    View --> Utente : Mostra form con i dati attuali\n(Nome, Cognome, Dipartimento, Corsi)
+    deactivate View
+    deactivate Ctrl
+
+    Utente -> View : 2. Invio dati modificati\n(nuovoNome, nuovoCognome,\nnuovoDipartimento, nuoviCorsi)
+    activate View
+    View -> Ctrl : modificaDocente(emailDocente, nuovoNome,\nnuovoCognome, nuovoDipartimento, nuoviCorsi)
+    activate Ctrl
+
+    alt Flusso 3a: Dati Incompleti o Non Validi (!isInputValido)
+        Ctrl --> View : mostraErrore(\n"Dati inseriti non validi\no campi obbligatori mancanti")
+        View --> Utente : Notifica errore validazione\n(ritorno al form modifica)
+
+    else Validazione Input Modifica OK
+        Ctrl -> Entity : setNome(nuovoNome)\nsetCognome(nuovoCognome)\nsetDipartimento(nuovoDipartimento)\nsetCorsi(nuoviCorsi)
+        activate Entity
+        Entity --> Ctrl : confermaAggiornamentoStato
+        deactivate Entity
+
+        Ctrl -> Model : aggiorna(docenteEsistente)
+        activate Model
+
+        Model -> Repo : salva(docenteEsistente)
+        activate Repo
+
+        Repo -> DB : executeUpdate(\n"UPDATE Docente SET ...\nWHERE email = emailDocente")
+        activate DB
+
+        alt Errore Persistenza DB / Comunicazione
+            DB --> Repo : SQLException
+            Repo --> Model : throw DatabaseException(\n"Errore aggiornamento DB")
+            deactivate DB
+            deactivate Repo
+            Model --> Ctrl : catch DatabaseException
+            deactivate Model
+            Ctrl --> View : mostraErrore(\n"Impossibile aggiornare\nil docente sul database")
+            View --> Utente : Segnala errore di sistema e\nritorna alla sezione Docenti
+
+        else Aggiornamento DB Riuscito
+            DB --> Repo : success (record aggiornato)
+            activate DB
+            activate Repo
+            Repo --> Model : esitoPositivo
+            deactivate DB
+            deactivate Repo
+            activate Model
+
+            Model -> Model : elementi.put(emailDocente, docenteEsistente)\n[Aggiorna Mappa Locale]
+            Model --> Ctrl : confermaModifica
+            deactivate Model
+
+            Ctrl --> View : mostraConferma(\n"Dati docente aggiornati con successo")
+            View --> Utente : Mostra messaggio di successo\ne aggiorna elenco visivo
+        end
+    end
+end
+
+deactivate Ctrl
+deactivate View
+
+@endl

@@ -1,0 +1,101 @@
+@startuml
+title Diagramma di Sequenza - Visualizza e Ricerca Docente (Caso d'Uso)
+
+autonumber
+actor Utente as "Utente\n(Operatore)"
+
+box "Interfaccia Grafica" #Transparent
+participant View as "RicercaDocenteView\n"
+participant Ctrl as "DocenteController\n<<Controller>>"
+end box
+
+box "Layer interno" #Transparent
+participant Model as "elencoDocenti : ElencoDocente\n<<Model>>"
+participant Entity as "docente : Docente\n<<Entity>>"
+end box
+
+box "Persistenza Dati" #Transparent
+participant Repo as "docenteRepo : DocenteRepository\n<<Repository>>"
+database DB as "Database\n<<Database>>"
+end box
+
+== FASE 1: Visualizzazione Iniziale Elenco Docenti ==
+
+Utente -> View : 1. Accede alla sezione "Gestione Docenti"
+activate View
+View -> Ctrl : caricaElencoDocenti()
+activate Ctrl
+
+Ctrl -> Model : getElementi()
+activate Model
+
+alt Elenco locale vuoto (occorre sincronizzazione da DB)
+    Model -> Repo : scaricaTutti()
+    activate Repo
+    Repo -> DB : executeQuery(\n"SELECT * FROM Docente")
+    activate DB
+
+    alt Errore Comunicazione DB
+        DB --> Repo : SQLException
+        Repo --> Model : throw DatabaseException(\n"Errore caricamento DB")
+        deactivate DB
+        deactivate Repo
+        Model --> Ctrl : catch DatabaseException
+        Ctrl --> View : mostraErrore(\n"Impossibile recuperare i dati dal database")
+        View --> Utente : Segnala errore di sistema
+    else Caricamento DB Riuscito
+        DB --> Repo : resultSetDocenti
+        activate DB
+        activate Repo
+        Repo --> Model : listaDocentiDB
+        deactivate DB
+        deactivate Repo
+        Model -> Model : popolaMappaLocale(listaDocentiDB)
+    end
+end
+
+Model --> Ctrl : listaDocenti
+deactivate Model
+
+Ctrl --> View : mostraElencoDocenti(listaDocenti)
+View --> Utente : Mostra la tabella completa dei docenti
+deactivate Ctrl
+deactivate View
+
+== FASE 2: Ricerca e Filtraggio Docente ==
+
+Utente -> View : 2. Inserisce criterio di ricerca\n(es. cognome o email) e clicca "Cerca"
+activate View
+View -> Ctrl : cercaDocente(criterio, valore)
+activate Ctrl
+
+alt Flusso 2a: Campo Ricerca Vuoto (!isInputValido)
+    Ctrl --> View : mostraErrore(\n"Inserire un termine di ricerca valido")
+    View --> Utente : Notifica campo vuoto e ripristina la vista intera
+
+else Input Ricerca Valido
+    alt Ricerca per Cognome
+        Ctrl -> Model : cercaPerCognome(valore)
+        activate Model
+        Model --> Ctrl : risultatiRicerca
+        deactivate Model
+    else Ricerca per Email
+        Ctrl -> Model : cercaPerEmail(valore)
+        activate Model
+        Model --> Ctrl : risultatiRicerca
+        deactivate Model
+    end
+
+    alt Flusso 2b: Nessun Risultato Trovato (risultatiRicerca == null || risultatiRicerca.isEmpty())
+        Ctrl --> View : mostraAvviso(\n"Nessun docente trovato con i criteri specificati")
+        View --> Utente : Mostra avviso di ricerca vuota
+    else Docenti Trovati
+        Ctrl --> View : mostraRisultati(risultatiRicerca)
+        View --> Utente : Aggiorna la vista mostrando solo i docenti filtrati
+    end
+end
+
+deactivate Ctrl
+deactivate View
+
+@enduml
