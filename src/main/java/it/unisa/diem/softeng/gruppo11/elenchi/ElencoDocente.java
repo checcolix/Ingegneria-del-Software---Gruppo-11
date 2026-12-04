@@ -44,7 +44,8 @@ public class ElencoDocente extends Elenco<Docente>{
      */
     @Override
     public void aggiungi(Docente elemento) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        super.elementi.putIfAbsent(elemento.getEmail(), elemento);
+        repository.salva(elemento);
     }
     
     /**
@@ -55,7 +56,8 @@ public class ElencoDocente extends Elenco<Docente>{
      */
     @Override
     public void elimina(Docente elemento) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        super.elementi.remove(elemento.getEmail());
+        repository.elimina(elemento);
     }
     
     /**
