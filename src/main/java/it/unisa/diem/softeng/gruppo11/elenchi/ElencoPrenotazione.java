@@ -75,7 +75,8 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
      */
     @Override
     public void aggiungi(Prenotazione elemento) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        super.repository.putIfAbsent(elemento.getId(), elemento);
+        super.repository.salva(elemento);
     }
     
     /**
@@ -88,7 +89,8 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
      */
     @Override
     public void elimina(Prenotazione elemento) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        super.repository.remove(elemento.getId());
+        super.repository.elimina(elemento.getId());
     }
     
     /**
