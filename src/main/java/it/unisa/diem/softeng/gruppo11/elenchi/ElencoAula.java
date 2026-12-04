@@ -91,7 +91,8 @@ public class ElencoAula extends Elenco<Aula> {
      */
     @Override
     public void aggiungi(Aula elemento) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+            super.elementi.putIfAbsent(elemento.getCodice(), elemento);
+            repository.salva(elemento);
     }
     /**
      * 
@@ -102,7 +103,8 @@ public class ElencoAula extends Elenco<Aula> {
     
     @Override
     public void elimina(Aula elemento) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        super.elementi.remove(elemento.getCodice());
+        repository.elimina(elemento.getCodice());
     }
 
     /**

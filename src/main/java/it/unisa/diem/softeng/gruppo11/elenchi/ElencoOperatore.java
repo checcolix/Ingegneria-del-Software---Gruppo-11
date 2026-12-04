@@ -53,8 +53,9 @@ public class ElencoOperatore extends Elenco<Operatore> {
      */
     @Override
     public void aggiungi(Operatore elemento) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
+        super.elementi.putIfAbsent(elemento.getTokenAccount(), elemento);
+        repository.salva(elemento);
+        }
     
     /**
      * 
@@ -64,7 +65,8 @@ public class ElencoOperatore extends Elenco<Operatore> {
      */
     @Override
     public void elimina(Operatore elemento) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        super.elementi.remove(elemento.getTokenAccount());
+        repository.elimina(elemento.getTokenAccount());
     }
     
     /**
