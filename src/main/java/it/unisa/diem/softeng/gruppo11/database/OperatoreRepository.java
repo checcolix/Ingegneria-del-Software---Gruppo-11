@@ -136,7 +136,39 @@ public class OperatoreRepository implements Repository<Operatore>{
     */
     @Override
     public List<Operatore> scaricaConFiltro(String[] filtro , String[] valore) throws DatabaseException{
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        List<Operatore> operatori = new ArrayList<>();
+
+        // "WHERE 1=1" è una condizione sempre vera: serve come base neutra per poter
+        // accodare liberamente uno o più "AND ..." senza dover controllare se è il primo filtro.
+        String sql = "SELECT * FROM aule WHERE 1=1";
+
+        for (int i = 0; i < filtro.length; i++) {
+            if (filtro[i] != null && valore[i] != null) {
+                sql += " AND " + filtro[i] + " = '" + valore[i].replace("'", "''") + "'";
+            }
+        }
+
+        try {
+            Connection conn = Database.getInstance().getConnection();
+            try (PreparedStatement stmt = conn.prepareStatement(sql);
+                 ResultSet rs = stmt.executeQuery()) {
+
+                while (rs.next()) {
+                    Operatore operatore = new Operatore(
+                        rs.getString("token_account"),
+                        rs.getString("nome"),
+                        rs.getString("cognome"),
+                        rs.getString("email"),
+                        rs.getString("password")
+                    );
+                    operatori.add(operatore);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante il filtraggio delle aule: " + e.getMessage());
+        }
+
+        return operatori;
     }
     
 }
