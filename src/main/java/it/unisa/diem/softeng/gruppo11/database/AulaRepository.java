@@ -38,6 +38,7 @@ import java.util.*;
 public class AulaRepository implements Repository<Aula>{
     private Database database;
     
+    
     /**
      * 
      * @return una lista di oggetti Aula
@@ -78,7 +79,6 @@ public class AulaRepository implements Repository<Aula>{
         return studenti;
     }
     
-    
     /**
      * 
      * @param elemento 
@@ -98,8 +98,17 @@ public class AulaRepository implements Repository<Aula>{
      * @throws DatabaseException in caso di errore di comunicazione da e per il database
      */
     @Override
-    public void elimina(Aula elemento) throws DatabaseException{
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    public void elimina(Aula elemento) throws DatabaseException {
+        String sql = "DELETE FROM aule WHERE codice = ?";
+        try {
+            Connection connection = Database.getInstance().getConnection();
+            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+                stmt.setString(1, elemento.getCodice());
+                stmt.executeUpdate();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante l'eliminazione dell'aula: " + e.getMessage());
+        }
     }
     
     /**
@@ -116,9 +125,52 @@ public class AulaRepository implements Repository<Aula>{
     * @return gli elementi che corrispondono a tutti i criteri, lista vuota se nessuno corrisponde
     * @throws DatabaseException se l'accesso al database fallisce
     */
-   @Override
-   public List<Aula> scaricaConFiltro(String[] filtro, String[] valore) throws DatabaseException {
-       throw new UnsupportedOperationException("Not supported yet.");
-   }
+    @Override
+    public List<Aula> scaricaConFiltro(String[] filtro, String[] valore) throws DatabaseException {
+        List<Aula> aule = new ArrayList<>();
+
+        // "WHERE 1=1" è una condizione sempre vera: serve come base neutra per poter
+        // accodare liberamente uno o più "AND ..." senza dover controllare se è il primo filtro.
+        String sql = "SELECT * FROM aule WHERE 1=1";
+
+        for (int i = 0; i < filtro.length; i++) {
+            // Salta la coppia se manca il nome del campo o il valore da cercare
+            if (filtro[i] != null && valore[i] != null) {
+                // Costruisce dinamicamente la condizione racchiudendo il valore tra apici singoli ('...').
+                // Il .replace("'", "''") raddoppia eventuali apostrofi nel testo (es. D'Annunzio)
+                // per evitare che PostgreSQL li interpreti come fine stringa generando un errore di sintassi.
+                sql += " AND " + filtro[i] + " = '" + valore[i].replace("'", "''") + "'";
+            }
+        }
+
+        try {
+            // Recupera l'unica connessione condivisa del Singleton (non va chiusa qui)
+            Connection conn = Database.getInstance().getConnection();
+
+            // try-with-resources: chiude in automatico stmt e rs al termine del blocco,
+            // anche se dovesse verificarsi un'eccezione durante la lettura.
+            try (PreparedStatement stmt = conn.prepareStatement(sql);
+                 ResultSet rs = stmt.executeQuery()) {
+
+                // Sposta il cursore dei risultati riga per riga finché ci sono record
+                while (rs.next()) {
+                    Aula aula = new Aula(
+                        rs.getString("codice"),
+                        rs.getString("nome"),
+                        rs.getString("edificio"),
+                        rs.getInt("piano"),
+                        rs.getInt("capienza"),
+                        rs.getBoolean("elettrificata")
+                    );
+                    aule.add(aula);
+                }
+            }
+        } catch (SQLException e) {
+            // Converte l'errore tecnico SQL nell'eccezione personalizzata prevista dall'interfaccia
+            throw new DatabaseException("Errore durante il filtraggio delle aule: " + e.getMessage());
+        }
+
+        return aule;
+    }
     
 }
