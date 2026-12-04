@@ -83,7 +83,20 @@ public class OperatoreRepository implements Repository<Operatore>{
      */
     @Override
     public void salva(Operatore elemento) throws DatabaseException{
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        String sql = "INSERT INTO operatori (tokenAccount, nome, cognome, email, password) VALUES (?, ?, ?, ?, ?)";
+        try {
+            Connection connection = Database.getInstance().getConnection();
+            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+                stmt.setString(1, elemento.getTokenAccount());
+                stmt.setString(2, elemento.getNome());
+                stmt.setString(3, elemento.getCognome());
+                stmt.setString(4, elemento.getEmail());
+                stmt.setString(5, elemento.getPassword());
+                stmt.executeUpdate();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante il salvataggio del docente: " + e.getMessage());
+        };
     }
     
     
