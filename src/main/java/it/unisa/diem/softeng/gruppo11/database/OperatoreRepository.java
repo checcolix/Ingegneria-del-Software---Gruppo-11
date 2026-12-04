@@ -14,10 +14,11 @@
  */
 package it.unisa.diem.softeng.gruppo11.database;
 
-import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
+import it.unisa.diem.softeng.gruppo11.eccezioni.*;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
-import java.util.List;
+import java.sql.*;
+import java.util.*;
 
 /**
  * @brief Gestisce le operazioni di persistenza degli oggetti Operatore.
@@ -45,7 +46,33 @@ public class OperatoreRepository implements Repository<Operatore>{
      */
     @Override
     public List<Operatore> scaricaTutti() throws DatabaseException{
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        List<Operatore> operatori = new ArrayList<>();
+        String sql = "SELECT * FROM operatori";
+        try {
+            Connection connection = Database.getInstance().getConnection();
+
+            // Prepara la query SQL sulla connessione al database, creando un oggetto che permette di impostare i parametri ed eseguirla.
+            PreparedStatement stmt = connection.prepareStatement(sql);
+
+            // Esegue la SELECT e memorizza i risultati nel ResultSet.
+            // Esso contiene le righe e le colonne dei risultati restituiti da una query SELECT.
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                Operatore s = new Operatore(
+                    rs.getString("token_account"),
+                    rs.getString("nome"),
+                    rs.getString("cognome"),
+                    rs.getString("email"),
+                    rs.getString("password")
+                );
+                operatori.add(s);
+            }
+            rs.close();
+            stmt.close();
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante lo scaricamento delle aule: " + e.getMessage());
+        }
+        return operatori;
     }
     
     /**
