@@ -89,8 +89,28 @@ public class DocenteRepository implements Repository<Docente>{
      * @throws DatabaseException in caso di errore di comunicazione da e per il database
      */
     @Override
-    public void salva(Docente elemento) throws DatabaseException{
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    public void salva(Docente elemento) throws DatabaseException {
+        String sql = "INSERT INTO docenti (nome, cognome, email, dipartimento, corsi_sostenuti) VALUES (?, ?, ?, ?, ?)";
+        try {
+            Connection connection = Database.getInstance().getConnection();
+            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+                stmt.setString(1, elemento.getNome());
+                stmt.setString(2, elemento.getCognome());
+                stmt.setString(3, elemento.getEmail());
+                stmt.setString(4, elemento.getDipartimento());
+
+                // Converte l'ArrayList in String[] e poi in java.sql.Array (TEXT[] su PostgreSQL)
+                List<String> corsi = elemento.getCorsiSostenuti();
+                String[] arrayCorsi = (String[]) corsi.toArray();
+                // Crea un array SQL di tipo TEXT a partire dall'array Java contenente i corsi sostenuti.
+                java.sql.Array sqlArray = connection.createArrayOf("text", arrayCorsi);
+                stmt.setArray(5, sqlArray);
+
+                stmt.executeUpdate();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante il salvataggio del docente: " + e.getMessage());
+        }
     }
     
     /**
