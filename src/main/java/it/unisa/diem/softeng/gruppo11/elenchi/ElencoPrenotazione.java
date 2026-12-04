@@ -75,7 +75,7 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
      */
     @Override
     public void aggiungi(Prenotazione elemento) {
-        super.repository.putIfAbsent(elemento.getId(), elemento);
+        super.elementi.putIfAbsent(elemento.getId(), elemento);
         super.repository.salva(elemento);
     }
     
@@ -89,8 +89,8 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
      */
     @Override
     public void elimina(Prenotazione elemento) {
-        super.repository.remove(elemento.getId());
-        super.repository.elimina(elemento.getId());
+        super.elementi.remove(elemento.getId());
+        super.repository.elimina(elemento);
     }
     
     /**

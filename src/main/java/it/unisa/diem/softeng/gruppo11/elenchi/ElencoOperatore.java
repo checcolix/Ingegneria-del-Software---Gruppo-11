@@ -66,7 +66,7 @@ public class ElencoOperatore extends Elenco<Operatore> {
     @Override
     public void elimina(Operatore elemento) {
         super.elementi.remove(elemento.getTokenAccount());
-        repository.elimina(elemento.getTokenAccount());
+        repository.elimina(elemento);
     }
     
     /**

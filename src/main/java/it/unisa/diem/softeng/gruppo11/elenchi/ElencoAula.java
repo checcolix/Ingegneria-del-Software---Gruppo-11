@@ -104,7 +104,7 @@ public class ElencoAula extends Elenco<Aula> {
     @Override
     public void elimina(Aula elemento) {
         super.elementi.remove(elemento.getCodice());
-        repository.elimina(elemento.getCodice());
+        repository.elimina(elemento);
     }
 
     /**
