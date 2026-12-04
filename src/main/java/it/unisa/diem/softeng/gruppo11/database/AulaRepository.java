@@ -47,10 +47,8 @@ public class AulaRepository implements Repository<Aula>{
     @Override
     public List<Aula> scaricaTutti() throws DatabaseException {
         List<Aula> aule = new ArrayList<>();
-        // Query SQL per selezionare tutti gli studenti.
         String sql = "SELECT * FROM aule";
         try {
-            // Recupera la connessione al database tramite il Singleton.
             Connection conn = Database.getInstance().getConnection();
 
             // Prepara la query SQL sulla connessione al database, creando un oggetto che permette di impostare i parametri ed eseguirla.
@@ -156,7 +154,6 @@ public class AulaRepository implements Repository<Aula>{
         }
 
         try {
-            // Recupera l'unica connessione condivisa del Singleton (non va chiusa qui)
             Connection conn = Database.getInstance().getConnection();
 
             // try-with-resources: chiude in automatico stmt e rs al termine del blocco,
