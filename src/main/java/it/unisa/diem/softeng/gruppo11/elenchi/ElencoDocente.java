@@ -44,8 +44,9 @@ public class ElencoDocente extends Elenco<Docente>{
      */
     @Override
     public void aggiungi(Docente elemento) {
-        super.elementi.putIfAbsent(elemento.getEmail(), elemento);
-        repository.salva(elemento);
+        if(super.elementi.putIfAbsent(elemento.getEmail(), elemento) == null){
+            repository.salva(elemento);
+        }
     }
     
     /**
@@ -67,7 +68,7 @@ public class ElencoDocente extends Elenco<Docente>{
      */
     @Override
     public List<Docente> getElementi() {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return new ArrayList<>(super.elementi.values());
     }
     
     /**
