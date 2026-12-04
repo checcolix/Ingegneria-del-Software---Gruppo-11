@@ -108,7 +108,16 @@ public class OperatoreRepository implements Repository<Operatore>{
      */
     @Override
     public void elimina(Operatore elemento) throws DatabaseException{
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        String sql = "DELETE FROM aule WHERE token_account = ?";
+        try {
+            Connection connection = Database.getInstance().getConnection();
+            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+                stmt.setString(1, elemento.getTokenAccount());
+                stmt.executeUpdate();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante l'eliminazione dell'aula: " + e.getMessage());
+        }
     }
     
     /**
