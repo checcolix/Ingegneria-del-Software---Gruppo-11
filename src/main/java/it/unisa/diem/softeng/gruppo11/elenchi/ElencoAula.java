@@ -21,6 +21,7 @@ import it.unisa.diem.softeng.gruppo11.database.*;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 /**
  *
@@ -91,8 +92,9 @@ public class ElencoAula extends Elenco<Aula> {
      */
     @Override
     public void aggiungi(Aula elemento) {
-            super.elementi.putIfAbsent(elemento.getCodice(), elemento);
+        if(super.elementi.putIfAbsent(elemento.getCodice(), elemento) == null){
             repository.salva(elemento);
+        }
     }
     /**
      * 
@@ -111,9 +113,10 @@ public class ElencoAula extends Elenco<Aula> {
      * @brief popola la lista con le aule ottenute mediante l'interfaccia repository
      * @return la lista popolata con le aule ottenuti dall'interfaccia repository
      *
-     */    @Override
+     */    
+    @Override
     public List<Aula> getElementi() {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return new ArrayList<>(super.elementi.values());
     }
 
     

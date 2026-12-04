@@ -15,6 +15,7 @@ package it.unisa.diem.softeng.gruppo11.elenchi;
 import it.unisa.diem.softeng.gruppo11.database.*;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -53,9 +54,10 @@ public class ElencoOperatore extends Elenco<Operatore> {
      */
     @Override
     public void aggiungi(Operatore elemento) {
-        super.elementi.putIfAbsent(elemento.getTokenAccount(), elemento);
-        repository.salva(elemento);
+        if(super.elementi.putIfAbsent(elemento.getTokenAccount(), elemento) == null){
+            repository.salva(elemento);
         }
+    }
     
     /**
      * 
@@ -76,7 +78,7 @@ public class ElencoOperatore extends Elenco<Operatore> {
      */
     @Override
     public List<Operatore> getElementi() {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        return new ArrayList<>(super.elementi.values());
     }
     
     /**
