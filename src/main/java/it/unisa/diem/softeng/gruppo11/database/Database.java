@@ -11,7 +11,7 @@
  *
  * @author Francesco Bonito
  * @date 27 November 2026
- * @version 1.0
+ * @version 1.1
  *
  */
 package it.unisa.diem.softeng.gruppo11.database;
@@ -47,7 +47,7 @@ public class Database {
     /**
      * @brief Password dell'utente PostgreSQL utilizzata per l'autenticazione.
      */
-    private static final String PASSWORD = "LaPasswordCheHaiScelto";
+    private static final String PASSWORD = "ScegliUnaPasswordSicura123!";
 
     /**
      * @brief Unica istanza della classe Database.

@@ -61,6 +61,7 @@ public class Operatore extends Persona {
         super(nome, cognome, email);
         
         
+        
         /*
         Genera un UUID casuale e lo converte in Stringa per inizializzare il token identificativo dell'account.
         */

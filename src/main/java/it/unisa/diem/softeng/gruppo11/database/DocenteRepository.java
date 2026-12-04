@@ -7,9 +7,9 @@
  * fornendo un livello di astrazione tra la logica applicativa
  * e la gestione della persistenza dei dati.
  *
- * @author sebastianoCentore
- * @date 30 November 2026
- * @version 1.1
+ * @author Francesco Bonito, sebastianoCentore
+ * @date 4 Dicembre 2026
+ * @version 1.3
  *
  */
 package it.unisa.diem.softeng.gruppo11.database;
@@ -17,7 +17,8 @@ package it.unisa.diem.softeng.gruppo11.database;
 import it.unisa.diem.softeng.gruppo11.eccezioni.*;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
-import java.util.List;
+import java.sql.*;
+import java.util.*;
 
 /**
  * @brief Gestisce le operazioni di persistenza degli oggetti Docente.
@@ -45,7 +46,41 @@ public class DocenteRepository implements Repository<Docente>{
      */
     @Override
     public List<Docente> scaricaTutti() throws DatabaseException{
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        List<Docente> docenti = new ArrayList<>();
+        String sql = "SELECT * FROM docenti";
+        try {
+            Connection conn = Database.getInstance().getConnection();
+
+            // Prepara la query SQL sulla connessione al database, creando un oggetto che permette di impostare i parametri ed eseguirla.
+            PreparedStatement stmt = conn.prepareStatement(sql);
+
+            // Esegue la SELECT e memorizza i risultati nel ResultSet.
+            // Esso contiene le righe e le colonne dei risultati restituiti da una query SELECT.
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                // 1. Recupera l'oggetto Array SQL dalla colonna del ResultSet
+                java.sql.Array corsiSql = rs.getArray("corsi_sostenuti");
+
+                // 2. Estrae l'array Java nativo e lo converte in String[]
+                String[] arrayCorsi = (String[]) corsiSql.getArray();
+
+                // 3. Converte l'array in List e popola il nuovo ArrayList
+                ArrayList<String> corsiSostenuti = new ArrayList<>(Arrays.asList(arrayCorsi));
+                Docente d = new Docente(
+                    rs.getString("nome"),
+                    rs.getString("cognome"),
+                    rs.getString("email"),
+                    rs.getString("dipartimento"),
+                    corsiSostenuti
+                );
+                docenti.add(d);
+            }
+            rs.close();
+            stmt.close();
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante lo scaricamento delle aule: " + e.getMessage());
+        }
+        return docenti;
     }
     /**
      * 

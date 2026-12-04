@@ -8,7 +8,7 @@
  *
  * @author Francesco Bonito
  * @date 04 December 2026
- * @version 1.0
+ * @version 1.1
  *
  */
 package it.unisa.diem.softeng.gruppo11.database;
