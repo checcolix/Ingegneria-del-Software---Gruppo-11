@@ -6,7 +6,7 @@ actor Utente as "Utente\n(Operatore)"
 
 box "Interfaccia Grafica" #Transparent
 participant View as "LoginRegistrazioneView\n"
-participant Ctrl as "AuthController\n<<Controller>>"
+participant Ctrl as "RegistrazioneLoginController\n<<Controller>>"
 end box
 
 box "Layer interno" #Transparent
