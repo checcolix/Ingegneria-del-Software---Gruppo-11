@@ -169,8 +169,7 @@ public class Database {
             }
         // Intercetta eventuali errori durante la connessione o il controllo.
         } catch (SQLException e) {
-            // Stampa tutti i dettagli dell'errore, utili per individuarne la causa.
-             System.out.println("Errore SQL: " + e.getMessage());
+            System.out.println("Errore SQL: " + e.getMessage());
         }
 
     }
@@ -196,6 +195,16 @@ public class Database {
      * @see #initDatabase()
      */
     public void chiudiConnessione() throws SQLException {
-        connection = null;
+	    try {
+	        // Controlla che la connessione esista e che sia ancora aperta.
+	        if (connection != null && !connection.isClosed()) {
+	            // Chiude la connessione e libera le risorse utilizzate.
+	            connection.close();
+	            System.out.println("Connessione chiusa correttamente!");
+	        }
+	    } catch (SQLException e) {
+	        System.out.println("Errore SQL: " + e.getMessage());
+	    }
+	}
     }
 }
