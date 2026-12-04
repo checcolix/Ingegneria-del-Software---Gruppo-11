@@ -67,7 +67,7 @@ public class OperatoreRepository implements Repository<Operatore>{
      * @throws DatabaseException in caso di errore di comunicazione da e per il database
      */
     @Override
-    public void elimina(String id) throws DatabaseException{
+    public void elimina(Operatore elemento) throws DatabaseException{
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
     

@@ -65,7 +65,7 @@ public class DocenteRepository implements Repository<Docente>{
      * @throws DatabaseException in caso di errore di comunicazione da e per il database
      */
     @Override
-    public void elimina(String id) throws DatabaseException{
+    public void elimina(Docente elemento) throws DatabaseException{
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
     

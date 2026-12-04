@@ -84,7 +84,7 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
      *         la comunicazione con il database.
      */
     @Override
-    public void elimina(String id) throws DatabaseException {
+    public void elimina(Prenotazione elemento) throws DatabaseException {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
