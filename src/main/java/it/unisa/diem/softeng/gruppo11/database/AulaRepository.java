@@ -147,7 +147,7 @@ public class AulaRepository implements Repository<Aula>{
             // Salta la coppia se manca il nome del campo o il valore da cercare
             if (filtro[i] != null && valore[i] != null) {
                 // Costruisce dinamicamente la condizione racchiudendo il valore tra apici singoli ('...').
-                // Il .replace("'", "''") raddoppia eventuali apostrofi nel testo (es. D'Annunzio)
+                // Il .replace("'", "''") raddoppia eventuali apostrofi nel testo
                 // per evitare che PostgreSQL li interpreti come fine stringa generando un errore di sintassi.
                 sql += " AND " + filtro[i] + " = '" + valore[i].replace("'", "''") + "'";
             }

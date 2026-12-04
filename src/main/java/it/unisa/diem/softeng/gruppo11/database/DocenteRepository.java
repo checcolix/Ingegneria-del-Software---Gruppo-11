@@ -149,7 +149,49 @@ public class DocenteRepository implements Repository<Docente>{
     */
     @Override
     public List<Docente> scaricaConFiltro(String[] filtro , String[] valore) throws DatabaseException{
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        List<Docente> docenti = new ArrayList<>();
+
+        // "WHERE 1=1" è una condizione sempre vera: serve come base neutra per poter
+        // accodare liberamente uno o più "AND ..." senza dover controllare se è il primo filtro.
+        String sql = "SELECT * FROM docenti WHERE 1=1";
+
+        for (int i = 0; i < filtro.length; i++) {
+            // Salta la coppia se manca il nome del campo o il valore da cercare
+            if (filtro[i] != null && valore[i] != null) {
+                // Costruisce dinamicamente la condizione racchiudendo il valore tra apici singoli ('...').
+                // Il .replace("'", "''") raddoppia eventuali apostrofi nel testo
+                // per evitare che PostgreSQL li interpreti come fine stringa generando un errore di sintassi.
+                sql += " AND " + filtro[i] + " = '" + valore[i].replace("'", "''") + "'";
+            }
+        }
+
+        try {
+            Connection conn = Database.getInstance().getConnection();
+
+            // try-with-resources: chiude in automatico stmt e rs al termine del blocco,
+            // anche se dovesse verificarsi un'eccezione durante la lettura.
+            try (PreparedStatement stmt = conn.prepareStatement(sql);
+                ResultSet rs = stmt.executeQuery()) {
+
+                java.sql.Array corsiSql = rs.getArray("corsi_sostenuti");
+                String[] arrayCorsi = (String[]) corsiSql.getArray();
+                ArrayList<String> corsiSostenuti = new ArrayList<>(Arrays.asList(arrayCorsi));
+                while (rs.next()) {
+                    Docente aula = new Docente(
+                        rs.getString("nome"),
+                        rs.getString("cognome"),
+                        rs.getString("email"),
+                        rs.getString("dipartimento"),
+                        corsiSostenuti
+                    );
+                    docenti.add(aula);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante il filtraggio delle aule: " + e.getMessage());
+        }
+
+        return docenti;
     }
     
 }
