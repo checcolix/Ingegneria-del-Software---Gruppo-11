@@ -3,6 +3,7 @@ package it.unisa.diem.softeng.gruppo11.persone;
 import java.util.UUID;
 /**
  * @file Operatore.java
+ * 
  * Importa la classe UUID del package java.util, utilizzata per generare
  * identificativi univoci universali. In particolare, consente di creare
  * un token identificativo casuale mediante il metodo statico randomUUID(),
