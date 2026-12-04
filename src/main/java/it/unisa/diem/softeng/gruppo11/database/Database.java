@@ -158,7 +158,20 @@ public class Database {
      * @see #getConnection()
      * @see #chiudiConnessione()
      */
-    private void initDatabase() throws SQLException {
+    private void initDatabase() throws SQLException { 
+        try {
+            // Controlla se la connessione non esiste oppure è stata chiusa.
+            if (connection == null || connection.isClosed()) {
+                // Tenta di stabilire una connessione utilizzando URL,
+                // USER e PASSWORD. Il risultato viene salvato in connection.
+                connection = DriverManager.getConnection(URL,USER,PASSWORD);
+                System.out.println("Connessione al database riuscita!");
+            }
+        // Intercetta eventuali errori durante la connessione o il controllo.
+        } catch (SQLException e) {
+            // Stampa tutti i dettagli dell'errore, utili per individuarne la causa.
+             System.out.println("Errore SQL: " + e.getMessage());
+        }
 
     }
 

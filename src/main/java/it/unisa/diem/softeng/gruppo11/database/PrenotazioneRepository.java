@@ -1,0 +1,124 @@
+/*
+ * @file PrenotazioneRepository.java
+ * @brief Gestisce l'accesso ai dati delle prenotazioni nel database.
+ *
+ * Questa classe implementa le operazioni di persistenza relative
+ * agli oggetti Prenotazione, consentendo il recupero, il salvataggio,
+ * l'eliminazione e la ricerca tramite criteri di filtro.
+ *
+ * @author Francesco Bonito
+ * @date 04 December 2026
+ * @version 1.0
+ *
+ */
+package it.unisa.diem.softeng.gruppo11.database;
+
+import it.unisa.diem.softeng.gruppo11.eccezioni.*;
+import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
+import it.unisa.diem.softeng.gruppo11.persone.*;
+import java.util.List;
+
+/**
+ * @brief Repository per la gestione delle prenotazioni nel database.
+ *
+ * La classe implementa l'interfaccia Repository<Prenotazione>,
+ * fornendo le operazioni necessarie per interagire con i dati
+ * delle prenotazioni memorizzate nel database.
+ *
+ * Le operazioni disponibili comprendono il recupero di tutte
+ * le prenotazioni, il salvataggio, l'eliminazione e il recupero
+ * di prenotazioni che soddisfano specifici criteri di ricerca.
+ *
+ * @invariant L'istanza utilizza un riferimento a Database
+ *            per accedere ai dati persistenti.
+ *
+ * @see Repository
+ * @see Prenotazione
+ * @see Database
+ */
+public class PrenotazioneRepository implements Repository<Prenotazione> {
+    private Database database;
+
+    /**
+     * @brief Recupera tutte le prenotazioni presenti nel database.
+     *
+     * Il metodo restituisce una lista contenente tutti gli oggetti
+     * Prenotazione memorizzati nel database.
+     *
+     * @return una lista di oggetti Prenotazione;
+     *         una lista vuota se non sono presenti prenotazioni.
+     *
+     * @throws DatabaseException se si verifica un errore durante
+     *         la comunicazione con il database.
+     */
+    @Override
+    public List<Prenotazione> scaricaTutti() throws DatabaseException {
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    /**
+     * @brief Salva una prenotazione nel database.
+     *
+     * Il metodo memorizza l'oggetto Prenotazione specificato
+     * all'interno del database.
+     *
+     * @param[in] elemento prenotazione da salvare nel database.
+     *
+     * @throws DatabaseException se si verifica un errore durante
+     *         la comunicazione con il database.
+     */
+    @Override
+    public void salva(Prenotazione elemento) throws DatabaseException {
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    /**
+     * @brief Elimina una prenotazione dal database.
+     *
+     * Il metodo rimuove dal database la prenotazione identificata
+     * dall'identificativo specificato.
+     *
+     * @param[in] id identificativo della prenotazione da eliminare.
+     *
+     * @throws DatabaseException se si verifica un errore durante
+     *         la comunicazione con il database.
+     */
+    @Override
+    public void elimina(String id) throws DatabaseException {
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    /**
+     * @brief Recupera le prenotazioni che soddisfano determinati criteri.
+     *
+     * Il metodo consente di filtrare le prenotazioni attraverso
+     * una serie di coppie campo-valore.
+     *
+     * I criteri sono rappresentati da due array allineati per posizione:
+     * il criterio i-esimo è costituito dalla coppia (filtro[i], valore[i]).
+     *
+     * Una prenotazione viene restituita solo se soddisfa
+     * contemporaneamente tutti i criteri specificati.
+     *
+     * @pre filtro e valore non devono essere null.
+     * @pre filtro e valore devono avere la stessa lunghezza.
+     * @pre Ogni elemento di filtro deve corrispondere al nome
+     *      di un campo valido della classe Prenotazione.
+     *
+     * @param[in] filtro array contenente i nomi dei campi da utilizzare
+     *                   come criteri di ricerca.
+     * @param[in] valore array contenente i valori associati ai rispettivi
+     *                   campi di ricerca.
+     *
+     * @return una lista di prenotazioni che soddisfano tutti i criteri;
+     *         una lista vuota se nessuna prenotazione corrisponde.
+     *
+     * @throws DatabaseException se si verifica un errore durante
+     *         l'accesso al database.
+     */
+    @Override
+    public List<Prenotazione> scaricaConFiltro(String[] filtro, String[] valore)
+            throws DatabaseException {
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
+}
