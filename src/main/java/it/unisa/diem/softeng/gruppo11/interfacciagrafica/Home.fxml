@@ -570,8 +570,11 @@
                                                           <Label text="Denominazione Attività" GridPane.rowIndex="3" GridPane.valignment="TOP" />
                                                     <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
                                                        <children>
-                                                          <RadioButton mnemonicParsing="false" selected="true" text="Scegli tra i corsi" />
-                                                          <RadioButton mnemonicParsing="false" text="Testo libero" />
+                                                          <RadioButton mnemonicParsing="false" selected="true" text="Scegli tra i corsi">
+                                                               <toggleGroup>
+                                                                  <ToggleGroup fx:id="denominazione" />
+                                                               </toggleGroup></RadioButton>
+                                                          <RadioButton mnemonicParsing="false" text="Testo libero" toggleGroup="$denominazione" />
                                                           <TextField promptText="Denominazione Attività" />
                                                        </children>
                                                     </VBox>
@@ -597,8 +600,11 @@
                                                           <Label text="Ricorrenza" GridPane.rowIndex="6" />
                                                     <HBox spacing="12.0" GridPane.columnIndex="1" GridPane.rowIndex="6">
                                                        <children>
-                                                          <RadioButton mnemonicParsing="false" selected="true" text="Settimanale" />
-                                                          <RadioButton mnemonicParsing="false" text="No" />
+                                                          <RadioButton mnemonicParsing="false" selected="true" text="No">
+                                                               <toggleGroup>
+                                                                  <ToggleGroup fx:id="ricorrenza" />
+                                                               </toggleGroup></RadioButton>
+                                                          <RadioButton mnemonicParsing="false" text="Sì" toggleGroup="$ricorrenza" />
                                                        </children>
                                                     </HBox>
 
