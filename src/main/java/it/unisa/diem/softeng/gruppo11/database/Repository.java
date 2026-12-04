@@ -70,7 +70,7 @@ public interface Repository<T> {
      * @param elemento 
      * @brief elimina l'elemento nel meccanismo di persistenza
      */
-    void elimina(String id);
+    void elimina(T elemento);
     
     
     
