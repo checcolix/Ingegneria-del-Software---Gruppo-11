@@ -120,8 +120,17 @@ public class DocenteRepository implements Repository<Docente>{
      * @throws DatabaseException in caso di errore di comunicazione da e per il database
      */
     @Override
-    public void elimina(Docente elemento) throws DatabaseException{
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    public void elimina(Docente elemento) throws DatabaseException {
+        String sql = "DELETE FROM docenti WHERE email = ?";
+        try {
+            Connection connection = Database.getInstance().getConnection();
+            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+                stmt.setString(1, elemento.getEmail());
+                stmt.executeUpdate();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante l'eliminazione del docente: " + e.getMessage());
+        }
     }
     
     /**
