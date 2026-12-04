@@ -7,7 +7,7 @@
  * fornendo un livello di astrazione tra la logica applicativa
  * e la gestione della persistenza dei dati.
  *
- * @author sebastianoCentore
+ * @author Francesco Bonito, sebastianoCentore
  * @date 30 November 2026
  * @version 1.1
  *

@@ -8,7 +8,7 @@
  * memorizzati su file oppure all'interno di un database esterno
  * o remoto.
  *
- * @author francescob, sebastianoCentore
+ * @author Francesco Bonito, sebastianoCentore
  * @date 30 November 2026
  * @version 1.1
  *
