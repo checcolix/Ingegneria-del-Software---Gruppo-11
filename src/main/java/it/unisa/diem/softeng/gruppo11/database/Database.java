@@ -37,17 +37,17 @@ public class Database {
     /**
      * @brief URL di connessione al database PostgreSQL.
      */
-    private static final String URL = "";
+    private static final String URL = "jdbc:postgresql://ep-blue-surf-bj8irvbl-pooler.c-3.eu-west-2.aws.neon.tech/neondb?sslmode=require";
 
     /**
      * @brief Nome dell'utente PostgreSQL utilizzato per autenticarsi al database.
      */
-    private static final String USER = "";
+    private static final String USER = "app_java";
 
     /**
      * @brief Password dell'utente PostgreSQL utilizzata per l'autenticazione.
      */
-    private static final String PASSWORD = "";
+    private static final String PASSWORD = "LaPasswordCheHaiScelto";
 
     /**
      * @brief Unica istanza della classe Database.
@@ -115,21 +115,35 @@ public class Database {
     /**
      * @brief Restituisce il riferimento alla connessione JDBC.
      *
-     * Permette di accedere alla connessione attualmente
-     * memorizzata nell'attributo connection.
+     * Controlla che la connessione al database PostgreSQL sia
+     * inizializzata e attiva. Se la connessione non esiste oppure
+     * risulta chiusa, tenta di ristabilirla tramite initDatabase().
      *
-     * @pre La connessione deve essere stata inizializzata.
-     * @post Viene restituito il riferimento alla connessione corrente.
+     * Se si verifica un errore durante il controllo o il ripristino
+     * della connessione, l'eccezione viene intercettata e viene
+     * restituito null.
      *
-     * @return L'oggetto Connection utilizzato per comunicare con PostgreSQL.
+     * @post Se l'operazione termina correttamente, viene restituito
+     *       il riferimento a una connessione JDBC attiva.
+     *       In caso di errore, viene restituito null.
      *
-     * 
+     * @return Il riferimento alla connessione JDBC attiva,
+     *         oppure null se non è stato possibile stabilirla.
      *
      * @see #connection
      * @see #initDatabase()
      */
     public Connection getConnection() {
-        return connection;
+        try {
+            if (connection == null || connection.isClosed()) {
+                initDatabase();
+            }
+            return connection;
+
+        } catch (SQLException e) {
+            System.out.println("Errore durante il recupero della connessione: " + e.getMessage());
+            return null;
+        }
     }
 
     /**
@@ -169,8 +183,7 @@ public class Database {
             }
         // Intercetta eventuali errori durante la connessione o il controllo.
         } catch (SQLException e) {
-            // Stampa tutti i dettagli dell'errore, utili per individuarne la causa.
-             System.out.println("Errore SQL: " + e.getMessage());
+            System.out.println("Errore SQL: " + e.getMessage());
         }
 
     }
@@ -196,6 +209,15 @@ public class Database {
      * @see #initDatabase()
      */
     public void chiudiConnessione() throws SQLException {
-        connection = null;
+        try {
+            // Controlla che la connessione esista e che sia ancora aperta.
+            if (connection != null && !connection.isClosed()) {
+                // Chiude la connessione e libera le risorse utilizzate.
+                connection.close();
+                System.out.println("Connessione chiusa correttamente!");
+            }
+        } catch (SQLException e) {
+            System.out.println("Errore SQL: " + e.getMessage());
+        }
     }
 }
