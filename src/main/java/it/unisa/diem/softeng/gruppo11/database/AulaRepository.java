@@ -40,7 +40,6 @@ public class AulaRepository implements Repository<Aula>{
     
     
     /**
-     * 
      * @return una lista di oggetti Aula
      * @brief Recupera tutte le aule salvate nel database.
      * @throws DatabaseException in caso di errore di comunicazione da e per il database 
@@ -179,7 +178,6 @@ public class AulaRepository implements Repository<Aula>{
                 }
             }
         } catch (SQLException e) {
-            // Converte l'errore tecnico SQL nell'eccezione personalizzata prevista dall'interfaccia
             throw new DatabaseException("Errore durante il filtraggio delle aule: " + e.getMessage());
         }
 
