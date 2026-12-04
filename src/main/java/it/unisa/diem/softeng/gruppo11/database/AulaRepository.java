@@ -46,9 +46,9 @@ public class AulaRepository implements Repository<Aula>{
      */
     @Override
     public List<Aula> scaricaTutti() throws DatabaseException {
-        List<Aula> studenti = new ArrayList<>();
+        List<Aula> aule = new ArrayList<>();
         // Query SQL per selezionare tutti gli studenti.
-        String sql = "SELECT * FROM studenti";
+        String sql = "SELECT * FROM aule";
         try {
             // Recupera la connessione al database tramite il Singleton.
             Connection conn = Database.getInstance().getConnection();
@@ -68,14 +68,14 @@ public class AulaRepository implements Repository<Aula>{
                     rs.getInt("capienza"),
                     rs.getBoolean("elettrificata")
                 );
-                studenti.add(s);
+                aule.add(s);
             }
             rs.close();
             stmt.close();
         } catch (SQLException e) {
             throw new DatabaseException("Errore durante lo scaricamento delle aule: " + e.getMessage());
         }
-        return studenti;
+        return aule;
     }
     
     
@@ -88,9 +88,22 @@ public class AulaRepository implements Repository<Aula>{
      */
     @Override
     public void salva(Aula elemento) throws DatabaseException {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        String sql = "INSERT INTO aule (codice, nome, edificio, piano, capienza, elettrificata) VALUES (?, ?, ?, ?, ?, ?)";
+        try {
+            Connection connection = Database.getInstance().getConnection();
+            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+                stmt.setString(1, elemento.getCodice());
+                stmt.setString(2, elemento.getNome());
+                stmt.setString(3, elemento.getEdificio());
+                stmt.setInt(4, elemento.getPiano());
+                stmt.setInt(5, elemento.getCapienza());
+                stmt.setBoolean(6, elemento.isElettrificata());
+                stmt.executeUpdate();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante il salvataggio dell'aula: " + e.getMessage());
+        }
     }
-    
     /**
      * 
      * @param elemento 
