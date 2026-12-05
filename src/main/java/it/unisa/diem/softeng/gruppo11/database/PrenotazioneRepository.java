@@ -204,8 +204,53 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
      *         l'accesso al database.
      */
     @Override
-    public List<Prenotazione> scaricaConFiltro(String[] filtro, String[] valore)
-            throws DatabaseException {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public List<Prenotazione> scaricaConFiltro(String[] filtro, String[] valore) throws DatabaseException {
+        List<Prenotazione> prenotazioni = new ArrayList<>();
+        String sql = "SELECT * FROM prenotazioni WHERE 1=1";
+
+        if (filtro != null && valore != null) {
+            for (int i = 0; i < filtro.length; i++) {
+                if (filtro[i] != null && valore[i] != null) {
+                    sql += " AND " + filtro[i] + " = '" + valore[i].replace("'", "''") + "'";
+                }
+            }
+        }
+
+        try {
+            Connection conn = this.database.getConnection();
+
+            try (PreparedStatement stmt = conn.prepareStatement(sql);
+                 ResultSet rs = stmt.executeQuery()) {
+
+                while (rs.next()) {
+                    // Recupera l'oggetto Aula associato tramite aula_codice
+                    String aulaCodice = rs.getString("aula_codice");
+                    List<Aula> auleTrovate = this.aulaRepo.scaricaConFiltro(new String[]{"codice"}, new String[]{aulaCodice});
+                    Aula aula = auleTrovate.isEmpty() ? null : auleTrovate.get(0);
+
+                    // Recupera l'oggetto Docente associato tramite docente_email
+                    String docenteEmail = rs.getString("docente_email");
+                    List<Docente> docentiTrovati = this.docenteRepo.scaricaConFiltro(
+                        new String[]{"email"}, new String[]{docenteEmail});
+                    Docente docente = docentiTrovati.isEmpty() ? null : docentiTrovati.get(0);
+
+                    Prenotazione prenotazione = new Prenotazione(
+                        rs.getString("id"),
+                        aula,
+                        docente,
+                        TipoAttivita.valueOf(rs.getString("tipo_attivita")),
+                        rs.getString("denominazione_attivita"),
+                        rs.getTimestamp("data_ora_inizio").toLocalDateTime(),
+                        rs.getTimestamp("data_ora_fine").toLocalDateTime(),
+                        rs.getString("token_operatore")
+                    );
+                    prenotazioni.add(prenotazione);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante il filtraggio delle prenotazioni: " + e.getMessage());
+        }
+
+        return prenotazioni;
     }
 }
