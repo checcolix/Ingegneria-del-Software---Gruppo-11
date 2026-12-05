@@ -8,6 +8,7 @@ import it.unisa.diem.softeng.gruppo11.database.*;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.util.*;
+import org.apache.commons.lang3.StringUtils;
 /**
  *
  * @author sebastiano
@@ -109,7 +110,7 @@ public class ElencoDocente extends Elenco<Docente>{
            return false;
        }
        
-       if(isNullOrEmpty(newNome) || isNullOrEmpty(newCognome) || isNullOrEmpty(newDipartimento) ){
+       if(StringUtils.isBlank(newNome) || StringUtils.isBlank(newCognome) || StringUtils.isBlank(newDipartimento) ){
            return false;
        }
        
