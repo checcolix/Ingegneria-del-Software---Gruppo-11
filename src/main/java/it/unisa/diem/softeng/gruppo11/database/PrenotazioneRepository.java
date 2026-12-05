@@ -163,7 +163,16 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
      */
     @Override
     public void elimina(Prenotazione elemento) throws DatabaseException {
-        throw new UnsupportedOperationException("Not supported yet.");
+        String sql = "DELETE FROM prenotazioni WHERE id = ?";
+        try {
+            Connection connection = this.database.getConnection();
+            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+                stmt.setString(1, elemento.getId());
+                stmt.executeUpdate();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante l'eliminazione della prenotazione: " + e.getMessage());
+        }
     }
 
     /**
