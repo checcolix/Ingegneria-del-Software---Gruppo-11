@@ -98,6 +98,11 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
                         docente,
                         TipoAttivita.valueOf(rs.getString("tipo_attivita")),
                         rs.getString("denominazione_attivita"),
+                            
+                        /**Timestamp.valueOf(LocalDateTime): metodo statico della classe java.sql.Timestamp, fa da ponte tra le API java.time e JDBC, 
+                         * trasformando un LocalDateTime in un java.sql.Timestamp compatibile con le colonne TIMESTAMP di PostgreSQL 
+                         * (se ricevesse null, lancerebbe una NullPointerException).
+                        */
                         rs.getTimestamp("data_ora_inizio").toLocalDateTime(),
                         rs.getTimestamp("data_ora_fine").toLocalDateTime(),
                         rs.getString("token_operatore")
@@ -124,7 +129,25 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
      */
     @Override
     public void salva(Prenotazione elemento) throws DatabaseException {
-        throw new UnsupportedOperationException("Not supported yet.");
+        String sql = "INSERT INTO prenotazioni (id, aula_codice, docente_email, tipo_attivita, denominazione_attivita, data_ora_inizio, data_ora_fine, token_operatore) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        try {
+            Connection connection = this.database.getConnection();
+            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+                stmt.setString(1, elemento.getId());
+                stmt.setString(2, elemento.getAula().getCodice());
+                stmt.setString(3, elemento.getDocente().getEmail());
+                stmt.setString(4, elemento.getTipoAttivita().name());
+                stmt.setString(5, elemento.getDenominazioneAttivita());
+                stmt.setTimestamp(6, Timestamp.valueOf(elemento.getDataOraInizio()));
+                stmt.setTimestamp(7, Timestamp.valueOf(elemento.getDataOraFine()));
+                stmt.setString(8, elemento.getTokenOperatore());
+
+                stmt.executeUpdate();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante il salvataggio della prenotazione: " + e.getMessage());
+        }
     }
 
     /**
