@@ -16,7 +16,8 @@ package it.unisa.diem.softeng.gruppo11.database;
 import it.unisa.diem.softeng.gruppo11.eccezioni.*;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
-import java.util.List;
+import java.sql.*;
+import java.util.*;
 
 /**
  * @brief Repository per la gestione delle prenotazioni nel database.
@@ -38,7 +39,29 @@ import java.util.List;
  */
 public class PrenotazioneRepository implements Repository<Prenotazione> {
     private Database database;
+    private final AulaRepository aulaRepo;
+    private final DocenteRepository docenteRepo;
 
+    /**
+     * @brief Costruttore della classe PrenotazioneRepository.
+     * 
+     * Inizializza il repository ricevendo l'istanza del database e i repository
+     * necessari per risolvere le dipendenze dell'entità Prenotazione (Aula e Docente),
+     * assicurando coerenza e integrità dei dati recuperati.
+     * 
+     * @param database istanza di connessione al database su cui operare
+     * @param aulaRepo repository per l'accesso e il recupero delle aule
+     * @param docenteRepo repository per l'accesso e il recupero dei docenti
+     * @pre I parametri passati non devono essere null e devono provenire dallo stesso contesto applicativo 
+     * @post L'istanza di PrenotazioneRepository è correttamente inizializzata e pronta per effettuare operazioni di persistenza
+     */
+    public PrenotazioneRepository(Database database, AulaRepository aulaRepo, DocenteRepository docenteRepo) {
+        this.database = database;
+        this.aulaRepo = aulaRepo;
+        this.docenteRepo = docenteRepo;
+    }    
+    
+    
     /**
      * @brief Recupera tutte le prenotazioni presenti nel database.
      *
@@ -53,7 +76,9 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
      */
     @Override
     public List<Prenotazione> scaricaTutti() throws DatabaseException {
-        throw new UnsupportedOperationException("Not supported yet.");
+        List<Prenotazione> prenotazioni = new ArrayList<>();
+        
+        return prenotazioni;
     }
 
     /**

@@ -37,6 +37,22 @@ import java.util.*;
  */
 public class OperatoreRepository implements Repository<Operatore>{
     private Database database;
+
+    /**
+     * @brief Costruttore della classe OperatoreRepository.
+     * 
+     * Inizializza il repository associandolo all'istanza del database
+     * su cui verranno eseguite le operazioni di persistenza.
+     * 
+     * @param database istanza di connessione al database su cui operare
+     * 
+     * @pre Il parametro database non deve essere null e deve rappresentare una connessione valida
+     * @post L'istanza di OperatoreRepository è correttamente inizializzata e pronta per operare sul database
+     */
+    public OperatoreRepository(Database database) {
+        this.database = database;
+    }
+    
     
     /**
      * 
@@ -49,11 +65,11 @@ public class OperatoreRepository implements Repository<Operatore>{
         List<Operatore> operatori = new ArrayList<>();
         String sql = "SELECT * FROM operatori";
         try {
-            Connection connection = Database.getInstance().getConnection();
+            Connection connection = database.getConnection();
 
             // Prepara la query SQL sulla connessione al database, creando un oggetto che permette di impostare i parametri ed eseguirla.
             PreparedStatement stmt = connection.prepareStatement(sql);
-
+            
             // Esegue la SELECT e memorizza i risultati nel ResultSet.
             // Esso contiene le righe e le colonne dei risultati restituiti da una query SELECT.
             ResultSet rs = stmt.executeQuery();
@@ -85,7 +101,7 @@ public class OperatoreRepository implements Repository<Operatore>{
     public void salva(Operatore elemento) throws DatabaseException{
         String sql = "INSERT INTO operatori (tokenAccount, nome, cognome, email, password) VALUES (?, ?, ?, ?, ?)";
         try {
-            Connection connection = Database.getInstance().getConnection();
+            Connection connection = database.getConnection();
             try (PreparedStatement stmt = connection.prepareStatement(sql)) {
                 stmt.setString(1, elemento.getTokenAccount());
                 stmt.setString(2, elemento.getNome());
@@ -110,7 +126,7 @@ public class OperatoreRepository implements Repository<Operatore>{
     public void elimina(Operatore elemento) throws DatabaseException{
         String sql = "DELETE FROM aule WHERE token_account = ?";
         try {
-            Connection connection = Database.getInstance().getConnection();
+            Connection connection = database.getConnection();
             try (PreparedStatement stmt = connection.prepareStatement(sql)) {
                 stmt.setString(1, elemento.getTokenAccount());
                 stmt.executeUpdate();
@@ -138,18 +154,14 @@ public class OperatoreRepository implements Repository<Operatore>{
     public List<Operatore> scaricaConFiltro(String[] filtro , String[] valore) throws DatabaseException{
         List<Operatore> operatori = new ArrayList<>();
 
-        // "WHERE 1=1" è una condizione sempre vera: serve come base neutra per poter
-        // accodare liberamente uno o più "AND ..." senza dover controllare se è il primo filtro.
         String sql = "SELECT * FROM aule WHERE 1=1";
-
         for (int i = 0; i < filtro.length; i++) {
             if (filtro[i] != null && valore[i] != null) {
                 sql += " AND " + filtro[i] + " = '" + valore[i].replace("'", "''") + "'";
             }
         }
-
         try {
-            Connection conn = Database.getInstance().getConnection();
+            Connection conn = database.getConnection();
             try (PreparedStatement stmt = conn.prepareStatement(sql);
                  ResultSet rs = stmt.executeQuery()) {
 

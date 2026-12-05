@@ -39,6 +39,22 @@ public class DocenteRepository implements Repository<Docente>{
     private Database database;
     
     /**
+     * @brief Costruttore della classe DocenteRepository.
+     * 
+     * Inizializza il repository associandolo all'istanza del database
+     * su cui verranno eseguite le operazioni di persistenza.
+     * 
+     * @param database istanza di connessione al database su cui operare
+     * 
+     * @pre Il parametro database non deve essere null e deve rappresentare una connessione valida
+     * @post L'istanza di DocenteRepository è correttamente inizializzata e pronta per operare sul database
+     */
+    public DocenteRepository(Database database) {
+        this.database = database;
+    }
+    
+    
+    /**
      * 
      * @return una lista di oggetti Aula
      * @brief Recupera tutti i docenti salvati nel database.
@@ -49,7 +65,7 @@ public class DocenteRepository implements Repository<Docente>{
         List<Docente> docenti = new ArrayList<>();
         String sql = "SELECT * FROM docenti";
         try {
-            Connection conn = Database.getInstance().getConnection();
+            Connection conn = database.getConnection();
 
             // Prepara la query SQL sulla connessione al database, creando un oggetto che permette di impostare i parametri ed eseguirla.
             PreparedStatement stmt = conn.prepareStatement(sql);
@@ -92,7 +108,7 @@ public class DocenteRepository implements Repository<Docente>{
     public void salva(Docente elemento) throws DatabaseException {
         String sql = "INSERT INTO docenti (nome, cognome, email, dipartimento, corsi_sostenuti) VALUES (?, ?, ?, ?, ?)";
         try {
-            Connection connection = Database.getInstance().getConnection();
+            Connection connection = database.getConnection();
             try (PreparedStatement stmt = connection.prepareStatement(sql)) {
                 stmt.setString(1, elemento.getNome());
                 stmt.setString(2, elemento.getCognome());
@@ -123,7 +139,7 @@ public class DocenteRepository implements Repository<Docente>{
     public void elimina(Docente elemento) throws DatabaseException {
         String sql = "DELETE FROM docenti WHERE email = ?";
         try {
-            Connection connection = Database.getInstance().getConnection();
+            Connection connection = database.getConnection();
             try (PreparedStatement stmt = connection.prepareStatement(sql)) {
                 stmt.setString(1, elemento.getEmail());
                 stmt.executeUpdate();
@@ -166,7 +182,7 @@ public class DocenteRepository implements Repository<Docente>{
         }
 
         try {
-            Connection conn = Database.getInstance().getConnection();
+            Connection conn = database.getConnection();
 
             // try-with-resources: chiude in automatico stmt e rs al termine del blocco,
             // anche se dovesse verificarsi un'eccezione durante la lettura.

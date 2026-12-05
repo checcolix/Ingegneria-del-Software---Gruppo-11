@@ -38,6 +38,21 @@ import java.util.*;
 public class AulaRepository implements Repository<Aula>{
     private Database database;
     
+    /**
+     * @brief Costruttore della classe AulaRepository.
+     * 
+     * Inizializza il repository associandolo all'istanza del database
+     * su cui verranno eseguite le operazioni di persistenza.
+     * 
+     * @param database istanza di connessione al database su cui operare
+     * 
+     * @pre Il parametro database non deve essere null e deve rappresentare una connessione valida
+     * @post L'istanza di AulaRepository è correttamente inizializzata e pronta per operare sul database
+     */
+    public AulaRepository(Database database) {
+        this.database = database;
+    }
+    
     
     /**
      * @return una lista di oggetti Aula
@@ -49,7 +64,7 @@ public class AulaRepository implements Repository<Aula>{
         List<Aula> aule = new ArrayList<>();
         String sql = "SELECT * FROM aule";
         try {
-            Connection conn = Database.getInstance().getConnection();
+            Connection conn = database.getConnection();
 
             // Prepara la query SQL sulla connessione al database, creando un oggetto che permette di impostare i parametri ed eseguirla.
             PreparedStatement stmt = conn.prepareStatement(sql);
@@ -87,7 +102,7 @@ public class AulaRepository implements Repository<Aula>{
     public void salva(Aula elemento) throws DatabaseException {
         String sql = "INSERT INTO aule (codice, nome, edificio, piano, capienza, elettrificata) VALUES (?, ?, ?, ?, ?, ?)";
         try {
-            Connection connection = Database.getInstance().getConnection();
+            Connection connection = database.getConnection();
             try (PreparedStatement stmt = connection.prepareStatement(sql)) {
                 stmt.setString(1, elemento.getCodice());
                 stmt.setString(2, elemento.getNome());
@@ -111,7 +126,7 @@ public class AulaRepository implements Repository<Aula>{
     public void elimina(Aula elemento) throws DatabaseException {
         String sql = "DELETE FROM aule WHERE codice = ?";
         try {
-            Connection connection = Database.getInstance().getConnection();
+            Connection connection = database.getConnection();
             try (PreparedStatement stmt = connection.prepareStatement(sql)) {
                 stmt.setString(1, elemento.getCodice());
                 stmt.executeUpdate();
@@ -154,7 +169,7 @@ public class AulaRepository implements Repository<Aula>{
         }
 
         try {
-            Connection conn = Database.getInstance().getConnection();
+            Connection conn = database.getConnection();
 
             // try-with-resources: chiude in automatico stmt e rs al termine del blocco,
             // anche se dovesse verificarsi un'eccezione durante la lettura.
