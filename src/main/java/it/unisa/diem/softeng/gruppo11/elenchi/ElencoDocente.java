@@ -104,7 +104,21 @@ public class ElencoDocente extends Elenco<Docente>{
     *
     * @return true se il docente esiste nell'elenco ed è stato modificato, false altrimenti
     */
-    public boolean modificaDocente(Docente d, String newName, String newCognome, String newDipartimento){
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    public boolean modificaDocente(Docente d, String newNome, String newCognome, String newDipartimento){
+        if(d == null || !super.elementi.containsKey(d.getEmail())){
+           return false;
+       }
+       
+       if(isNullOrEmpty(newNome) || isNullOrEmpty(newCognome) || isNullOrEmpty(newDipartimento) ){
+           return false;
+       }
+       
+        Docente newDocente = super.elementi.get(d.getEmail());
+        newDocente.setNome(newNome);
+        newDocente.setCognome(newCognome);
+        newDocente.setDipartimento(newDipartimento);
+        
+        super.repository.salva(newDocente);
+        return true;
     }
 }

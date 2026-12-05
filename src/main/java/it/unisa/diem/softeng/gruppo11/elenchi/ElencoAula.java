@@ -118,6 +118,44 @@ public class ElencoAula extends Elenco<Aula> {
     public List<Aula> getElementi() {
         return new ArrayList<>(super.elementi.values());
     }
+    
+    
+    /**
+     * @brief Modifica nome, edificio, piano e capienza di un'aula presente nell'elenco.
+     *
+     * Il codice dell'aula non viene modificato perché la identifica univocamente.
+     *
+     * @pre  a non è null e i nuovi valori non sono null (newCapienza > 0).
+     * @post Se l'aula appartiene all'elenco, i suoi dati sono aggiornati sia nell'elenco
+     *       di RunTime sia nella Repository, così la persistenza resta sempre coerente.
+     *       Altrimenti nessun dato viene modificato.
+     *
+     * @param[in] a            aula da modificare, già presente nell'elenco
+     * @param[in] newNome      nuovo nome dell'aula
+     * @param[in] newEdificio  nuovo edificio in cui si trova l'aula
+     * @param[in] newPiano     nuovo piano dell'aula
+     * @param[in] newCapienza  nuova capienza massima dell'aula
+     *
+     * @return true se l'aula esiste nell'elenco ed è stata modificata, false altrimenti
+     */
+    public boolean modificaAula(Aula a, String newNome, String newEdificio, int newPiano, int newCapienza){
+       if(a == null || !super.elementi.containsKey(a.getCodice())){
+           return false;
+       }
+       
+       if(isNullOrEmpty(newNome) || isNullOrEmpty(newEdificio) || newCapienza <=0 ){
+           return false;
+       }
+       
+        Aula newAula = super.elementi.get(a.getCodice());
+        newAula.setNome(newNome);
+        newAula.setEdificio(newEdificio);
+        newAula.setPiano(newPiano);
+        newAula.setCapienza(newCapienza);
+        
+        super.repository.salva(newAula);
+        return true;
+   }
 
     
 }

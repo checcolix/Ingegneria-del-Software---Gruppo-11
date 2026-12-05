@@ -135,7 +135,40 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
            TipoAttivita newTipoAttivita, String newDenominazioneAttivita,
            LocalDateTime newDataOraInizio, LocalDateTime newDataOraFine,
            String tokenOperatoreModificante){
-       throw new UnsupportedOperationException("Not supported yet.");
+       if(p == null || !super.elementi.containsKey(p.getId())){
+           return false;
+       }
+       if(!newDataOraFine.isAfter(newDataOraInizio)){
+           return false;
+       }
+       
+       List<Prenotazione> esistenti = super.repository.scaricaTutti();
+       for(Prenotazione prenotazione : esistenti){
+           if(prenotazione.getId().equals(p.getId())){
+               continue;
+           }
+           
+           boolean sovrapposta = newDataOraInizio.isBefore(prenotazione.getDataOraFine()) 
+                   && newDataOraFine.isAfter(prenotazione.getDataOraInizio()); 
+           
+           if(sovrapposta){
+               if(prenotazione.getAula().equals(newAula) || prenotazione.getDocente().equals(newDocente)){
+                   return false;
+                }
+           }
+       }
+       
+        Prenotazione newPrenotazione = super.elementi.get(p.getId());
+        newPrenotazione.setAula(newAula);
+        newPrenotazione.setDocente(newDocente);
+        newPrenotazione.setTipoAttivita(newTipoAttivita);
+        newPrenotazione.setDenominazioneAttivita(newDenominazioneAttivita);
+        newPrenotazione.setDataOraInizio(newDataOraInizio);
+        newPrenotazione.setDataOraFine(newDataOraFine);
+        newPrenotazione.setTokenOperatore(tokenOperatoreModificante);
+        
+        super.repository.salva(newPrenotazione);
+        return true;
    }
 
 }

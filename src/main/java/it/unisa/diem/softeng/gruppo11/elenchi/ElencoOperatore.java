@@ -100,8 +100,23 @@ public class ElencoOperatore extends Elenco<Operatore> {
     *
     * @return true se l'operatore esiste nell'elenco ed è stato modificato, false altrimenti
     */
-   public boolean modificaOperatore(Operatore op, String newName, String newCognome, String newEmail, String newPassword){
-       throw new UnsupportedOperationException("Not supported yet.");
+   public boolean modificaOperatore(Operatore op, String newNome, String newCognome, String newEmail, String newPassword){
+       if(op == null || !super.elementi.containsKey(op.getTokenAccount())){
+           return false;
+       }
+       
+       if(isNullOrEmpty(newNome) || isNullOrEmpty(newCognome) || isNullOrEmpty(newEmail) || isNullOrEmpty(newPassword) ){
+           return false;
+       }
+       
+        Operatore newOperatore = super.elementi.get(op.getTokenAccount());
+        newOperatore.setNome(newNome);
+        newOperatore.setCognome(newCognome);
+        newOperatore.setEmail(newEmail);
+        newOperatore.setPassword(newPassword);
+        
+        super.repository.salva(newOperatore);
+        return true;
    }
     
 }
