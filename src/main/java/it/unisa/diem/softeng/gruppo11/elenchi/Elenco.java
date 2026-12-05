@@ -80,5 +80,15 @@ public abstract class Elenco<T> {
      */
     public abstract List<T> getElementi(); //shallow copy
     
+    /**
+     * @brief Verifica se una stringa è null o composta esclusivamente da spazi bianchi.
+     *
+     * @param[in] s stringa da controllare
+     * @return true se la stringa è null o vuota/soli spazi, false altrimenti
+     */
+    protected boolean isNullOrEmpty(String s) {
+        return s == null || s.trim().isEmpty();
+    }
+    
     
 }
