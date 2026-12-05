@@ -77,7 +77,37 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
     @Override
     public List<Prenotazione> scaricaTutti() throws DatabaseException {
         List<Prenotazione> prenotazioni = new ArrayList<>();
-        
+        String sql = "SELECT * FROM prenotazioni";
+        try {
+            Connection connection = Database.getInstance().getConnection();
+            try (PreparedStatement stmt = connection.prepareStatement(sql);
+                 ResultSet rs = stmt.executeQuery()) {
+
+                while (rs.next()) {
+                    String aulaCodice = rs.getString("aula_codice");
+                    List<Aula> auleTrovate = this.aulaRepo.scaricaConFiltro(new String[]{"codice"}, new String[]{aulaCodice});
+                    Aula aula = auleTrovate.isEmpty() ? null : auleTrovate.get(0);
+
+                    String docenteEmail = rs.getString("docente_email");
+                    List<Docente> docentiTrovati = this.docenteRepo.scaricaConFiltro(new String[]{"email"}, new String[]{docenteEmail});
+                    Docente docente = docentiTrovati.isEmpty() ? null : docentiTrovati.get(0);
+
+                    Prenotazione p = new Prenotazione(
+                        rs.getString("id"),
+                        aula,
+                        docente,
+                        TipoAttivita.valueOf(rs.getString("tipo_attivita")),
+                        rs.getString("denominazione_attivita"),
+                        rs.getTimestamp("data_ora_inizio").toLocalDateTime(),
+                        rs.getTimestamp("data_ora_fine").toLocalDateTime(),
+                        rs.getString("token_operatore")
+                    );
+                    prenotazioni.add(p);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante il recupero delle prenotazioni: " + e.getMessage());
+        }
         return prenotazioni;
     }
 
