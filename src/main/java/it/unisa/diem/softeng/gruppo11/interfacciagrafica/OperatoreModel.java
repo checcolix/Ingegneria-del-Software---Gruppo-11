@@ -5,10 +5,15 @@
  */
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
+import it.unisa.diem.softeng.gruppo11.elenchi.*;
+import it.unisa.diem.softeng.gruppo11.persone.*;
+
 /**
  *
  * @author sebastiano
  */
-public class OperatoreModel {
-    
+public class OperatoreModel extends Model<Operatore, ElencoOperatore> {
+    public OperatoreModel(ElencoOperatore elenco) {
+        super(elenco);
+    }
 }

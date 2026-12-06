@@ -5,10 +5,15 @@
  */
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
+import it.unisa.diem.softeng.gruppo11.elenchi.ElencoPrenotazione;
+import it.unisa.diem.softeng.gruppo11.gestionespazi.Prenotazione;
+
 /**
  *
  * @author sebastiano
  */
-public class PrenotazioneModel {
-    
+public class PrenotazioneModel extends Model<Prenotazione, ElencoPrenotazione> {
+    public PrenotazioneModel(ElencoPrenotazione elenco) {
+        super(elenco);
+    }
 }

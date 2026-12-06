@@ -5,10 +5,15 @@
  */
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
+import it.unisa.diem.softeng.gruppo11.elenchi.*;
+import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
+
 /**
  *
  * @author sebastiano
  */
-public class AulaModel {
-    
+public class AulaModel extends Model<Aula, ElencoAula> {
+    public AulaModel(ElencoAula elenco) {
+        super(elenco);
+    }
 }
