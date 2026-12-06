@@ -12,7 +12,7 @@ import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
  *
  * @author sebastiano
  */
-public class AulaModel extends Model<Aula, ElencoAula> {
+public final class AulaModel extends Model<Aula, ElencoAula> {
     public AulaModel(ElencoAula elenco) {
         super(elenco);
     }

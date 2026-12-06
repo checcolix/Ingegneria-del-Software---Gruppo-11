@@ -12,7 +12,7 @@ import it.unisa.diem.softeng.gruppo11.persone.*;
  *
  * @author sebastiano
  */
-public class OperatoreModel extends Model<Operatore, ElencoOperatore> {
+public final class OperatoreModel extends Model<Operatore, ElencoOperatore> {
     public OperatoreModel(ElencoOperatore elenco) {
         super(elenco);
     }

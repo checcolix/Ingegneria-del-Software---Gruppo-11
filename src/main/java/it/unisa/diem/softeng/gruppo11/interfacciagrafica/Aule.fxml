@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.text.*?>
+<?import java.lang.*?>
+<?import javafx.scene.layout.*?>
+
+                    <HBox xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.AulaController" spacing="15.0" style="-fx-background-color: #D7E7F0E6;">
+                       <padding>
+                          <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                       </padding>
+                       <children>
+                          <!-- Colonna Sinistra Aule -->
+                          <VBox maxWidth="-Infinity" minWidth="-Infinity" prefWidth="430.0" spacing="12.0">
+                             <children>
+                                <!-- Card Ricerca Aule -->
+                                <VBox style="-fx-background-color: #F4F8FA; -fx-background-radius: 8; -fx-border-color: #B8D0DE; -fx-border-radius: 8;">
+                                   <children>
+                                      <HBox style="-fx-background-color: #5B9EC2; -fx-background-radius: 7 7 0 0;">
+                                         <padding>
+                                            <Insets bottom="6.0" left="12.0" right="12.0" top="6.0" />
+                                         </padding>
+                                         <children>
+                                            <Label text="Ricerca Aule" textFill="#1A1A1A">
+                                               <font>
+                                                  <Font name="Segoe UI Bold" size="16.0" />
+                                               </font>
+                                            </Label>
+                                         </children>
+                                      </HBox>
+                                      <VBox spacing="8.0">
+                                         <padding>
+                                            <Insets bottom="10.0" left="12.0" right="12.0" top="10.0" />
+                                         </padding>
+                                         <children>
+                                            <HBox spacing="10.0">
+                                               <children>
+                                                  <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                                     <children>
+                                                        <Label text="Nome / Codice" />
+                                                        <TextField promptText="Es. A05" />
+                                                     </children>
+                                                  </VBox>
+                                                  <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                                     <children>
+                                                        <Label text="Edificio" />
+                                                        <ComboBox maxWidth="1.7976931348623157E308" promptText="Tutti" />
+                                                     </children>
+                                                  </VBox>
+                                               </children>
+                                            </HBox>
+                                            <HBox alignment="CENTER_RIGHT">
+                                               <children>
+                                                  <Button mnemonicParsing="false" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Cerca Aula" textFill="WHITE">
+                                                     <font>
+                                                        <Font name="Segoe UI Bold" size="12.0" />
+                                                     </font>
+                                                  </Button>
+                                               </children>
+                                            </HBox>
+                                         </children>
+                                      </VBox>
+                                   </children>
+                                </VBox>
+
+                                      <!-- Card Nuova Aula -->
+                                <VBox style="-fx-background-color: #F4F8FA; -fx-background-radius: 8; -fx-border-color: #B8D0DE; -fx-border-radius: 8;" VBox.vgrow="ALWAYS">
+                                   <children>
+                                      <HBox style="-fx-background-color: #5B9EC2; -fx-background-radius: 7 7 0 0;">
+                                         <padding>
+                                            <Insets bottom="6.0" left="12.0" right="12.0" top="6.0" />
+                                         </padding>
+                                         <children>
+                                            <Label text="Nuova Aula" textFill="#1A1A1A">
+                                               <font>
+                                                  <Font name="Segoe UI Bold" size="16.0" />
+                                               </font>
+                                            </Label>
+                                         </children>
+                                      </HBox>
+                                      <VBox spacing="10.0">
+                                         <padding>
+                                            <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
+                                         </padding>
+                                         <children>
+                                            <GridPane hgap="10.0" vgap="10.0">
+                                               <columnConstraints>
+                                                  <ColumnConstraints hgrow="NEVER" minWidth="135.0" prefWidth="135.0" />
+                                                  <ColumnConstraints hgrow="ALWAYS" minWidth="100.0" />
+                                               </columnConstraints>
+                                               <rowConstraints>
+                                                  <RowConstraints vgrow="SOMETIMES" />
+                                                  <RowConstraints vgrow="SOMETIMES" />
+                                                  <RowConstraints vgrow="SOMETIMES" />
+                                                  <RowConstraints vgrow="SOMETIMES" />
+                                               </rowConstraints>
+                                               <children>
+                                                  <Label text="Codice Aula" />
+                                                  <TextField promptText="Es. F3" GridPane.columnIndex="1" />
+
+                                                        <Label text="Edificio" GridPane.rowIndex="1" />
+                                                  <TextField promptText="Es. Edificio F" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                                                        <Label text="Capienza Posti" GridPane.rowIndex="2" />
+                                                  <TextField promptText="Es. 120" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                                                        <Label text="Tipologia" GridPane.rowIndex="3" />
+                                                  <ComboBox maxWidth="1.7976931348623157E308" promptText="Seleziona tipologia" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                                               </children>
+                                            </GridPane>
+                                            <HBox alignment="CENTER">
+                                               <padding>
+                                                  <Insets top="8.0" />
+                                               </padding>
+                                               <children>
+                                                  <Button mnemonicParsing="false" prefHeight="30.0" prefWidth="180.0" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Inserisci Aula" textFill="WHITE">
+                                                     <font>
+                                                        <Font name="Segoe UI Bold" size="13.0" />
+                                                     </font>
+                                                  </Button>
+                                               </children>
+                                            </HBox>
+                                         </children>
+                                      </VBox>
+                                   </children>
+                                </VBox>
+
+                                      <!-- Barra Notifiche Aule -->
+                                <HBox alignment="CENTER_LEFT" style="-fx-background-color: #1E4D6B; -fx-background-radius: 6;">
+                                   <padding>
+                                      <Insets bottom="6.0" left="12.0" right="8.0" top="6.0" />
+                                   </padding>
+                                   <children>
+                                      <Label text="Nessun avviso attivo" textFill="WHITE">
+                                         <font>
+                                            <Font name="Segoe UI Bold" size="12.0" />
+                                         </font>
+                                      </Label>
+                                      <Region HBox.hgrow="ALWAYS" />
+                                      <Button mnemonicParsing="false" style="-fx-background-color: transparent;" text="X" textFill="WHITE">
+                                         <font>
+                                            <Font name="Segoe UI Bold" size="12.0" />
+                                         </font>
+                                      </Button>
+                                   </children>
+                                </HBox>
+                             </children>
+                          </VBox>
+
+                                <!-- Colonna Destra Aule -->
+                          <VBox spacing="10.0" style="-fx-background-color: WHITE; -fx-background-radius: 8; -fx-border-color: #B8D0DE; -fx-border-radius: 8;" HBox.hgrow="ALWAYS">
+                             <padding>
+                                <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                             </padding>
+                             <children>
+                                <VBox spacing="2.0">
+                                   <children>
+                                      <Label text="Elenco Aule" textFill="#1A1A1A">
+                                         <font>
+                                            <Font name="Segoe UI Bold" size="20.0" />
+                                         </font>
+                                      </Label>
+                                      <Label text="Ordinato per edificio e codice aula" textFill="#555555">
+                                         <font>
+                                            <Font size="12.0" />
+                                         </font>
+                                      </Label>
+                                   </children>
+                                </VBox>
+                                <HBox spacing="10.0">
+                                   <children>
+                                      <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                         <children>
+                                            <Label text="Codice" />
+                                            <TextField promptText="Filtra codice" />
+                                         </children>
+                                      </VBox>
+                                      <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                         <children>
+                                            <Label text="Edificio" />
+                                            <TextField promptText="Filtra edificio" />
+                                         </children>
+                                      </VBox>
+                                      <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                         <children>
+                                            <Label text="Capienza Minima" />
+                                            <TextField promptText="Es. 50" />
+                                         </children>
+                                      </VBox>
+                                   </children>
+                                </HBox>
+                                <TableView VBox.vgrow="ALWAYS">
+                                  <columns>
+                                    <TableColumn prefWidth="120.0" text="Codice" />
+                                    <TableColumn prefWidth="150.0" text="Edificio" />
+                                    <TableColumn prefWidth="120.0" text="Capienza" />
+                                    <TableColumn prefWidth="180.0" text="Tipologia" />
+                                    <TableColumn prefWidth="200.0" text="Azioni" />
+                                  </columns>
+                                   <columnResizePolicy>
+                                      <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                   </columnResizePolicy>
+                                </TableView>
+                             </children>
+                          </VBox>
+                       </children>
+                    </HBox>

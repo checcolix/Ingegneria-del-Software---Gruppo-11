@@ -4,6 +4,8 @@
  * and open the template in the editor.
  */
 package it.unisa.diem.softeng.gruppo11;
+import it.unisa.diem.softeng.gruppo11.database.*;
+import it.unisa.diem.softeng.gruppo11.elenchi.*;
 import it.unisa.diem.softeng.gruppo11.interfacciagrafica.*;
 import javafx.application.*;
 import static javafx.application.Application.*;
@@ -18,15 +20,34 @@ public class Main extends Application {
     
     @Override
     public void start(Stage stage) throws Exception {
+        //*Istanzio oggetti del dominio*//
+        Database database = Database.getInstance();
+
+        AulaRepository aulaRepository = new AulaRepository(database);
+        DocenteRepository docenteRepository = new DocenteRepository(database);
+        OperatoreRepository operatoreRepository = new OperatoreRepository(database);
+        PrenotazioneRepository prenotazioneRepository = new PrenotazioneRepository(database, aulaRepository, docenteRepository);
+
+        ElencoAula elencoAula = new ElencoAula(aulaRepository);
+        ElencoDocente elencoDocente = new ElencoDocente(docenteRepository);
+        ElencoOperatore elencoOperatore = new ElencoOperatore(operatoreRepository);
+        ElencoPrenotazione elencoPrenotazione = new ElencoPrenotazione(prenotazioneRepository);
+
         //*Istanzio Model*//
+        AulaModel aulaModel = new AulaModel(elencoAula);
+        DocenteModel docenteModel = new DocenteModel(elencoDocente);
+        OperatoreModel operatoreModel = new OperatoreModel(elencoOperatore);
+        PrenotazioneModel prenotazioneModel = new PrenotazioneModel(elencoPrenotazione);
         
-        //*Istanzio Controller*//
-        
-        
-        Parent root = FXMLLoader.load(getClass().getResource("interfacciagrafica/Home.fxml"));
-        
+         //*Carico la View: i controller li crea l'FXMLLoader*//
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("interfacciagrafica/Home.fxml"));
+        Parent root = loader.load();
+
+        //*Passo i Model ai Controller*//
+        HomeController homeController = loader.getController();
+        homeController.initModel(aulaModel, docenteModel, prenotazioneModel);
+
         Scene scene = new Scene(root);
-        
         stage.setScene(scene);
         stage.show();
     }

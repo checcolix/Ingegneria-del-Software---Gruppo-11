@@ -15,7 +15,7 @@ import javafx.collections.*;
  *
  * @author sebastiano
  */
-public class DocenteModel extends Model<Docente, ElencoDocente> {
+public final class DocenteModel extends Model<Docente, ElencoDocente> {
     public DocenteModel(ElencoDocente elenco) {
         super(elenco);
     }
