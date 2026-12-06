@@ -117,7 +117,7 @@ public class DocenteRepository implements Repository<Docente>{
 
                 // Converte l'ArrayList in String[] e poi in java.sql.Array (TEXT[] su PostgreSQL)
                 List<String> corsi = elemento.getCorsiSostenuti();
-                String[] arrayCorsi = (String[]) corsi.toArray();
+                String[] arrayCorsi = corsi.toArray(new String[0]);
                 // Crea un array SQL di tipo TEXT a partire dall'array Java contenente i corsi sostenuti.
                 java.sql.Array sqlArray = connection.createArrayOf("text", arrayCorsi);
                 stmt.setArray(5, sqlArray);
