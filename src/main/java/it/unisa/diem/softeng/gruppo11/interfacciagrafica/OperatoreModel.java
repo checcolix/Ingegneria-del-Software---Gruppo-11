@@ -9,6 +9,6 @@ package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
  *
  * @author sebastiano
  */
-public class GuiModel {
+public class OperatoreModel {
     
 }

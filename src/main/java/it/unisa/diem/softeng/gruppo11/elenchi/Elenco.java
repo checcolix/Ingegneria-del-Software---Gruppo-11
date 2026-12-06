@@ -78,7 +78,7 @@ public abstract class Elenco<T> {
      * @return la lista popolata con gli elementi ottenuti dall'interfaccia repository
      *
      */
-    public abstract List<T> getElementi(); //shallow copy
+    public abstract List<T> getElementi();
     
     
 }
