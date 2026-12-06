@@ -23,6 +23,7 @@ import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.apache.commons.lang3.StringUtils;
 /**
  *
  * @author sebastiano
@@ -143,7 +144,7 @@ public class ElencoAula extends Elenco<Aula> {
            return false;
        }
        
-       if(isNullOrEmpty(newNome) || isNullOrEmpty(newEdificio) || newCapienza <=0 ){
+       if(StringUtils.isBlank(newNome) || StringUtils.isBlank(newEdificio) || newCapienza <=0 ){
            return false;
        }
        

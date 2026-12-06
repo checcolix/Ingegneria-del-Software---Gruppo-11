@@ -17,6 +17,7 @@ import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.util.ArrayList;
 import java.util.List;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * @brief Modella una collezione di operatori gestita attraverso un repository.
@@ -105,7 +106,7 @@ public class ElencoOperatore extends Elenco<Operatore> {
            return false;
        }
        
-       if(isNullOrEmpty(newNome) || isNullOrEmpty(newCognome) || isNullOrEmpty(newEmail) || isNullOrEmpty(newPassword) ){
+       if(StringUtils.isBlank(newNome) || StringUtils.isBlank(newCognome) || StringUtils.isBlank(newEmail) || StringUtils.isBlank(newPassword) ){
            return false;
        }
        
