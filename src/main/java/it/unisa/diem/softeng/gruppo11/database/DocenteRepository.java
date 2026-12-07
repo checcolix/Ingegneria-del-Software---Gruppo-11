@@ -209,5 +209,40 @@ public class DocenteRepository implements Repository<Docente>{
 
         return docenti;
     }
-    
+    /**
+     * 
+     * @param elemento
+     * @throws DatabaseException 
+     *
+     * @param elemento
+     * @throws DatabaseException 
+     */
+    @Override
+    public void aggiorna(Docente elemento) throws DatabaseException {
+        // Aggiorna tutti i campi tranne la chiave primaria (tokenAccount)
+        String sql = "UPDATE operatori SET nome = ?, cognome = ?, dipartimento = ?,corsi_sostenuti = ?, WHERE email = ?";
+
+        try (Connection connection = database.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
+
+            stmt.setString(1, elemento.getNome());
+            stmt.setString(2, elemento.getCognome());
+            stmt.setString(3, elemento.getDipartimento());
+            
+            List<String> corsi = elemento.getCorsiSostenuti();
+            String[] arrayCorsi = corsi.toArray(new String[0]);
+            java.sql.Array sqlArray = connection.createArrayOf("text", arrayCorsi);
+            
+            stmt.setArray(4,sqlArray);
+            stmt.setString(5, elemento.getEmail()); // Usato nella clausola WHERE
+
+            int righeModificate = stmt.executeUpdate();
+            if (righeModificate == 0) {
+                throw new DatabaseException("Nessun operatore trovato con il token specificato.");
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante l'aggiornamento: " + e.getMessage());
+        }
+    }
+
 }

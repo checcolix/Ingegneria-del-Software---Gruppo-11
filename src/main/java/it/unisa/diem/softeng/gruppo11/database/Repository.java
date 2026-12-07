@@ -72,6 +72,9 @@ public interface Repository<T> {
      */
     void elimina(T elemento);
     
-    
-    
+    /**
+     * 
+     * @param elemento 
+     */
+    public void aggiorna(T elemento);
 }
