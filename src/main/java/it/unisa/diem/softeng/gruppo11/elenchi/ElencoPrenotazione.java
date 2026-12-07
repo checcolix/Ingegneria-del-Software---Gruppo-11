@@ -17,6 +17,7 @@ import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.time.LocalDateTime;
 import java.util.*;
+import org.apache.commons.lang3.StringUtils;
 
 
 /**
@@ -61,7 +62,38 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
      */
     public List<Prenotazione> cerca(Aula aula, Docente docente, TipoAttivita tipoAttivita,
             String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine){
-        throw new UnsupportedOperationException("Not supported yet.");
+        
+        List<Prenotazione> risultati = new ArrayList<>();
+        List<Prenotazione> tutte = super.repository.scaricaTutti();
+        
+        for (Prenotazione p : tutte) {
+            if (aula != null && !p.getAula().equals(aula)) {
+                continue;
+            }
+            if (docente != null && !p.getDocente().equals(docente)) {
+                continue;
+            }
+            if (tipoAttivita != null && !p.getTipoAttivita().equals(tipoAttivita)) {
+                continue;
+            }
+            if (!StringUtils.isBlank(denominazione)) {
+                String den = p.getDenominazioneAttivita();
+                if (den == null || !den.toLowerCase().contains(denominazione.trim().toLowerCase())) {
+                    continue;
+                }
+            }
+            if (dataOraInizio != null && p.getDataOraInizio().isBefore(dataOraInizio)) {
+                continue;
+            }
+            if (dataOraFine != null && p.getDataOraFine().isAfter(dataOraFine)) {
+                continue;
+            }
+            
+            risultati.add(p);
+            super.elementi.putIfAbsent(p.getId(), p);
+        }
+        
+        return risultati;
     }
     
     

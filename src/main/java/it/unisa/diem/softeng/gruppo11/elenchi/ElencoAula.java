@@ -62,7 +62,30 @@ public class ElencoAula extends Elenco<Aula> {
     * @return le aule trovate, lista vuota se nessuna
     */
    public List<Aula> cerca(String nome, String codice, Boolean elettrificata, Integer capienzaMinima){
-       throw new UnsupportedOperationException("Not supported yet.");
+        List<Aula> risultati = new ArrayList<>();
+        List<Aula> tutte = super.repository.scaricaTutti();
+
+        for (Aula a : tutte) {
+            if (!StringUtils.isBlank(nome)) {
+                if (a.getNome() == null || !a.getNome().toLowerCase().contains(nome.trim().toLowerCase())) {
+                    continue;
+                }
+            }
+            if (!StringUtils.isBlank(codice) && !a.getCodice().equals(codice.trim())) {
+                continue;
+            }
+            if (elettrificata != null && a.isElettrificata() != elettrificata) {
+                continue;
+            }
+            if (capienzaMinima != null && a.getCapienza() < capienzaMinima) {
+                continue;
+            }
+
+            risultati.add(a);
+            super.elementi.putIfAbsent(a.getCodice(), a);
+        }
+
+        return risultati;
    }
 
    /**
