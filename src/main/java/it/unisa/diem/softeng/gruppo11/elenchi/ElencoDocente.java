@@ -140,7 +140,7 @@ public class ElencoDocente extends Elenco<Docente>{
         }
         
         // inserire metodo di modifica invece che salvataggio
-        //super.repository.modifica(newDocente);
+        super.repository.aggiorna(newDocente);
         return true;
     }
     
