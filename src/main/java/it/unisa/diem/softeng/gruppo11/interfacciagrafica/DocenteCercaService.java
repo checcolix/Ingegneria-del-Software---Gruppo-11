@@ -36,12 +36,16 @@ public class DocenteCercaService extends Service<String>{
                     List<Docente> risultati;
                 if (StringUtils.isBlank(docenteCognome) && StringUtils.isBlank(docenteMail)) {
                         //Svuoto la lista osservabile
-                        Platform.runLater(() -> model.getLista().clear());
+                        Platform.runLater(() -> {
+                            if (!isCancelled()) model.getLista().clear();
+                        });
                         //Campi vuoti -> scarica tutto
                         risultati = model.getElenco().getElementiTutti();
                     } else {
                         //Svuoto la lista osservabile
-                        Platform.runLater(() -> model.getLista().clear());
+                        Platform.runLater(() -> {
+                            if (!isCancelled()) model.getLista().clear();
+                        });
                         risultati = model.getElenco().cerca(docenteCognome, docenteMail);
                     }
                 //animazione
@@ -51,7 +55,9 @@ public class DocenteCercaService extends Service<String>{
 
                     final Docente d = risultati.get(i);
                     //Animazione, inserisco un docente alla volta in un thread separato!
-                    Platform.runLater(() -> model.getLista().add(d));
+                    Platform.runLater(() -> {
+                            if (!isCancelled()) model.getLista().add(d);
+                        });
 
                     updateProgress(i + 1, n);
                     updateMessage("Caricamento " + (i + 1) + " di " + n);

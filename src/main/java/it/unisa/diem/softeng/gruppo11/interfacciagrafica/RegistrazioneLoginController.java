@@ -36,6 +36,8 @@ public class RegistrazioneLoginController implements Initializable {
     private AulaModel aulaModel;
     private DocenteModel docenteModel;
     private PrenotazioneModel prenotazioneModel;
+    @FXML
+    private ProgressIndicator progressIndicator;
 
     // NESSUN costruttore: va bene quello di default
 
@@ -62,38 +64,64 @@ public class RegistrazioneLoginController implements Initializable {
             model.getElenco().aggiungi(op);
         });
 
-        loginBtn.setOnAction(e -> {
-            String mail = emailLogin.getText();
-            String password = passwordLogin.getText();
-            Operatore ottenuto = model.getElenco().scaricaOperatore(mail);
-            if (ottenuto != null && Password.check(password, ottenuto.getPassword()).with(ARGON2)) {
-                try {
-                    FXMLLoader loader = new FXMLLoader(getClass().getResource("Home.fxml"));
-                    Parent root = loader.load();
-
-                    HomeController homeController = loader.getController();
-                    homeController.initModel(aulaModel, docenteModel, prenotazioneModel);
-
-                    Stage stage = (Stage) loginBtn.getScene().getWindow();   // stessa finestra
-                    stage.setScene(new Scene(root));
-                    stage.setTitle("Home");
-                    } catch (IOException ex) {
-                        ex.printStackTrace();
-                        new Alert(Alert.AlertType.ERROR, "Impossibile aprire la Home").showAndWait();
-                    }
-                } else {
-                    Alert passwordSbagliata = new Alert(Alert.AlertType.ERROR);
-                    passwordSbagliata.setTitle("Accesso negato");
-                    passwordSbagliata.setHeaderText(null);
-                    passwordSbagliata.setContentText("Email o password errati");
-                    passwordSbagliata.showAndWait();
-                    passwordLogin.clear();
-                }
-            
-            
-        });
+        loginBtn.setOnAction(e -> lanciaLoginService(emailLogin.getText(), passwordLogin.getText()));
     }
+    
+    
+    private void lanciaLoginService(String mail, String password){
+        // istanzio servizio
+        LoginService service = new LoginService(model, mail, password);
+        progressIndicator.visibleProperty().bind(service.runningProperty());
+        // pulsante disabilitato mentre il login è in corso
+        loginBtn.disableProperty().unbind();
+        loginBtn.disableProperty().bind(service.runningProperty());
+        
+        //quando il task termina
+        service.setOnSucceeded(e -> {
+            //ripristino il bottone
+            loginBtn.disableProperty().unbind();
+            loginBtn.setDisable(false);
+            
+            //apro la schermata home
+            if (service.getValue() != null) {//credenziali corrette
+                apriHome();
+            } else {//email o password errate
+                Alert a = new Alert(Alert.AlertType.ERROR);
+                a.setTitle("Accesso negato");
+                a.setHeaderText("Errore");
+                a.setContentText("Email o password errati");
+                a.showAndWait();
+                passwordLogin.clear();
+            }
+        });
 
+        service.setOnFailed(ev -> {
+            loginBtn.disableProperty().unbind();
+            loginBtn.setDisable(false);
+
+            service.getException().printStackTrace();
+            new Alert(Alert.AlertType.ERROR, "Errore di connessione al database").showAndWait();
+        });
+
+        service.start();
+    }
+    
+    private void apriHome(){
+        try {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("Home.fxml"));
+        Parent root = loader.load();
+        HomeController homeController = loader.getController();
+        homeController.initModel(aulaModel, docenteModel, prenotazioneModel);
+
+        Stage stage = (Stage) loginBtn.getScene().getWindow();
+        stage.setScene(new Scene(root));
+        stage.setTitle("Home");
+    } catch (IOException ex) {
+            ex.printStackTrace();
+            new Alert(Alert.AlertType.ERROR, "Impossibile aprire la Home").showAndWait();
+        }
+    }
+    
     /**
      * @brief Associa il Model degli operatori al controller
      * @pre il metodo non è già stato invocato

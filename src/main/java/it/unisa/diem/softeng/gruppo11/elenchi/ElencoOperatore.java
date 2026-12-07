@@ -131,8 +131,6 @@ public class ElencoOperatore extends Elenco<Operatore> {
    public Operatore scaricaOperatore(String email){
        String[] campi = {"email"};
        String[] valori = {email};
-       System.out.println(campi[0]);
-       System.out.println(valori[0]);
        List<Operatore> result = repository.scaricaConFiltro(campi, valori);
        if(result.size()>1){
            throw new IllegalArgumentException("Duplicati nel database");
