@@ -220,7 +220,7 @@ public class DocenteRepository implements Repository<Docente>{
     @Override
     public void aggiorna(Docente elemento) throws DatabaseException {
         // Aggiorna tutti i campi tranne la chiave primaria (tokenAccount)
-        String sql = "UPDATE operatori SET nome = ?, cognome = ?, dipartimento = ?,corsi_sostenuti = ?, WHERE email = ?";
+        String sql = "UPDATE docente SET nome = ?, cognome = ?, dipartimento = ?,corsi_sostenuti = ? WHERE email = ?";
 
         try (Connection connection = database.getConnection();
              PreparedStatement stmt = connection.prepareStatement(sql)) {
