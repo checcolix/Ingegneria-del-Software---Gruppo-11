@@ -7,6 +7,7 @@ import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
 import javafx.beans.binding.*;
 import javafx.beans.property.*;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.*;
@@ -21,24 +22,27 @@ import javafx.scene.layout.*;
 public class DocenteController implements Initializable {
 
     private DocenteModel model;
-
-    @FXML private TextField searchDocenteCognomeField;
-    @FXML private TextField searchDocenteDipartimentoField;
-    @FXML private Button confirmSearchDocente;
     @FXML private TextField createDocenteNomeField;
     @FXML private TextField createDocenteCognomeField;
     @FXML private TextField createDocenteEmailField;
     @FXML private TextField createDocenteDipartimentoField;
     @FXML private Button InsertDocenteButton;
-    @FXML private TextField filterNomeField;
-    @FXML private TextField filterCognomeField;
-    @FXML private TextField filterDipartimentoField;
     @FXML private TableView<Docente> tableFilterResult;
     @FXML private TableColumn<Docente, String> nomeClm;
     @FXML private TableColumn<Docente, String> cognomeClm;
     @FXML private TableColumn<Docente, String> emailClm;
     @FXML private TableColumn<Docente, String> dipartimentoClm;
     @FXML private TableColumn<Docente, Void> azioniClm; 
+    @FXML
+    private TextField filterCognomeField;
+    @FXML
+    private TextField filterDipartimentoField;
+    @FXML
+    private Button resetSearchButton;
+    @FXML
+    private Button cercaButton;
+    @FXML
+    private Label avvisiDisplay;
 
     /**
      * Initializes the controller class.
@@ -51,6 +55,7 @@ public class DocenteController implements Initializable {
         cognomeClm.setCellValueFactory(new PropertyValueFactory<>("cognome"));
         emailClm.setCellValueFactory(new PropertyValueFactory<>("email"));
         dipartimentoClm.setCellValueFactory(new PropertyValueFactory<>("dipartimento"));
+        //----------//
         azioniClm.setCellFactory(col -> new TableCell<Docente, Void>() {   // con Java 8 il diamond <> non è ammesso qui
             private final Button modificaBtn = new Button("Modifica");
             private final Button eliminaBtn = new Button("Elimina");
@@ -88,7 +93,7 @@ public class DocenteController implements Initializable {
                     setGraphic(empty ? null : box);
                 }
             });
-        
+        //----------//
         BooleanProperty emailCheck = new SimpleBooleanProperty();
         emailCheck.bind(Bindings.createBooleanBinding(
         () -> createDocenteEmailField.getText().trim().matches("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+"),
@@ -120,12 +125,51 @@ public class DocenteController implements Initializable {
             }
         });
         
-        confirmSearchDocente.setOnAction(e -> {
-            //Campi vuoti -> scarica tutto
-            if (StringUtils.isBlank(searchDocenteDipartimentoField.getText()) && StringUtils.isBlank(searchDocenteCognomeField.getText())){
+        cercaButton.textProperty().bind(
+        Bindings.when(filterCognomeField.textProperty().isNotEmpty()
+                  .or(filterDipartimentoField.textProperty().isNotEmpty()))
+                    .then("Cerca")
+                    .otherwise("Scarica Elenco completo"));
+        
+        
+        
+        cercaButton.setOnAction(e -> {
+            String cognome = filterCognomeField.getText();
+            String email = filterDipartimentoField.getText();
+            DocenteCercaService service = new DocenteCercaService(model,cognome,email);
+            service.start();
+            ///mentre il thread scarica, mostro lo stato sullo schermo in basso usando il costrutto when
+            avvisiDisplay.textProperty().bind(Bindings.when(service.runningProperty()).then("Scaricando dal database").otherwise("Elenco disponibile"));
+        });
+        
+        //ACTION CHE INTERCETTANO CAMBIAMENTI
+        filterCognomeField.setOnKeyReleased(e -> {
+            String cognome = filterCognomeField.getText();
+            String email = filterDipartimentoField.getText();   // è il campo "Email": nel FXML ha ancora fx:id filterDipartimentoField
+            if (StringUtils.isBlank(cognome) && StringUtils.isBlank(email)) {
+                //Campi vuoti -> scarica tutto
                 model.getLista().setAll(model.getElenco().getElementiTutti());
+            } else {
+                model.getLista().setAll(model.getElenco().cerca(cognome, email));
             }
         });
+        filterDipartimentoField.setOnKeyReleased(e -> {
+            String cognome = filterCognomeField.getText();
+            String email = filterDipartimentoField.getText();   // è il campo "Email": nel FXML ha ancora fx:id filterDipartimentoField
+            if (StringUtils.isBlank(cognome) && StringUtils.isBlank(email)) {
+                //Campi vuoti -> scarica tutto
+                model.getLista().setAll(model.getElenco().getElementiTutti());
+            } else {
+                model.getLista().setAll(model.getElenco().cerca(cognome, email));
+            }
+        });
+        
+        resetSearchButton.setOnAction(e->{
+            filterCognomeField.clear();
+            filterDipartimentoField.clear();
+            model.getLista().clear();
+        });
+        
         
         
     }

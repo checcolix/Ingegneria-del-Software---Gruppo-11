@@ -7,8 +7,8 @@
  * l'eliminazione e la ricerca tramite criteri di filtro.
  *
  * @author Francesco Bonito
- * @date 04 December 2026
- * @version 1.1
+ * @date 07 December 2026
+ * @version 1.2
  *
  */
 package it.unisa.diem.softeng.gruppo11.database;
@@ -176,33 +176,21 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
     }
 
     /**
-     * @brief Recupera le prenotazioni che soddisfano determinati criteri.
-     *
-     * Il metodo consente di filtrare le prenotazioni attraverso
-     * una serie di coppie campo-valore.
-     *
-     * I criteri sono rappresentati da due array allineati per posizione:
-     * il criterio i-esimo è costituito dalla coppia (filtro[i], valore[i]).
-     *
-     * Una prenotazione viene restituita solo se soddisfa
-     * contemporaneamente tutti i criteri specificati.
-     *
-     * @pre filtro e valore non devono essere null.
-     * @pre filtro e valore devono avere la stessa lunghezza.
-     * @pre Ogni elemento di filtro deve corrispondere al nome
-     *      di un campo valido della classe Prenotazione.
-     *
-     * @param[in] filtro array contenente i nomi dei campi da utilizzare
-     *                   come criteri di ricerca.
-     * @param[in] valore array contenente i valori associati ai rispettivi
-     *                   campi di ricerca.
-     *
-     * @return una lista di prenotazioni che soddisfano tutti i criteri;
-     *         una lista vuota se nessuna prenotazione corrisponde.
-     *
-     * @throws DatabaseException se si verifica un errore durante
-     *         l'accesso al database.
-     */
+    * @brief Scarica gli elementi che soddisfano tutti i criteri di filtro indicati tramite corrispondenza parziale.
+    *
+    * I criteri sono espressi da due array allineati per posizione: il criterio
+    * i-esimo è la coppia (filtro[i], valore[i]). Gli elementi restituiti
+    * soddisfano tutte le coppie contemporaneamente. La ricerca non richiede una
+    * corrispondenza esatta: il valore indicato viene cercato come sottostringa
+    * all'interno del campo (senza distinzione tra maiuscole e minuscole).
+    *
+    * @pre  filtro e valore non sono null e hanno la stessa lunghezza.
+    * @pre  Ogni elemento di filtro è il nome di un campo di dominio valido.
+    * @param[in] filtro nomi dei campi su cui filtrare
+    * @param[in] valore sottostringhe da cercare, nella stessa posizione del campo corrispondente in filtro
+    * @return gli elementi che contengono i valori indicati per tutti i criteri, lista vuota se nessuno corrisponde
+    * @throws DatabaseException se l'accesso al database fallisce
+    */
     @Override
     public List<Prenotazione> scaricaConFiltro(String[] filtro, String[] valore) throws DatabaseException {
         List<Prenotazione> prenotazioni = new ArrayList<>();
@@ -211,7 +199,7 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
         if (filtro != null && valore != null) {
             for (int i = 0; i < filtro.length; i++) {
                 if (filtro[i] != null && valore[i] != null) {
-                    sql += " AND " + filtro[i] + " = '" + valore[i].replace("'", "''") + "'";
+                    sql += " AND " + filtro[i] + " ILIKE '" + valore[i].replace("'", "''") + "%'";
                 }
             }
         }
@@ -290,5 +278,56 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
         } catch (SQLException e) {
             throw new DatabaseException("Errore durante l'aggiornamento della prenotazione: " + e.getMessage());
         }
+    }
+    
+    /**
+     * @brief Restituisce tutte le aule disponibili per la prenotazione indicata.
+     *
+     * Ricava l'intervallo temporale [dataOraInizio, dataOraFine) dall'oggetto
+     * Prenotazione passato e seleziona tutte le aule che non hanno alcuna
+     * prenotazione sovrapposta in quella fascia oraria (escludendo eventualmente
+     * la prenotazione stessa in caso di modifica).
+     *
+     * @pre  elemento non è null, e elemento.getDataOraInizio() ed elemento.getDataOraFine() non sono null.
+     * @pre  elemento.getDataOraInizio() è precedente a elemento.getDataOraFine().
+     * @param[in] elemento l'oggetto Prenotazione da cui ricavare la fascia oraria da verificare
+     * @return la lista delle aule libere nell'intervallo richiesto (lista vuota se nessuna è libera)
+     * @throws DatabaseException se l'accesso al database fallisce
+     */
+    public List<Aula> trovaAuleDisponibili(Prenotazione elemento) throws DatabaseException {
+        String sql = "SELECT * FROM aule a " +               // Prendi tutte le colonne di ogni aula (chiamata 'a')
+             "WHERE NOT EXISTS (" +                  // ...a condizione che NON esista nessuna riga nella sotto-query seguente:
+             "    SELECT 1 FROM prenotazioni p " +   // Cerca tra le prenotazioni (chiamate 'p')
+             "    WHERE p.aula_codice = a.codice " + // 1. riferite proprio a questa specifica aula ('a')
+             "      AND p.data_ora_inizio < ? " +    // 2. che iniziano PRIMA della fine della nostra fascia oraria
+             "      AND p.data_ora_fine > ?" +       // 3. e finiscono DOPO l'inizio della nostra fascia oraria (quindi si sovrappongono!)
+             ")";
+
+        List<Aula> auleLibere = new ArrayList<>();
+
+        try (Connection connection = database.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
+
+            stmt.setTimestamp(1, Timestamp.valueOf(elemento.getDataOraFine()));
+            stmt.setTimestamp(2, Timestamp.valueOf(elemento.getDataOraInizio()));
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    Aula aula = new Aula(
+                        rs.getString("codice"),
+                        rs.getString("nome"),
+                        rs.getString("edificio"),
+                        rs.getInt("piano"),
+                        rs.getInt("capienza"),
+                        rs.getBoolean("elettrificata")
+                    );
+                    auleLibere.add(aula);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore nella ricerca delle aule disponibili: " + e.getMessage());
+        }
+
+        return auleLibere;
     }
 }

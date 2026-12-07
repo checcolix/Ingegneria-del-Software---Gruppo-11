@@ -220,7 +220,7 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
             newPrenotazione.setTokenOperatore(tokenOperatoreModificante.trim());
         }
         
-        super.repository.modifica(newPrenotazione);
+        super.repository.aggiorna(newPrenotazione);
         return true;
    }
 
