@@ -60,13 +60,21 @@ public abstract class Model<T, E extends Elenco<T>> {
     }
     
     /**
-     * @brief Aggiunge un elemento all'elenco del dominio associato al Model
-     * @post l'elemento è aggiunto sia nell'elenco sia nella lista osservabile
-     */
-    public void aggiungi(T elemento) {
-    elenco.aggiungi(elemento);   // prima il dominio: se lancia un'eccezione, la lista non cambia
-    lista.add(elemento);
-}
+    * @brief Aggiunge un elemento all'elenco del dominio, se non è già presente
+    * @pre  elemento != null
+    * @post se l'elemento non era presente, è aggiunto sia nell'elenco sia nella lista osservabile;
+    *       altrimenti elenco e lista restano invariati
+    * @param[in] elemento elemento da aggiungere
+    * @return true se l'elemento è stato aggiunto, false se era già presente
+    */
+   public boolean aggiungi(T elemento) {
+       if (elenco.getElementi().contains(elemento)) {
+           return false;
+       }
+       elenco.aggiungi(elemento);
+       lista.add(elemento);
+       return true;
+   }
     /**
      * @brief Rimuove un elemento all'elenco del dominio associato al Model
      * @post l'elemento è rimosso sia nell'elenco sia nella lista osservabile
