@@ -134,22 +134,15 @@ public class DocenteController implements Initializable {
         
         
         cercaButton.setOnAction(e -> {
-            lanciaSearchService(filterDipartimentoField.getText(),  filterCognomeField.getText());
+            lanciaCercaService(filterCognomeField.getText(), filterDipartimentoField.getText());
         });
         
         //ACTION CHE INTERCETTANO CAMBIAMENTI
         filterCognomeField.setOnKeyReleased(e -> {
-            lanciaSearchService(filterDipartimentoField.getText(),  filterCognomeField.getText());
+            lanciaCercaService(filterCognomeField.getText(), filterDipartimentoField.getText());
         });
         filterDipartimentoField.setOnKeyReleased(e -> {
-            String cognome = filterCognomeField.getText();
-            String email = filterDipartimentoField.getText();   // è il campo "Email": nel FXML ha ancora fx:id filterDipartimentoField
-            if (StringUtils.isBlank(cognome) && StringUtils.isBlank(email)) {
-                //Campi vuoti -> scarica tutto
-                model.getLista().setAll(model.getElenco().getElementiTutti());
-            } else {
-                model.getLista().setAll(model.getElenco().cerca(cognome, email));
-            }
+            lanciaCercaService(filterCognomeField.getText(), filterDipartimentoField.getText());
         });
         
         resetSearchButton.setOnAction(e->{
@@ -173,8 +166,9 @@ public class DocenteController implements Initializable {
         this.model = model;
         tableFilterResult.setItems(model.getLista());
     }
-    
-    private void lanciaSearchService(String cognome, String email){
+
+    public void lanciaCercaService(String cognome, String email){
+        
             DocenteCercaService service = new DocenteCercaService(model,cognome,email);
             service.start();
             ///mentre il thread scarica, mostro lo stato sullo schermo in basso usando il costrutto when

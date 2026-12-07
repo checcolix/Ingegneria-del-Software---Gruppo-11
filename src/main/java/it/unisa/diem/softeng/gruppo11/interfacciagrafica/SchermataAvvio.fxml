@@ -103,5 +103,6 @@
             </HBox>
          </children>
       </VBox>
+      <ProgressIndicator fx:id="progressIndicator" visible="false" />
    </children>
 </StackPane>

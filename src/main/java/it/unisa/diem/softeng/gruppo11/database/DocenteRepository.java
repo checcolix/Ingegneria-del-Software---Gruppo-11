@@ -94,7 +94,7 @@ public class DocenteRepository implements Repository<Docente>{
             rs.close();
             stmt.close();
         } catch (SQLException e) {
-            throw new DatabaseException("Errore durante lo scaricamento delle aule: " + e.getMessage());
+            throw new DatabaseException("Errore durante lo scaricamento dei docenti: " + e.getMessage());
         }
         return docenti;
     }
@@ -205,11 +205,11 @@ public class DocenteRepository implements Repository<Docente>{
                         corsiSostenuti
                     );
                     docenti.add(docente);
-                    System.out.println(docente);
+                    
                 }
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Errore durante il filtraggio delle aule: " + e.getMessage());
+            throw new DatabaseException("Errore durante il filtraggio dei docenti: " + e.getMessage());
         }
         
         return docenti;

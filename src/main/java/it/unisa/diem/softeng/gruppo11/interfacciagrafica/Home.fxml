@@ -55,7 +55,7 @@
                     <fx:include fx:id="aule" source="Aule.fxml" />
                   </content>
                 </Tab>
-                <Tab text="Docenti">
+                <Tab fx:id="docentiTab" text="Docenti">
                   <content>
                     <fx:include fx:id="docenti" source="Docenti.fxml" />
                   </content>
