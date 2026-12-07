@@ -122,6 +122,14 @@ public class DocenteController implements Initializable {
             }
         });
         
+        cercaButton.textProperty().bind(
+        Bindings.when(filterCognomeField.textProperty().isNotEmpty()
+                  .or(filterDipartimentoField.textProperty().isNotEmpty()))
+                    .then("Cerca")
+                    .otherwise("Scarica Elenco completo"));
+        
+        
+        
         cercaButton.setOnAction(e -> {
             String cognome = filterCognomeField.getText();
             String email = filterDipartimentoField.getText();   // è il campo "Email": nel FXML ha ancora fx:id filterDipartimentoField
