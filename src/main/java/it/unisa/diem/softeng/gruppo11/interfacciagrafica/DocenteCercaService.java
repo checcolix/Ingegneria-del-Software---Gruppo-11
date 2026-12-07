@@ -35,9 +35,13 @@ public class DocenteCercaService extends Service<String>{
                 protected String call() throws Exception {
                     List<Docente> risultati;
                 if (StringUtils.isBlank(docenteCognome) && StringUtils.isBlank(docenteMail)) {
+                        //Svuoto la lista osservabile
+                        Platform.runLater(() -> model.getLista().clear());
                         //Campi vuoti -> scarica tutto
-                       risultati = model.getElenco().getElementiTutti();
+                        risultati = model.getElenco().getElementiTutti();
                     } else {
+                        //Svuoto la lista osservabile
+                        Platform.runLater(() -> model.getLista().clear());
                         risultati = model.getElenco().cerca(docenteCognome, docenteMail);
                     }
                 //animazione

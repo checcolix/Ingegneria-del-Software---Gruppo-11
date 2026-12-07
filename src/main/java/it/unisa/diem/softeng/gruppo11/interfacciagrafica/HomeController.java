@@ -8,7 +8,7 @@ import javafx.fxml.FXML;
  *        e inoltra i Model ai controller dei singoli tab
  */
 public class HomeController {
-
+    
     // Iniettati dall'FXMLLoader: nome = fx:id dell'fx:include + "Controller"
     @FXML private AulaController auleController;
     @FXML private DocenteController docentiController;
