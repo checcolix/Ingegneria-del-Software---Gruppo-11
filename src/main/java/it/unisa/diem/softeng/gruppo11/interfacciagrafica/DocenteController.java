@@ -9,8 +9,11 @@ import javafx.beans.binding.*;
 import javafx.beans.property.*;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.*;
+import javafx.scene.*;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.*;
 
 /**
  * @author sebastiano
@@ -35,7 +38,7 @@ public class DocenteController implements Initializable {
     @FXML private TableColumn<Docente, String> cognomeClm;
     @FXML private TableColumn<Docente, String> emailClm;
     @FXML private TableColumn<Docente, String> dipartimentoClm;
-    @FXML private TableColumn<Docente, String> azioniClm;
+    @FXML private TableColumn<Docente, Void> azioniClm; 
 
     /**
      * Initializes the controller class.
@@ -48,6 +51,43 @@ public class DocenteController implements Initializable {
         cognomeClm.setCellValueFactory(new PropertyValueFactory<>("cognome"));
         emailClm.setCellValueFactory(new PropertyValueFactory<>("email"));
         dipartimentoClm.setCellValueFactory(new PropertyValueFactory<>("dipartimento"));
+        azioniClm.setCellFactory(col -> new TableCell<Docente, Void>() {   // con Java 8 il diamond <> non è ammesso qui
+            private final Button modificaBtn = new Button("Modifica");
+            private final Button eliminaBtn = new Button("Elimina");
+            private final HBox box = new HBox(8, modificaBtn, eliminaBtn);
+
+            {   // inizializzatore: eseguito una volta per cella
+                box.setAlignment(Pos.CENTER);
+                modificaBtn.setOnAction(e -> apriDialogModifica(getTableView().getItems().get(getIndex())));
+                eliminaBtn.setOnAction(e -> {
+                    ///Ottiene il docente selezionato
+                    Docente d = getTableView().getItems().get(getIndex());
+                    ///lancia la finestra per chiedere conferma
+                    ///Alert javaFX
+                    Alert conferma = new Alert(Alert.AlertType.CONFIRMATION);
+                    conferma.initOwner(getScene().getWindow());   // la finestra resta legata a quella principale
+                    conferma.setTitle("Conferma eliminazione");
+                    conferma.setHeaderText("Eliminare il docente " + d.getNome() + " " + d.getCognome() + "?");
+                    conferma.setContentText("L'operazione non può essere annullata.");
+
+                    ButtonType elimina = new ButtonType("Elimina", ButtonBar.ButtonData.OK_DONE);
+                    ButtonType annulla = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
+                    conferma.getButtonTypes().setAll(elimina, annulla);
+
+                    conferma.showAndWait().ifPresent(risposta -> {
+                        if (risposta == elimina) {
+                            model.rimuovi(d);
+                        }
+                    });
+                });
+            }
+
+                @Override
+                protected void updateItem(Void item, boolean empty) {
+                    super.updateItem(item, empty);
+                    setGraphic(empty ? null : box);
+                }
+            });
         
         BooleanProperty emailCheck = new SimpleBooleanProperty();
         emailCheck.bind(Bindings.createBooleanBinding(
@@ -86,6 +126,8 @@ public class DocenteController implements Initializable {
                 model.getLista().setAll(model.getElenco().getElementiTutti());
             }
         });
+        
+        
     }
 
     /**
@@ -99,4 +141,47 @@ public class DocenteController implements Initializable {
         this.model = model;
         tableFilterResult.setItems(model.getLista());
     }
+    
+    private void apriDialogModifica(Docente d) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.initOwner(tableFilterResult.getScene().getWindow());
+        dialog.setTitle("Modifica docente");
+        dialog.setHeaderText("Modifica i dati del docente");
+
+        TextField nomeField = new TextField(d.getNome());
+        TextField cognomeField = new TextField(d.getCognome());
+        TextField emailField = new TextField(d.getEmail());
+        emailField.setDisable(true);                       // l'email è l'identificativo: non si modifica
+        TextField dipartimentoField = new TextField(d.getDipartimento());
+
+        GridPane griglia = new GridPane();
+        griglia.setHgap(10);
+        griglia.setVgap(10);
+        griglia.setPadding(new Insets(15));
+        griglia.addRow(0, new Label("Nome"), nomeField);
+        griglia.addRow(1, new Label("Cognome"), cognomeField);
+        griglia.addRow(2, new Label("Email"), emailField);
+        griglia.addRow(3, new Label("Dipartimento"), dipartimentoField);
+        dialog.getDialogPane().setContent(griglia);
+
+        ButtonType salva = new ButtonType("Salva", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(salva, ButtonType.CANCEL);
+
+        Node salvaBtn = dialog.getDialogPane().lookupButton(salva);
+        salvaBtn.disableProperty().bind(
+            nomeField.textProperty().isEmpty()
+            .or(cognomeField.textProperty().isEmpty())
+            .or(dipartimentoField.textProperty().isEmpty()));
+
+        dialog.showAndWait().ifPresent(risposta -> {
+            if (risposta == salva) {
+                model.getElenco().modificaDocente(d,
+                        nomeField.getText().trim(),
+                        cognomeField.getText().trim(),
+                        dipartimentoField.getText().trim());
+                
+            }
+    });
+}
+    
 }
