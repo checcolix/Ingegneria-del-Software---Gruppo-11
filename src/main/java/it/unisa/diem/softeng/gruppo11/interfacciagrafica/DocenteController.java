@@ -41,6 +41,8 @@ public class DocenteController implements Initializable {
     private Button resetSearchButton;
     @FXML
     private Button cercaButton;
+    @FXML
+    private Label avvisiDisplay;
 
     /**
      * Initializes the controller class.
@@ -53,6 +55,7 @@ public class DocenteController implements Initializable {
         cognomeClm.setCellValueFactory(new PropertyValueFactory<>("cognome"));
         emailClm.setCellValueFactory(new PropertyValueFactory<>("email"));
         dipartimentoClm.setCellValueFactory(new PropertyValueFactory<>("dipartimento"));
+        //----------//
         azioniClm.setCellFactory(col -> new TableCell<Docente, Void>() {   // con Java 8 il diamond <> non è ammesso qui
             private final Button modificaBtn = new Button("Modifica");
             private final Button eliminaBtn = new Button("Elimina");
@@ -90,7 +93,7 @@ public class DocenteController implements Initializable {
                     setGraphic(empty ? null : box);
                 }
             });
-        
+        //----------//
         BooleanProperty emailCheck = new SimpleBooleanProperty();
         emailCheck.bind(Bindings.createBooleanBinding(
         () -> createDocenteEmailField.getText().trim().matches("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+"),
@@ -132,13 +135,11 @@ public class DocenteController implements Initializable {
         
         cercaButton.setOnAction(e -> {
             String cognome = filterCognomeField.getText();
-            String email = filterDipartimentoField.getText();   // è il campo "Email": nel FXML ha ancora fx:id filterDipartimentoField
-            if (StringUtils.isBlank(cognome) && StringUtils.isBlank(email)) {
-                //Campi vuoti -> scarica tutto
-                model.getLista().setAll(model.getElenco().getElementiTutti());
-            } else {
-                model.getLista().setAll(model.getElenco().cerca(cognome, email));
-            }
+            String email = filterDipartimentoField.getText();
+            DocenteCercaService service = new DocenteCercaService(model,cognome,email);
+            service.start();
+            ///mentre il thread scarica, mostro lo stato sullo schermo in basso usando il costrutto when
+            avvisiDisplay.textProperty().bind(Bindings.when(service.runningProperty()).then("Scaricando dal database").otherwise("Elenco disponibile"));
         });
         
         resetSearchButton.setOnAction(e->{
