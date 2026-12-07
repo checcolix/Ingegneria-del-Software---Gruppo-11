@@ -39,14 +39,12 @@ public class Main extends Application {
         DocenteModel docenteModel = new DocenteModel(elencoDocente);
         OperatoreModel operatoreModel = new OperatoreModel(elencoOperatore);
         PrenotazioneModel prenotazioneModel = new PrenotazioneModel(elencoPrenotazione);
-        
-         //*Carico la View: i controller li crea l'FXMLLoader*//
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("interfacciagrafica/Home.fxml"));
-        Parent root = loader.load();
 
-        //*Passo i Model ai Controller*//
-        HomeController homeController = loader.getController();
-        homeController.initModel(aulaModel, docenteModel, prenotazioneModel);
+        //*Carico la View: i controller li crea l'FXMLLoader*//
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("interfacciagrafica/SchermataAvvio.fxml"));
+        Parent root = loader.load();
+        RegistrazioneLoginController rlController = loader.getController();
+        rlController.initModel(operatoreModel,aulaModel,docenteModel,prenotazioneModel);
 
         Scene scene = new Scene(root);
         stage.setScene(scene);

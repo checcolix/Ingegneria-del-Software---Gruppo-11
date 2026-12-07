@@ -99,7 +99,7 @@ public class OperatoreRepository implements Repository<Operatore>{
      */
     @Override
     public void salva(Operatore elemento) throws DatabaseException{
-        String sql = "INSERT INTO operatori (tokenAccount, nome, cognome, email, password) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO operatori (token_account, nome, cognome, email, password) VALUES (?, ?, ?, ?, ?)";
         try {
             Connection connection = database.getConnection();
             try (PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -156,7 +156,7 @@ public class OperatoreRepository implements Repository<Operatore>{
     public List<Operatore> scaricaConFiltro(String[] filtro , String[] valore) throws DatabaseException{
         List<Operatore> operatori = new ArrayList<>();
 
-        String sql = "SELECT * FROM aule WHERE 1=1";
+        String sql = "SELECT * FROM operatori WHERE 1=1";
         for (int i = 0; i < filtro.length; i++) {
             if (filtro[i] != null && valore[i] != null) {
                 sql += " AND " + filtro[i] + " ILIKE '" + valore[i].replace("'", "''") + "%'";
@@ -179,7 +179,7 @@ public class OperatoreRepository implements Repository<Operatore>{
                 }
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Errore durante il filtraggio delle aule: " + e.getMessage());
+            throw new DatabaseException("Errore durante il filtraggio degli operatori: " + e.getMessage());
         }
 
         return operatori;
