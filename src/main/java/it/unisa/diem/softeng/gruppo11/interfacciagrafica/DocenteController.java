@@ -20,7 +20,10 @@ import javafx.scene.layout.*;
  * @author sebastiano
  */
 public class DocenteController implements Initializable {
-
+    /** Mantiene il riferimento all'ultima ricerca avviata per poterla 
+     * interrompere se ne parte una nuova o al reset
+    */
+    private DocenteCercaService serviceAttivo; 
     private DocenteModel model;
     @FXML private TextField createDocenteNomeField;
     @FXML private TextField createDocenteCognomeField;
@@ -146,6 +149,12 @@ public class DocenteController implements Initializable {
         });
         
         resetSearchButton.setOnAction(e->{
+            /**
+             * Ferma il caricamento in corso prima di svuotare la tabella,
+             * evitando che il thread continui ad aggiungere righe dopo il reset
+            */
+            
+            if (serviceAttivo != null) serviceAttivo.cancel();
             filterCognomeField.clear();
             filterDipartimentoField.clear();
             model.getLista().clear();
@@ -167,12 +176,17 @@ public class DocenteController implements Initializable {
         tableFilterResult.setItems(model.getLista());
     }
 
-    public void lanciaCercaService(String cognome, String email){
-        
-            DocenteCercaService service = new DocenteCercaService(model,cognome,email);
-            service.start();
-            ///mentre il thread scarica, mostro lo stato sullo schermo in basso usando il costrutto when
-            avvisiDisplay.textProperty().bind(Bindings.when(service.runningProperty()).then("Scaricando dal database").otherwise("Elenco disponibile"));
+    public void lanciaCercaService(String cognome, String email) {
+        /** Interrompe l'eventuale ricerca precedente ancora 
+             * in corso per evitare sovrapposizioni e duplicati nella tabella
+        */
+        if (serviceAttivo != null) {
+            serviceAttivo.cancel();
+        }
+        serviceAttivo = new DocenteCercaService(model, cognome, email);
+        serviceAttivo.start();
+        ///mentre il thread scarica, mostro lo stato sullo schermo in basso usando il costrutto when
+        avvisiDisplay.textProperty().bind(Bindings.when(serviceAttivo.runningProperty()).then("Scaricando dal database").otherwise("Elenco disponibile"));
     }
     
     private void apriDialogModifica(Docente d) {
