@@ -175,11 +175,13 @@ public class DocenteController implements Initializable {
 
         dialog.showAndWait().ifPresent(risposta -> {
             if (risposta == salva) {
+                //modifica nel database e in locale
                 model.getElenco().modificaDocente(d,
                         nomeField.getText().trim(),
                         cognomeField.getText().trim(),
                         dipartimentoField.getText().trim());
-                
+                //aggiorna nella lista osservabil
+                tableFilterResult.refresh();
             }
     });
 }

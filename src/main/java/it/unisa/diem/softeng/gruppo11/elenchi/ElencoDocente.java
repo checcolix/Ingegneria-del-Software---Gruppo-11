@@ -69,8 +69,7 @@ public class ElencoDocente extends Elenco<Docente>{
      */
     @Override
     public List<Docente> getElementi() {
-        //return new ArrayList<>(super.elementi.values());
-        return repository.scaricaTutti();
+        return new ArrayList<>(super.elementi.values());
     }
     
     /**
