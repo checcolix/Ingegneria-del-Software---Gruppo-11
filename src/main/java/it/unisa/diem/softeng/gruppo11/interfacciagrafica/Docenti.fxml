@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.paint.*?>
 <?import javafx.scene.shape.*?>
 <?import javafx.scene.image.*?>
 <?import javafx.geometry.*?>
@@ -17,54 +18,7 @@
                           <VBox maxWidth="-Infinity" minWidth="-Infinity" prefWidth="430.0" spacing="12.0">
                              <children>
                                 <!-- Card Ricerca Docenti -->
-                                <VBox style="-fx-background-color: #F4F8FA; -fx-background-radius: 8; -fx-border-color: #B8D0DE; -fx-border-radius: 8;">
-                                   <children>
-                                      <HBox style="-fx-background-color: #5B9EC2; -fx-background-radius: 7 7 0 0;">
-                                         <padding>
-                                            <Insets bottom="6.0" left="12.0" right="12.0" top="6.0" />
-                                         </padding>
-                                         <children>
-                                            <Label text="Ricerca Docenti" textFill="#1A1A1A">
-                                               <font>
-                                                  <Font name="Segoe UI Bold" size="16.0" />
-                                               </font>
-                                            </Label>
-                                         </children>
-                                      </HBox>
-                                      <VBox spacing="8.0">
-                                         <padding>
-                                            <Insets bottom="10.0" left="12.0" right="12.0" top="10.0" />
-                                         </padding>
-                                         <children>
-                                            <HBox spacing="10.0">
-                                               <children>
-                                                  <VBox spacing="3.0" HBox.hgrow="ALWAYS">
-                                                     <children>
-                                                        <Label text="Cognome" />
-                                                        <TextField fx:id="searchDocenteCognomeField" promptText="(Lascia vuoto per scaricare tutto)" />
-                                                     </children>
-                                                  </VBox>
-                                                  <VBox spacing="3.0" HBox.hgrow="ALWAYS">
-                                                     <children>
-                                                        <Label text="Dipartimento" />
-                                                        <TextField fx:id="searchDocenteDipartimentoField" promptText="(Lascia vuoto per scaricare tutto)" />
-                                                     </children>
-                                                  </VBox>
-                                               </children>
-                                            </HBox>
-                                            <HBox alignment="CENTER_RIGHT">
-                                               <children>
-                                                  <Button fx:id="confirmSearchDocente" mnemonicParsing="false" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Cerca Docente" textFill="WHITE">
-                                                     <font>
-                                                        <Font name="Segoe UI Bold" size="12.0" />
-                                                     </font>
-                                                  </Button>
-                                               </children>
-                                            </HBox>
-                                         </children>
-                                      </VBox>
-                                   </children>
-                                </VBox>
+                                <VBox style="-fx-background-color: #F4F8FA; -fx-background-radius: 8; -fx-border-color: #B8D0DE; -fx-border-radius: 8;" />
 
                                       <!-- Card Nuovo Docente -->
                                 <VBox style="-fx-background-color: #F4F8FA; -fx-background-radius: 8; -fx-border-color: #B8D0DE; -fx-border-radius: 8;" VBox.vgrow="ALWAYS">
@@ -156,28 +110,40 @@
                                 <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                              </padding>
                              <children>
-                                <VBox spacing="2.0">
-                                   <children>
-                                      <Label text="Elenco Docenti" textFill="#1A1A1A">
-                                         <font>
-                                            <Font name="Segoe UI Bold" size="20.0" />
-                                         </font>
-                                      </Label>
-                                      <Label text="Ordinato alfabeticamente per cognome" textFill="#555555">
-                                         <font>
-                                            <Font size="12.0" />
-                                         </font>
-                                      </Label>
-                                   </children>
-                                </VBox>
+            <HBox alignment="TOP_CENTER">
+               <children>
+                  <VBox>
+                     <children>
+                                            <Label alignment="BOTTOM_LEFT" text="Elenco Docenti" textFill="#1A1A1A">
+                                               <font>
+                                                  <Font name="Segoe UI Bold" size="20.0" />
+                                               </font>
+                                            </Label>
+                                            <Label text="Ordinato alfabeticamente per cognome" textFill="#555555">
+                                               <font>
+                                                  <Font size="12.0" />
+                                               </font>
+                                            </Label>
+                     </children>
+                  </VBox>
+                  <Region maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS" />
+                  <Button fx:id="resetSearchButton" alignment="CENTER_RIGHT" mnemonicParsing="false" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Reset" textFill="WHITE">
+                     <font>
+                        <Font name="Segoe UI Bold" size="13.0" />
+                     </font>
+                  </Button>
+                  <Button fx:id="cercaButton" alignment="CENTER_RIGHT" layoutX="800.0" layoutY="10.0" mnemonicParsing="false" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Cerca" textFill="WHITE">
+                     <font>
+                        <Font name="Segoe UI Bold" size="13.0" />
+                     </font>
+                     <HBox.margin>
+                        <Insets left="10.0" />
+                     </HBox.margin>
+                  </Button>
+               </children>
+            </HBox>
                                 <HBox spacing="10.0">
                                    <children>
-                                      <VBox spacing="3.0" HBox.hgrow="ALWAYS">
-                                         <children>
-                                            <Label text="Nome" />
-                                            <TextField fx:id="filterNomeField" onAction="#filtraTabella" promptText="Filtra nome" />
-                                         </children>
-                                      </VBox>
                                       <VBox spacing="3.0" HBox.hgrow="ALWAYS">
                                          <children>
                                             <Label text="Cognome" />
@@ -186,8 +152,8 @@
                                       </VBox>
                                       <VBox spacing="3.0" HBox.hgrow="ALWAYS">
                                          <children>
-                                            <Label text="Dipartimento" />
-                                            <TextField fx:id="filterDipartimentoField" promptText="Filtra dipartimento" />
+                                            <Label text="Email" />
+                                            <TextField fx:id="filterDipartimentoField" promptText="Filtra Email" />
                                          </children>
                                       </VBox>
                                    </children>
@@ -198,7 +164,7 @@
                                     <TableColumn fx:id="cognomeClm" prefWidth="140.0" text="Cognome" />
                                     <TableColumn fx:id="emailClm" prefWidth="200.0" text="Email" />
                                     <TableColumn fx:id="dipartimentoClm" prefWidth="160.0" text="Dipartimento" />
-                                    <TableColumn fx:id="azioniClm" prefWidth="200.0" text="Azioni" />
+                                    <TableColumn fx:id="azioniClm" prefWidth="200.0" sortable="false" />
                                   </columns>
                                    <columnResizePolicy>
                                       <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

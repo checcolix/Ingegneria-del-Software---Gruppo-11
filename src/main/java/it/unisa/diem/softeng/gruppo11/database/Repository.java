@@ -53,28 +53,44 @@ public interface Repository<T> {
     * @param[in] filtro nomi dei campi su cui filtrare
     * @param[in] valore valori da cercare, nella stessa posizione del campo corrispondente in filtro
     * @return gli elementi che corrispondono a tutti i criteri, lista vuota se nessuno corrisponde
-    * @throws DatabaseException se l'accesso al database fallisce
     */
     List<T> scaricaConFiltro(String[] campi, String[] valori);
     
     
     /**
-     * 
-     * @param elemento 
-     * @brief memorizza l'elemento nel meccanismo di persistenza
+     * @brief Memorizza un nuovo elemento all'interno del database.
+     *
+     * Inserisce un nuovo record contenente tutti gli attributi dell'elemento
+     * passato nel corrispondente meccanismo di persistenza.
+     *
+     * @pre  elemento non è null e la sua chiave primaria non è già presente nel database.
+     * @pre  I valori dell'elemento rispettano tutti i vincoli di integrità (NOT NULL, UNIQUE, CHECK, FOREIGN KEY) della tabella.
+     * @param[in] elemento l'oggetto di dominio da memorizzare
      */
     void salva(T elemento);
-    
+
     /**
-     * 
-     * @param elemento 
-     * @brief elimina l'elemento nel meccanismo di persistenza
+     * @brief Elimina un elemento esistente dal database.
+     *
+     * Identifica il record corrispondente tramite la chiave primaria
+     * dell'elemento passato e lo rimuove definitivamente dal meccanismo di persistenza.
+     *
+     * @pre  elemento non è null e la sua chiave primaria identifica un record esistente nel database.
+     * @pre  Il record non è referenziato da vincoli di chiave esterna (FOREIGN KEY) che ne impediscono la rimozione.
+     * @param[in] elemento l'oggetto di dominio contenente l'identificativo del record da eliminare
      */
     void elimina(T elemento);
     
     /**
-     * 
-     * @param elemento 
+     * @brief Aggiorna i dati di un elemento esistente all'interno del database.
+     *
+     * Identifica il record corrispondente tramite la chiave primaria
+     * dell'elemento passato e sovrascrive tutti i restanti campi con i nuovi
+     * valori contenuti nell'oggetto.
+     *
+     * @pre  elemento non è null e la sua chiave primaria identifica un record già presente nel database.
+     * @pre  I nuovi valori rispettano tutti i vincoli di integrità (NOT NULL, UNIQUE, CHECK, FOREIGN KEY) della tabella.
+     * @param[in] elemento l'oggetto contenente l'identificativo del record da modificare e i nuovi dati da salvare
      */
     public void aggiorna(T elemento);
 }

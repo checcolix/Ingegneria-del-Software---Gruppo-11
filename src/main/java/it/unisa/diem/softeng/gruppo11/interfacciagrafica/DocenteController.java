@@ -22,24 +22,25 @@ import javafx.scene.layout.*;
 public class DocenteController implements Initializable {
 
     private DocenteModel model;
-
-    @FXML private TextField searchDocenteCognomeField;
-    @FXML private TextField searchDocenteDipartimentoField;
-    @FXML private Button confirmSearchDocente;
     @FXML private TextField createDocenteNomeField;
     @FXML private TextField createDocenteCognomeField;
     @FXML private TextField createDocenteEmailField;
     @FXML private TextField createDocenteDipartimentoField;
     @FXML private Button InsertDocenteButton;
-    @FXML private TextField filterNomeField;
-    @FXML private TextField filterCognomeField;
-    @FXML private TextField filterDipartimentoField;
     @FXML private TableView<Docente> tableFilterResult;
     @FXML private TableColumn<Docente, String> nomeClm;
     @FXML private TableColumn<Docente, String> cognomeClm;
     @FXML private TableColumn<Docente, String> emailClm;
     @FXML private TableColumn<Docente, String> dipartimentoClm;
     @FXML private TableColumn<Docente, Void> azioniClm; 
+    @FXML
+    private TextField filterCognomeField;
+    @FXML
+    private TextField filterDipartimentoField;
+    @FXML
+    private Button resetSearchButton;
+    @FXML
+    private Button cercaButton;
 
     /**
      * Initializes the controller class.
@@ -121,10 +122,14 @@ public class DocenteController implements Initializable {
             }
         });
         
-        confirmSearchDocente.setOnAction(e -> {
-            //Campi vuoti -> scarica tutto
-            if (StringUtils.isBlank(searchDocenteDipartimentoField.getText()) && StringUtils.isBlank(searchDocenteCognomeField.getText())){
+        cercaButton.setOnAction(e -> {
+            String cognome = filterCognomeField.getText();
+            String email = filterDipartimentoField.getText();   // è il campo "Email": nel FXML ha ancora fx:id filterDipartimentoField
+            if (StringUtils.isBlank(cognome) && StringUtils.isBlank(email)) {
+                //Campi vuoti -> scarica tutto
                 model.getLista().setAll(model.getElenco().getElementiTutti());
+            } else {
+                model.getLista().setAll(model.getElenco().cerca(cognome, email));
             }
         });
         
