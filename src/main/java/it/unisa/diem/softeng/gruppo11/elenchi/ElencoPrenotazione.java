@@ -170,36 +170,57 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
        if(p == null || !super.elementi.containsKey(p.getId())){
            return false;
        }
-       if(!newDataOraFine.isAfter(newDataOraInizio)){
-           return false;
-       }
-       
-       List<Prenotazione> esistenti = super.repository.scaricaTutti();
-       for(Prenotazione prenotazione : esistenti){
-           if(prenotazione.getId().equals(p.getId())){
-               continue;
-           }
-           
-           boolean sovrapposta = newDataOraInizio.isBefore(prenotazione.getDataOraFine()) 
-                   && newDataOraFine.isAfter(prenotazione.getDataOraInizio()); 
-           
-           if(sovrapposta){
-               if(prenotazione.getAula().equals(newAula) || prenotazione.getDocente().equals(newDocente)){
-                   return false;
-                }
-           }
-       }
        
         Prenotazione newPrenotazione = super.elementi.get(p.getId());
-        newPrenotazione.setAula(newAula);
-        newPrenotazione.setDocente(newDocente);
-        newPrenotazione.setTipoAttivita(newTipoAttivita);
-        newPrenotazione.setDenominazioneAttivita(newDenominazioneAttivita);
-        newPrenotazione.setDataOraInizio(newDataOraInizio);
-        newPrenotazione.setDataOraFine(newDataOraFine);
-        newPrenotazione.setTokenOperatore(tokenOperatoreModificante);
         
-        super.repository.salva(newPrenotazione);
+        Aula aulaEffettiva = (newAula != null) ? newAula : newPrenotazione.getAula();
+        Docente docenteEffettivo = (newDocente != null) ? newDocente : newPrenotazione.getDocente();
+        LocalDateTime inizioEffettivo = (newDataOraInizio != null) ? newDataOraInizio : newPrenotazione.getDataOraInizio();
+        LocalDateTime fineEffettiva = (newDataOraFine != null) ? newDataOraFine : newPrenotazione.getDataOraFine();
+
+        if (!fineEffettiva.isAfter(inizioEffettivo)) {
+            return false;
+        }
+
+        List<Prenotazione> esistenti = super.repository.scaricaTutti();
+        for (Prenotazione prenotazione : esistenti) {
+            if (prenotazione.getId().equals(p.getId())) {
+                continue;
+            }
+
+            boolean sovrapposta = inizioEffettivo.isBefore(prenotazione.getDataOraFine())
+                    && fineEffettiva.isAfter(prenotazione.getDataOraInizio());
+
+            if (sovrapposta) {
+                if (prenotazione.getAula().equals(aulaEffettiva) || prenotazione.getDocente().equals(docenteEffettivo)) {
+                    return false;
+                }
+            }
+        }
+        
+        if (newAula != null) {
+            newPrenotazione.setAula(newAula);
+        }
+        if (newDocente != null) {
+            newPrenotazione.setDocente(newDocente);
+        }
+        if (newTipoAttivita != null) {
+            newPrenotazione.setTipoAttivita(newTipoAttivita);
+        }
+        if (!StringUtils.isEmpty(newDenominazioneAttivita)) {
+            newPrenotazione.setDenominazioneAttivita(newDenominazioneAttivita.trim());
+        }
+        if (newDataOraInizio != null) {
+            newPrenotazione.setDataOraInizio(newDataOraInizio);
+        }
+        if (newDataOraFine != null) {
+            newPrenotazione.setDataOraFine(newDataOraFine);
+        }
+        if (!StringUtils.isEmpty(tokenOperatoreModificante)) {
+            newPrenotazione.setTokenOperatore(tokenOperatoreModificante.trim());
+        }
+        
+        super.repository.modifica(newPrenotazione);
         return true;
    }
 
