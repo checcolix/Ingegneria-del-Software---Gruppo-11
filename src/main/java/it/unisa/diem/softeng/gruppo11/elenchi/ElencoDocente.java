@@ -127,16 +127,21 @@ public class ElencoDocente extends Elenco<Docente>{
            return false;
        }
        
-       if(StringUtils.isBlank(newNome) || StringUtils.isBlank(newCognome) || StringUtils.isBlank(newDipartimento) ){
-           return false;
-       }
+
        
         Docente newDocente = super.elementi.get(d.getEmail());
-        newDocente.setNome(newNome);
-        newDocente.setCognome(newCognome);
-        newDocente.setDipartimento(newDipartimento);
+        if(!StringUtils.isBlank(newNome)){
+            newDocente.setNome(newNome);
+        }
+        if(!StringUtils.isBlank(newCognome)){
+            newDocente.setCognome(newCognome);
+        }
+        if(!StringUtils.isBlank(newDipartimento)){
+            newDocente.setDipartimento(newDipartimento);
+        }
         
-        super.repository.salva(newDocente);
+        // inserire metodo di modifica invece che salvataggio
+        //super.repository.modifica(newDocente);
         return true;
     }
     
