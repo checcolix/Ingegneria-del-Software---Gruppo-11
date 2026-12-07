@@ -126,6 +126,28 @@ public class DocenteController implements Initializable {
                 model.getLista().setAll(model.getElenco().getElementiTutti());
             }
         });
+        /*
+        ACTION CHE INTERCETTANO CAMBIAMENTI
+        filterCognomeField.setOnKeyReleased(e -> {
+            String cognome = filterCognomeField.getText();
+            String email = filterDipartimentoField.getText();   // è il campo "Email": nel FXML ha ancora fx:id filterDipartimentoField
+            if (StringUtils.isBlank(cognome) && StringUtils.isBlank(email)) {
+                //Campi vuoti -> scarica tutto
+                model.getLista().setAll(model.getElenco().getElementiTutti());
+            } else {
+                model.getLista().setAll(model.getElenco().cerca(cognome, email));
+            }
+        });
+        filterDipartimentoField.setOnKeyReleased(e -> {
+            String cognome = filterCognomeField.getText();
+            String email = filterDipartimentoField.getText();   // è il campo "Email": nel FXML ha ancora fx:id filterDipartimentoField
+            if (StringUtils.isBlank(cognome) && StringUtils.isBlank(email)) {
+                //Campi vuoti -> scarica tutto
+                model.getLista().setAll(model.getElenco().getElementiTutti());
+            } else {
+                model.getLista().setAll(model.getElenco().cerca(cognome, email));
+            }
+        });*/
         
         
     }

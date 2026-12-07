@@ -188,11 +188,13 @@ public class DocenteRepository implements Repository<Docente>{
             // anche se dovesse verificarsi un'eccezione durante la lettura.
             try (PreparedStatement stmt = conn.prepareStatement(sql);
                 ResultSet rs = stmt.executeQuery()) {
-
-                java.sql.Array corsiSql = rs.getArray("corsi_sostenuti");
-                String[] arrayCorsi = (String[]) corsiSql.getArray();
-                ArrayList<String> corsiSostenuti = new ArrayList<>(Arrays.asList(arrayCorsi));
                 while (rs.next()) {
+                    java.sql.Array corsiSql = rs.getArray("corsi_sostenuti");
+                    ArrayList<String> corsiSostenuti = new ArrayList<>();
+                    if (corsiSql != null) {
+                        String[] arrayCorsi = (String[]) corsiSql.getArray();
+                        corsiSostenuti.addAll(Arrays.asList(arrayCorsi));
+                    }
                     Docente aula = new Docente(
                         rs.getString("nome"),
                         rs.getString("cognome"),
