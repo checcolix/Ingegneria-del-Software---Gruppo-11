@@ -8,7 +8,7 @@
 <?import java.lang.*?>
 <?import javafx.scene.layout.*?>
 
-                      <HBox xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController" spacing="15.0" style="-fx-background-color: #D7E7F0E6;">
+<HBox spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
                          <padding>
                             <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                          </padding>
@@ -103,15 +103,14 @@
                                                  </rowConstraints>
                                                  <children>
                                                     <Label text="Aula" />
-                                                    <ComboBox maxWidth="1.7976931348623157E308" promptText="Aula" GridPane.columnIndex="1" />
+                                                    <ComboBox maxWidth="1.7976931348623157E308" promptText="Scegli l'aula" GridPane.columnIndex="1" />
 
-                                                          <Label text="Docente Responsabile" GridPane.rowIndex="1" />
-                                                    <ComboBox maxWidth="1.7976931348623157E308" promptText="Docente Responsabile" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                                          <Label text="Docente" GridPane.rowIndex="1" />
+                                                    <ComboBox maxWidth="1.7976931348623157E308" promptText="Scegli il docente responsabile" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
                                                           <Label text="Tipo Attività" GridPane.rowIndex="2" />
-                                                    <TextField promptText="Tipo Attività" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
-                                                          <Label text="Denominazione Attività" GridPane.rowIndex="3" GridPane.valignment="TOP" />
+                                                          <Label text="Attività" GridPane.rowIndex="3" GridPane.valignment="TOP" />
                                                     <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
                                                        <children>
                                                           <RadioButton mnemonicParsing="false" selected="true" text="Scegli tra i corsi">
@@ -123,20 +122,23 @@
                                                        </children>
                                                     </VBox>
 
-                                                          <Label text="Inizio" GridPane.rowIndex="4" />
+                                                          <Label text="Data" GridPane.rowIndex="4" />
                                                     <HBox alignment="CENTER_LEFT" spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="4">
                                                        <children>
-                                                          <DatePicker prefWidth="125.0" />
-                                                          <Label text="e" />
-                                                          <ComboBox prefWidth="90.0" promptText="08:00" />
+                                                          <DatePicker prefHeight="31.0" prefWidth="270.0" />
                                                        </children>
                                                     </HBox>
 
-                                                          <Label text="Fine" GridPane.rowIndex="5" />
+                                                          <Label text="Fascia oraria" GridPane.rowIndex="5" />
                                                     <HBox alignment="CENTER_LEFT" spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="5">
                                                        <children>
-                                                          <DatePicker prefWidth="125.0" />
-                                                          <Label text="e" />
+                                                          <Label text="Dalle" />
+                                    <ComboBox layoutX="23.0" layoutY="10.0" prefWidth="90.0" promptText="08:00" />
+                                    <Label layoutX="10.0" layoutY="15.0" text="Alle">
+                                       <HBox.margin>
+                                          <Insets left="5.0" />
+                                       </HBox.margin>
+                                    </Label>
                                                           <ComboBox prefWidth="90.0" promptText="08:00" />
                                                        </children>
                                                     </HBox>
@@ -154,6 +156,7 @@
 
                                                           <Label text="Termine Ricorrenza" GridPane.rowIndex="7" />
                                                     <DatePicker maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+                              <ComboBox maxWidth="1.7976931348623157E308" promptText="Scegli il tipo di attività" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                                                  </children>
                                               </GridPane>
                                               <HBox alignment="CENTER">
