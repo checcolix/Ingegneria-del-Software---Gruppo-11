@@ -141,8 +141,8 @@ public class DocenteController implements Initializable {
             ///mentre il thread scarica, mostro lo stato sullo schermo in basso usando il costrutto when
             avvisiDisplay.textProperty().bind(Bindings.when(service.runningProperty()).then("Scaricando dal database").otherwise("Elenco disponibile"));
         });
-        /*
-        ACTION CHE INTERCETTANO CAMBIAMENTI
+        
+        //ACTION CHE INTERCETTANO CAMBIAMENTI
         filterCognomeField.setOnKeyReleased(e -> {
             String cognome = filterCognomeField.getText();
             String email = filterDipartimentoField.getText();   // è il campo "Email": nel FXML ha ancora fx:id filterDipartimentoField
@@ -162,7 +162,7 @@ public class DocenteController implements Initializable {
             } else {
                 model.getLista().setAll(model.getElenco().cerca(cognome, email));
             }
-        });*/
+        });
         
         resetSearchButton.setOnAction(e->{
             filterCognomeField.clear();

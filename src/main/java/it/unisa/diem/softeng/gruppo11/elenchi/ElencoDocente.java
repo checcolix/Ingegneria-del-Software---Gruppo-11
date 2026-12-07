@@ -83,26 +83,10 @@ public class ElencoDocente extends Elenco<Docente>{
     * @return i docenti trovati, ordinati per cognome e nome; lista vuota se nessuno
     */
    public List<Docente> cerca(String cognome, String email){
-       List<Docente> risultati = new ArrayList<>();
-        List<Docente> tutte = super.repository.scaricaTutti();
-
-        for (Docente d : tutte) {
-            if (!StringUtils.isBlank(cognome)) {
-                //if (d.getCognome() == null || !d.getCognome().toLowerCase().startsWith(cognome.trim().toLowerCase())) { //BISOGNA METTERE STARTSWITH se no ti prende tutti quelli che hanno quel pezzo
-                if (d.getCognome() == null || !d.getCognome().toLowerCase().contains(cognome.trim().toLowerCase())) {
-                    continue;
-                }
-            }
-            /*if (d.getEmail() == null || !d.getEmail().toLowerCase().startsWith(email.trim().toLowerCase())) {
-            //anche qui mettere contains per permettere ricerca anche con una lettera e cambierei contains con startsWith se basta che lo contiene e mostra tutti*/
-            if (!StringUtils.isBlank(email) && !d.getEmail().equals(email.trim())) { 
-                continue;
-            }
-
-            risultati.add(d);
-            super.elementi.putIfAbsent(d.getEmail(), d);
-        }
-        return risultati;
+        String[] filtri = {"cognome", "email"};
+        String[] valori = {cognome, email}; 
+        List<Docente> filtrati = super.repository.scaricaConFiltro(filtri, valori);
+        return filtrati;
    }
     
     

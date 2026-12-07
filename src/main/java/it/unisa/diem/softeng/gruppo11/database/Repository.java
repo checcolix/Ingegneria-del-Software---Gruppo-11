@@ -42,18 +42,20 @@ public interface Repository<T> {
     
     
     /**
-    * @brief Scarica gli elementi che soddisfano tutti i criteri di filtro indicati.
-    *
-    * I criteri sono espressi da due array allineati per posizione: il criterio
-    * i-esimo è la coppia (filtro[i], valore[i]). Gli elementi restituiti
-    * soddisfano tutte le coppie contemporaneamente.
-    *
-    * @pre  filtro e valore non sono null e hanno la stessa lunghezza.
-    * @pre  Ogni elemento di filtro è il nome di un campo di dominio valido.
-    * @param[in] filtro nomi dei campi su cui filtrare
-    * @param[in] valore valori da cercare, nella stessa posizione del campo corrispondente in filtro
-    * @return gli elementi che corrispondono a tutti i criteri, lista vuota se nessuno corrisponde
-    */
+     * @brief Scarica gli elementi che soddisfano tutti i criteri di filtro indicati (ricerca per prefisso).
+     *
+     * I criteri sono espressi da due array allineati per posizione: il criterio
+     * i-esimo è la coppia (campi[i], valori[i]). Gli elementi restituiti
+     * soddisfano tutte le coppie contemporaneamente. La ricerca non richiede una
+     * corrispondenza esatta: il valore del campo deve iniziare con il prefisso
+     * indicato (senza distinzione tra maiuscole e minuscole).
+     *
+     * @pre  campi e valori non sono null e hanno la stessa lunghezza.
+     * @pre  Ogni elemento di campi è il nome di un campo di dominio valido.
+     * @param[in] campi nomi dei campi su cui filtrare
+     * @param[in] valori prefissi da cercare, nella stessa posizione del campo corrispondente in campi
+     * @return gli elementi i cui campi iniziano con i valori indicati per tutti i criteri, lista vuota se nessuno corrisponde
+     */
     List<T> scaricaConFiltro(String[] campi, String[] valori);
     
     
