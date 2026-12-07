@@ -182,5 +182,37 @@ public class OperatoreRepository implements Repository<Operatore>{
 
         return operatori;
     }
-    
+    /**
+     * @brief Aggiorna i dati di un operatore esistente all'interno del database.
+     *
+     * Identifica il record tramite la chiave primaria (token_account) e sovrascrive
+     * tutti gli altri campi (nome, cognome, email e password) con i nuovi valori
+     * contenuti nell'oggetto passato.
+     *
+     * @pre  elemento non è null e contiene un tokenAccount valido corrispondente a un record esistente.
+     * @pre  elemento.getEmail() non è già associata a un altro operatore nel database.
+     * @param[in] elemento l'oggetto Operatore contenente il token identificativo e i nuovi dati da salvare
+     * @throws DatabaseException se non esiste alcun operatore con il token specificato, se l'email è duplicata o se l'accesso al database fallisce
+     */
+    @Override
+    public void aggiorna(Operatore elemento) throws DatabaseException {
+        String sql = "UPDATE operatori SET nome = ?, cognome = ?, email = ?, password = ? WHERE token_account = ?";
+
+        try (Connection connection = database.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
+
+            stmt.setString(1, elemento.getNome());
+            stmt.setString(2, elemento.getCognome());
+            stmt.setString(3, elemento.getEmail());
+            stmt.setString(4, elemento.getPassword());
+            stmt.setString(5, elemento.getTokenAccount());
+
+            int righeModificate = stmt.executeUpdate();
+            if (righeModificate == 0) {
+                throw new DatabaseException("Nessun operatore trovato con il token specificato.");
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante l'aggiornamento dell'operatore: " + e.getMessage());
+        }
+    }
 }

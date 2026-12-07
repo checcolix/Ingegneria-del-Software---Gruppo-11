@@ -210,20 +210,23 @@ public class DocenteRepository implements Repository<Docente>{
         return docenti;
     }
     /**
-     * 
-     * @param elemento
-     * @throws DatabaseException 
+     * @brief Aggiorna i dati di un docente esistente all'interno del database.
      *
-     * @param elemento
-     * @throws DatabaseException 
+     * Identifica il record tramite la chiave primaria (email) e sovrascrive
+     * tutti gli altri campi (nome, cognome, dipartimento e lista dei corsi
+     * sostenuti) con i nuovi valori contenuti nell'oggetto passato.
+     *
+     * @pre  elemento non è null e contiene un'email valida corrispondente a un record esistente.
+     * @pre  elemento.getCorsiSostenuti() non è null.
+     * @param[in] elemento l'oggetto Docente contenente l'email identificativa e i nuovi dati da salvare
+     * @throws DatabaseException se non esiste alcun docente con l'email specificata o se l'accesso al database fallisce
      */
     @Override
     public void aggiorna(Docente elemento) throws DatabaseException {
-        // Aggiorna tutti i campi tranne la chiave primaria (tokenAccount)
         String sql = "UPDATE docenti SET nome = ?, cognome = ?, dipartimento = ?,corsi_sostenuti = ? WHERE email = ?";
 
         try (Connection connection = database.getConnection();
-             PreparedStatement stmt = connection.prepareStatement(sql)) {
+            PreparedStatement stmt = connection.prepareStatement(sql)) {
 
             stmt.setString(1, elemento.getNome());
             stmt.setString(2, elemento.getCognome());
@@ -234,7 +237,7 @@ public class DocenteRepository implements Repository<Docente>{
             java.sql.Array sqlArray = connection.createArrayOf("text", arrayCorsi);
             
             stmt.setArray(4,sqlArray);
-            stmt.setString(5, elemento.getEmail()); // Usato nella clausola WHERE
+            stmt.setString(5, elemento.getEmail()); 
 
             int righeModificate = stmt.executeUpdate();
             if (righeModificate == 0) {

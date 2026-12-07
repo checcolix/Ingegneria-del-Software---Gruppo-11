@@ -253,4 +253,42 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
 
         return prenotazioni;
     }
+    /**
+     * @brief Aggiorna i dati di una prenotazione esistente all'interno del database.
+     *
+     * Identifica il record tramite la chiave primaria (id) e sovrascrive
+     * tutti gli altri campi (aula_codice, docente_email, tipo_attivita,
+     * denominazione_attivita, data_ora_inizio, data_ora_fine e token_operatore)
+     * con i nuovi valori contenuti nell'oggetto passato.
+     *
+     * @pre  elemento non è null e contiene un id valido corrispondente a una prenotazione esistente.
+     * @pre  elemento.getDataOraInizio() e elemento.getDataOraFine() non sono null.
+     * @param[in] elemento l'oggetto Prenotazione contenente l'id identificativo e i nuovi dati da salvare
+     * @throws DatabaseException se non esiste alcuna prenotazione con l'id specificato o se l'accesso al database fallisce
+     */
+    @Override
+    public void aggiorna(Prenotazione elemento) throws DatabaseException {
+        String sql = "UPDATE prenotazioni SET aula_codice = ?, docente_email = ?, tipo_attivita = ?, " +
+                     "denominazione_attivita = ?, data_ora_inizio = ?, data_ora_fine = ?, token_operatore = ? " +
+                     "WHERE id = ?";
+
+        try (Connection connection = database.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, elemento.getAula().getCodice());
+            stmt.setString(2, elemento.getDocente().getEmail());
+            stmt.setString(3,  elemento.getTipoAttivita().name());
+            stmt.setString(4, elemento.getDenominazioneAttivita());
+            stmt.setTimestamp(5, Timestamp.valueOf(elemento.getDataOraInizio()));
+            stmt.setTimestamp(6, Timestamp.valueOf(elemento.getDataOraFine()));
+            stmt.setString(7, elemento.getTokenOperatore());
+            stmt.setString(8, elemento.getId());
+
+            int righeModificate = stmt.executeUpdate();
+            if (righeModificate == 0) {
+                throw new DatabaseException("Nessuna prenotazione trovata con l'id specificato.");
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante l'aggiornamento della prenotazione: " + e.getMessage());
+        }
+    }
 }
