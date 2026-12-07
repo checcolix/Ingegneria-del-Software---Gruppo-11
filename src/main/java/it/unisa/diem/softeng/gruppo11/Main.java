@@ -22,6 +22,7 @@ public class Main extends Application {
     public void start(Stage stage) throws Exception {
         //*Istanzio oggetti del dominio*//
         Database database = Database.getInstance();
+        
 
         AulaRepository aulaRepository = new AulaRepository(database);
         DocenteRepository docenteRepository = new DocenteRepository(database);

@@ -63,7 +63,7 @@ public class ElencoDocente extends Elenco<Docente>{
     }
     
     /**
-     * @brief popola la lista con i docenti ottenuti mediante l'interfaccia repository
+     * @brief popola la lista con i docenti ottenuti fin ora (cache) mediante l'interfaccia repository
      * @return la lista popolata con i docenti ottenuti dall'interfaccia repository
      *
      */
@@ -122,4 +122,18 @@ public class ElencoDocente extends Elenco<Docente>{
         super.repository.salva(newDocente);
         return true;
     }
+    
+    
+    /**
+     * @brief popola la lista con TUTTI i docenti memorizzati, mediante l'interfaccia repository
+     * @return la lista popolata con i docenti ottenuti dall'interfaccia repository
+     *
+     */
+    public List<Docente> getElementiTutti() {
+        for (Docente d : repository.scaricaTutti()){
+           super.elementi.putIfAbsent(d.getEmail(), d);
+        }
+        return getElementi();
+    }
+    
 }

@@ -41,13 +41,13 @@
                                                   <VBox spacing="3.0" HBox.hgrow="ALWAYS">
                                                      <children>
                                                         <Label text="Cognome" />
-                                                        <TextField fx:id="searchDocenteCognomeField" promptText="Cognome docente" text="Tutti" />
+                                                        <TextField fx:id="searchDocenteCognomeField" promptText="(Lascia vuoto per scaricare tutto)" />
                                                      </children>
                                                   </VBox>
                                                   <VBox spacing="3.0" HBox.hgrow="ALWAYS">
                                                      <children>
                                                         <Label text="Dipartimento" />
-                                                        <ComboBox fx:id="searchDocenteDipartimentoSelector" maxWidth="1.7976931348623157E308" promptText="Tutti" />
+                                                        <TextField fx:id="searchDocenteDipartimentoField" promptText="(Lascia vuoto per scaricare tutto)" />
                                                      </children>
                                                   </VBox>
                                                </children>
@@ -99,7 +99,7 @@
                                                </rowConstraints>
                                                <children>
                                                   <Label text="Nome" />
-                                                  <TextField promptText="Nome" GridPane.columnIndex="1" />
+                                                  <TextField fx:id="createDocenteNomeField" promptText="Nome" GridPane.columnIndex="1" />
 
                                                         <Label text="Cognome" GridPane.rowIndex="1" />
                                                   <TextField fx:id="createDocenteCognomeField" promptText="Cognome" GridPane.columnIndex="1" GridPane.rowIndex="1" />
@@ -108,7 +108,7 @@
                                                   <TextField fx:id="createDocenteEmailField" promptText="nome@unisa.it" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
                                                         <Label text="Dipartimento" GridPane.rowIndex="3" />
-                                                  <ComboBox fx:id="createDocenteDipartimentoSelector" maxWidth="1.7976931348623157E308" promptText="Seleziona dipartimento" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                                                  <TextField fx:id="createDocenteDipartimentoField" promptText="Dipartimento" GridPane.columnIndex="1" GridPane.rowIndex="3" />
                                                </children>
                                             </GridPane>
                                             <HBox alignment="CENTER">
