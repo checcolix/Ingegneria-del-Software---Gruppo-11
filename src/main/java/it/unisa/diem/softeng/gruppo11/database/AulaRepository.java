@@ -195,5 +195,39 @@ public class AulaRepository implements Repository<Aula>{
 
         return aule;
     }
+    /**
+     * @brief Aggiorna i dati di un'aula esistente all'interno del database.
+     *
+     * Identifica il record tramite la chiave primaria (codice) e sovrascrive
+     * tutti gli altri campi (nome, edificio, piano, capienza ed elettrificata)
+     * con i nuovi valori contenuti nell'oggetto passato.
+     *
+     * @pre  elemento non è null e contiene un codice valido corrispondente a un'aula esistente.
+     * @pre  elemento.getCapienza() è maggiore di 0.
+     * @param[in] elemento l'oggetto Aula contenente il codice identificativo e i nuovi dati da salvare
+     * @throws DatabaseException se non esiste alcuna aula con il codice specificato o se l'accesso al database fallisce
+     */
+    @Override
+    public void aggiorna(Aula elemento) throws DatabaseException {
+        String sql = "UPDATE aule SET nome = ?, edificio = ?, piano = ?, capienza = ?, elettrificata = ? WHERE codice = ?";
+
+        try (Connection connection = database.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
+
+            stmt.setString(1, elemento.getNome());
+            stmt.setString(2, elemento.getEdificio());
+            stmt.setInt(3, elemento.getPiano());
+            stmt.setInt(4, elemento.getCapienza());
+            stmt.setBoolean(5, elemento.isElettrificata());
+            stmt.setString(6, elemento.getCodice());
+
+            int righeModificate = stmt.executeUpdate();
+            if (righeModificate == 0) {
+                throw new DatabaseException("Nessuna aula trovata con il codice specificato.");
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore durante l'aggiornamento dell'aula: " + e.getMessage());
+        }
+    }
     
 }
