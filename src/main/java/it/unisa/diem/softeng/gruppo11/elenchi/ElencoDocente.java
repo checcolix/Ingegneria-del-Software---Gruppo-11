@@ -88,11 +88,14 @@ public class ElencoDocente extends Elenco<Docente>{
 
         for (Docente d : tutte) {
             if (!StringUtils.isBlank(cognome)) {
+                //if (d.getCognome() == null || !d.getCognome().toLowerCase().startsWith(cognome.trim().toLowerCase())) { //BISOGNA METTERE STARTSWITH se no ti prende tutti quelli che hanno quel pezzo
                 if (d.getCognome() == null || !d.getCognome().toLowerCase().contains(cognome.trim().toLowerCase())) {
                     continue;
                 }
             }
-            if (!StringUtils.isBlank(email) && !d.getEmail().equals(email.trim())) {
+            /*if (d.getEmail() == null || !d.getEmail().toLowerCase().startsWith(email.trim().toLowerCase())) {
+            //anche qui mettere contains per permettere ricerca anche con una lettera e cambierei contains con startsWith se basta che lo contiene e mostra tutti*/
+            if (!StringUtils.isBlank(email) && !d.getEmail().equals(email.trim())) { 
                 continue;
             }
 
