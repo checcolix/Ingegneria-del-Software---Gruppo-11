@@ -133,6 +133,13 @@ public class DocenteController implements Initializable {
             }
         });
         
+        resetSearchButton.setOnAction(e->{
+            filterCognomeField.clear();
+            filterDipartimentoField.clear();
+            model.getLista().clear();
+        });
+        
+        
         
     }
 
