@@ -7,8 +7,8 @@
  * l'eliminazione e la ricerca tramite criteri di filtro.
  *
  * @author Francesco Bonito
- * @date 04 December 2026
- * @version 1.1
+ * @date 07 December 2026
+ * @version 1.2
  *
  */
 package it.unisa.diem.softeng.gruppo11.database;
@@ -290,5 +290,56 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
         } catch (SQLException e) {
             throw new DatabaseException("Errore durante l'aggiornamento della prenotazione: " + e.getMessage());
         }
+    }
+    
+    /**
+     * @brief Restituisce tutte le aule disponibili per la prenotazione indicata.
+     *
+     * Ricava l'intervallo temporale [dataOraInizio, dataOraFine) dall'oggetto
+     * Prenotazione passato e seleziona tutte le aule che non hanno alcuna
+     * prenotazione sovrapposta in quella fascia oraria (escludendo eventualmente
+     * la prenotazione stessa in caso di modifica).
+     *
+     * @pre  elemento non è null, e elemento.getDataOraInizio() ed elemento.getDataOraFine() non sono null.
+     * @pre  elemento.getDataOraInizio() è precedente a elemento.getDataOraFine().
+     * @param[in] elemento l'oggetto Prenotazione da cui ricavare la fascia oraria da verificare
+     * @return la lista delle aule libere nell'intervallo richiesto (lista vuota se nessuna è libera)
+     * @throws DatabaseException se l'accesso al database fallisce
+     */
+    public List<Aula> trovaAuleDisponibili(Prenotazione elemento) throws DatabaseException {
+        String sql = "SELECT * FROM aule a " +               // Prendi tutte le colonne di ogni aula (chiamata 'a')
+             "WHERE NOT EXISTS (" +                  // ...a condizione che NON esista nessuna riga nella sotto-query seguente:
+             "    SELECT 1 FROM prenotazioni p " +   // Cerca tra le prenotazioni (chiamate 'p')
+             "    WHERE p.aula_codice = a.codice " + // 1. riferite proprio a questa specifica aula ('a')
+             "      AND p.data_ora_inizio < ? " +    // 2. che iniziano PRIMA della fine della nostra fascia oraria
+             "      AND p.data_ora_fine > ?" +       // 3. e finiscono DOPO l'inizio della nostra fascia oraria (quindi si sovrappongono!)
+             ")";
+
+        List<Aula> auleLibere = new ArrayList<>();
+
+        try (Connection connection = database.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
+
+            stmt.setTimestamp(1, Timestamp.valueOf(elemento.getDataOraFine()));
+            stmt.setTimestamp(2, Timestamp.valueOf(elemento.getDataOraInizio()));
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    Aula aula = new Aula(
+                        rs.getString("codice"),
+                        rs.getString("nome"),
+                        rs.getString("edificio"),
+                        rs.getInt("piano"),
+                        rs.getInt("capienza"),
+                        rs.getBoolean("elettrificata")
+                    );
+                    auleLibere.add(aula);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Errore nella ricerca delle aule disponibili: " + e.getMessage());
+        }
+
+        return auleLibere;
     }
 }
