@@ -175,7 +175,7 @@
                                       <VBox spacing="3.0" HBox.hgrow="ALWAYS">
                                          <children>
                                             <Label text="Nome" />
-                                            <TextField fx:id="filterNomeField" promptText="Filtra nome" />
+                                            <TextField fx:id="filterNomeField" onAction="#filtraTabella" promptText="Filtra nome" />
                                          </children>
                                       </VBox>
                                       <VBox spacing="3.0" HBox.hgrow="ALWAYS">

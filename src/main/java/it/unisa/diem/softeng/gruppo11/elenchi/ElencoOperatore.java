@@ -124,7 +124,7 @@ public class ElencoOperatore extends Elenco<Operatore> {
             newOperatore.setPassword(newPassword);
         }
         
-        super.repository.modifica(newOperatore);
+        super.repository.aggiorna(newOperatore);
         return true;
    }
     
