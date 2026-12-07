@@ -162,20 +162,32 @@ public class ElencoAula extends Elenco<Aula> {
      *
      * @return true se l'aula esiste nell'elenco ed è stata modificata, false altrimenti
      */
-    public boolean modificaAula(Aula a, String newNome, String newEdificio, int newPiano, int newCapienza){
+    public boolean modificaAula(Aula a, String newNome, String newEdificio, Integer newPiano, Integer newCapienza){
        if(a == null || !super.elementi.containsKey(a.getCodice())){
            return false;
        }
        
-       if(StringUtils.isBlank(newNome) || StringUtils.isBlank(newEdificio) || newCapienza <=0 ){
+       if(newCapienza <=0 && newCapienza != null){
            return false;
        }
        
         Aula newAula = super.elementi.get(a.getCodice());
-        newAula.setNome(newNome);
-        newAula.setEdificio(newEdificio);
-        newAula.setPiano(newPiano);
-        newAula.setCapienza(newCapienza);
+        
+        if(!StringUtils.isBlank(newNome)){
+            newAula.setNome(newNome);
+        }
+        
+        if(!StringUtils.isBlank(newEdificio)){
+            newAula.setEdificio(newEdificio);
+        }
+        
+        if(newPiano != null){
+            newAula.setPiano(newPiano);
+        }
+        
+        if(newCapienza != null){
+            newAula.setCapienza(newCapienza);
+        }
         
         super.repository.salva(newAula);
         return true;

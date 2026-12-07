@@ -106,17 +106,25 @@ public class ElencoOperatore extends Elenco<Operatore> {
            return false;
        }
        
-       if(StringUtils.isBlank(newNome) || StringUtils.isBlank(newCognome) || StringUtils.isBlank(newEmail) || StringUtils.isBlank(newPassword) ){
-           return false;
-       }
-       
         Operatore newOperatore = super.elementi.get(op.getTokenAccount());
-        newOperatore.setNome(newNome);
-        newOperatore.setCognome(newCognome);
-        newOperatore.setEmail(newEmail);
-        newOperatore.setPassword(newPassword);
         
-        super.repository.salva(newOperatore);
+        if(!StringUtils.isBlank(newNome)){
+            newOperatore.setNome(newNome);
+        }
+        
+        if(!StringUtils.isBlank(newCognome)){
+            newOperatore.setCognome(newCognome);
+        }
+        
+        if(!StringUtils.isBlank(newEmail)){
+            newOperatore.setEmail(newEmail);
+        }
+         
+        if(!StringUtils.isBlank(newPassword)){
+            newOperatore.setPassword(newPassword);
+        }
+        
+        super.repository.modifica(newOperatore);
         return true;
    }
     
