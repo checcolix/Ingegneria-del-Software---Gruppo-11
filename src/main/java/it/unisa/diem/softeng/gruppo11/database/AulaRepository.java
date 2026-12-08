@@ -79,7 +79,8 @@ public class AulaRepository implements Repository<Aula>{
                     rs.getString("edificio"),
                     rs.getInt("piano"),
                     rs.getInt("capienza"),
-                    rs.getBoolean("elettrificata")
+                    rs.getBoolean("elettrificata"),
+                    rs.getBoolean("disponibile")
                 );
                 aule.add(s);
             }
@@ -189,7 +190,8 @@ public class AulaRepository implements Repository<Aula>{
                         rs.getString("edificio"),
                         rs.getInt("piano"),
                         rs.getInt("capienza"),
-                        rs.getBoolean("elettrificata")
+                        rs.getBoolean("elettrificata"),
+                        rs.getBoolean("disponibile")
                     );
                     aule.add(aula);
                 }

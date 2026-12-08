@@ -319,7 +319,8 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
                         rs.getString("edificio"),
                         rs.getInt("piano"),
                         rs.getInt("capienza"),
-                        rs.getBoolean("elettrificata")
+                        rs.getBoolean("elettrificata"),
+                        rs.getBoolean("disponibile")
                     );
                     auleLibere.add(aula);
                 }
