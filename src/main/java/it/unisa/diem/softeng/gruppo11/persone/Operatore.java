@@ -103,5 +103,14 @@ public class Operatore extends Persona {
     public void setPassword(String password) {
         this.password = password;
     }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null) return false;
+        if(this.getClass() != o.getClass()) return false;       
+        
+        Operatore operatore = (Operatore) o;
+        return operatore.getEmail().equals(this.getEmail());
+    }
    
 }

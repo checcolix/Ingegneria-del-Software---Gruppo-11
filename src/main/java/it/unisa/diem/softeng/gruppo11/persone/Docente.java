@@ -122,5 +122,15 @@ public class Docente extends Persona{
     public void setEmail(String emailDocente)throws IllegalStateException{
         throw new IllegalStateException("Non è possibile modificare la mail di un docente");
     }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null) return false;
+        if(this.getClass() != o.getClass()) return false;       
+
+        Docente docente = (Docente) o;
+        return docente.getEmail().equals(this.getEmail());
+    }
+    
             
 }
