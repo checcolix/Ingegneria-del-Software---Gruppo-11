@@ -113,4 +113,8 @@ public class Aula {
     public void setElettrificata (boolean elettrificata){
         this.elettrificata = elettrificata;
     }
+    
+    public void setDisponibile(boolean disponibile){
+        this.disponibile=disponibile;
+    }
 }
