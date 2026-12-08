@@ -62,7 +62,7 @@ public class AulaRepository implements Repository<Aula>{
     @Override
     public List<Aula> scaricaTutti() throws DatabaseException {
         List<Aula> aule = new ArrayList<>();
-        String sql = "SELECT * FROM aule";
+        String sql = "SELECT * FROM aule WHERE disponibile = true";
         try {
             Connection conn = database.getConnection();
 
@@ -125,7 +125,7 @@ public class AulaRepository implements Repository<Aula>{
      */
     @Override
     public void elimina(Aula elemento) throws DatabaseException {
-        String sql = "DELETE FROM aule WHERE codice = ?";
+        String sql = "UPDATE aule SET disponibile = false WHERE codice = ?";
         try {
             Connection connection = database.getConnection();
             try (PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -156,44 +156,44 @@ public class AulaRepository implements Repository<Aula>{
     @Override
     public List<Aula> scaricaConFiltro(String[] filtro, String[] valore) throws DatabaseException {
         List<Aula> aule = new ArrayList<>();
+        List<Object> parametri = new ArrayList<>();
 
-        // "WHERE 1=1" è una condizione sempre vera: serve come base neutra per poter
-        // accodare liberamente uno o più "AND ..." senza dover controllare se è il primo filtro.
-        String sql = "SELECT * FROM aule WHERE 1=1";
+        StringBuilder sql = new StringBuilder("SELECT * FROM aule WHERE disponibile = true");
+
         for (int i = 0; i < filtro.length; i++) {
-            // Salta la coppia se manca il nome del campo o il valore da cercare
-            if (filtro[i] != null && valore[i] != null) {
-                // Costruisce dinamicamente la condizione racchiudendo il valore tra apici singoli ('...').
-                // Il .replace("'", "''") raddoppia eventuali apostrofi nel testo
-                // per evitare che PostgreSQL li interpreti come fine stringa generando un errore di sintassi.
-                if (filtro[i].equalsIgnoreCase("capienza")) { //ILIKE non funziona con i tipi non stringa
-                    sql += " AND capienza >= " + Integer.parseInt(valore[i]);
-                } else { 
-                    sql += " AND " + filtro[i] + " ILIKE '" + valore[i].replace("'", "''") + "%'";
+            if (filtro[i] != null && valore[i] != null && !valore[i].trim().isEmpty()) {
+                String colonna = filtro[i].trim().toLowerCase();
+
+                if (colonna.equals("capienza")) {
+                    sql.append(" AND capienza >= ?");
+                    parametri.add(Integer.parseInt(valore[i].trim()));
+                } else if (colonna.equals("codice") || colonna.equals("nome") || colonna.equals("edificio")) {
+                    sql.append(" AND ").append(colonna).append(" ILIKE ?");
+                    parametri.add(valore[i].trim() + "%");
                 }
             }
         }
 
         try {
             Connection conn = database.getConnection();
+            try (PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
+                for (int i = 0; i < parametri.size(); i++) {
+                    stmt.setObject(i + 1, parametri.get(i));
+                }
 
-            // try-with-resources: chiude in automatico stmt e rs al termine del blocco,
-            // anche se dovesse verificarsi un'eccezione durante la lettura.
-            try (PreparedStatement stmt = conn.prepareStatement(sql);
-                 ResultSet rs = stmt.executeQuery()) {
-
-                // Sposta il cursore dei risultati riga per riga finché ci sono record
-                while (rs.next()) {
-                    Aula aula = new Aula(
-                        rs.getString("codice"),
-                        rs.getString("nome"),
-                        rs.getString("edificio"),
-                        rs.getInt("piano"),
-                        rs.getInt("capienza"),
-                        rs.getBoolean("elettrificata"),
-                        rs.getBoolean("disponibile")
-                    );
-                    aule.add(aula);
+                try (ResultSet rs = stmt.executeQuery()) {
+                    while (rs.next()) {
+                        Aula aula = new Aula(
+                            rs.getString("codice"),
+                            rs.getString("nome"),
+                            rs.getString("edificio"),
+                            rs.getInt("piano"),
+                            rs.getInt("capienza"),
+                            rs.getBoolean("elettrificata"),
+                            rs.getBoolean("disponibile")
+                        );
+                        aule.add(aula);
+                    }
                 }
             }
         } catch (SQLException e) {
