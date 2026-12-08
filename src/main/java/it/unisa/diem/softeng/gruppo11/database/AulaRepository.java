@@ -166,7 +166,7 @@ public class AulaRepository implements Repository<Aula>{
                 // Il .replace("'", "''") raddoppia eventuali apostrofi nel testo
                 // per evitare che PostgreSQL li interpreti come fine stringa generando un errore di sintassi.
                 if (filtro[i].equalsIgnoreCase("capienza")) { //ILIKE non funziona con i tipi non stringa
-                    sql += " AND capienza >= " + Integer.parseInt(valore[i]); //oppure se vogliamo maggiore o uguale di 
+                    sql += " AND capienza >= " + Integer.parseInt(valore[i]);
                 } else { 
                     sql += " AND " + filtro[i] + " ILIKE '" + valore[i].replace("'", "''") + "%'";
                 }

@@ -18,7 +18,6 @@ public class DocenteCercaService extends Service<String>{
     private DocenteModel model;
     private String docenteCognome;
     private String docenteMail;
-    private TableView tabella;
 
     public DocenteCercaService(DocenteModel model, String docenteCognome, String docenteMail) {
         this.model = model;
