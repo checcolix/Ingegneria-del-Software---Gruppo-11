@@ -59,7 +59,7 @@ public class DocenteCercaService extends Service<String>{
                         });
 
                     updateProgress(i + 1, n);
-                    updateMessage("Caricamento " + (i + 1) + " di " + n);
+                    updateMessage("Scaricando dal database: "+(i + 1) + " di " + n);
                     Thread.sleep(100);
                 }
                 return null;

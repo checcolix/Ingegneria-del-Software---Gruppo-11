@@ -16,7 +16,6 @@ public class HomeController implements Initializable{
     @FXML private Tab auleTab;
     @FXML private DocenteController docentiController;
     @FXML private Tab docentiTab;
-    private boolean primoAvvio = false;
     
     
     /**
@@ -26,16 +25,20 @@ public class HomeController implements Initializable{
         docentiController.initModel(docenteModel);
         auleController.initModel(aulaModel);                 
         // prenotazioniController.initModel(prenotazioneModel);  // quando prenotazioniController avrà initModel
+        if (auleTab.isSelected() && auleTab.getUserData() == null) {
+            auleController.lanciaCercaService("", "", null);
+            auleTab.setUserData(true);
+        }
     }
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         docentiTab.setOnSelectionChanged(e -> {
-            if (!primoAvvio && docentiTab.isSelected()) {
+            if (docentiTab.isSelected() && docentiTab.getUserData() == null) {
                 //Riempo la lista chuiamando un cerca service con campi vuoti
                 docentiController.lanciaCercaService("","");
-                //lo si fa solo al primo avvio per evitare di ripopolare la lista inutilmente ad ogni cambio tab
-                primoAvvio=!primoAvvio;
+                //lo si fa solo al primo avvio per evitare di ripopolare la lista inutilmente ad ogni cambio tab, campo interno generico
+                docentiTab.setUserData(true); // Segna il tab come già caricato
             }
         });
     }

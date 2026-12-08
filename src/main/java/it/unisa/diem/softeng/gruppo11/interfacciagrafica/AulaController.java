@@ -151,8 +151,11 @@ public class AulaController implements Initializable {
         serviceAttivo = new AulaCercaService(model, codice, edificio, capienza);
         serviceAttivo.start();
         ///mentre il thread scarica, mostro lo stato sullo schermo in basso usando il costrutto when
-        avvisiDisplay.textProperty().bind(Bindings.when(serviceAttivo.runningProperty()).then("Scaricando dal database").otherwise("Elenco disponibile"));
+        //serviceAttivo.runningProperty()=>ReadOnlyBooleanProperty
+        avvisiDisplay.textProperty().bind(Bindings.when(serviceAttivo.runningProperty()).then(serviceAttivo.messageProperty()).otherwise("Elenco disponibile"));
+        //serviceAttivo.messageProperty(): proprietà osservabile dei messaggio testuale che descrive lo stato
     }
+    
 
     
     
