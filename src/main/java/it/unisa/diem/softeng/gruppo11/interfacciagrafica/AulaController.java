@@ -9,6 +9,7 @@ import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import java.net.URL;
 import java.util.*;
 import javafx.beans.binding.Bindings;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.*;
@@ -33,15 +34,9 @@ public class AulaController implements Initializable {
     @FXML
     private TextField createAulaCapienzaField;
     @FXML
-    private ComboBox<Boolean> createAulaTipologiaField; // da vedere i boolean
-    @FXML
-    private Button InsertAulaButton;
-    @FXML
-    private Button cercaAulaBtn;
+    private Button insertAulaButton;
     @FXML
     private TextField filterCodiceField;
-    @FXML
-    private TextField filterEdificioField;
     @FXML
     private TextField filterCapienzaField;
     @FXML
@@ -58,6 +53,22 @@ public class AulaController implements Initializable {
     private TableColumn<Aula, Void> azioniClm;
     @FXML
     private Label avvisiDisplay;
+    @FXML
+    private TextField createAulaNomeField;
+    @FXML
+    private TextField createAulaPianoField;
+    @FXML
+    private CheckBox createAulaElettrificataField;
+    @FXML
+    private TextField filterNomeField;
+    @FXML
+    private Label filterElettrificazione;
+    @FXML
+    private CheckBox elettrificazioneFillterButton;
+    @FXML
+    private TableColumn<Aula, String> pianoClm;
+    @FXML
+    private TableColumn<Aula, String> elettrificataClm;
     
 
     /**
@@ -69,6 +80,11 @@ public class AulaController implements Initializable {
         edificioClm.setCellValueFactory(new PropertyValueFactory<>("edificio"));
         capienzaClm.setCellValueFactory(new PropertyValueFactory<>("capienza"));
         nomeClm.setCellValueFactory(new PropertyValueFactory<>("nome")); //non esiste un campo tipologia, solo elettrificata (isElettrificata)
+        elettrificataClm.setCellValueFactory(c -> {
+            String testo = c.getValue().isElettrificata() ? "Sì" : "No";
+            return new SimpleStringProperty(testo);
+        });
+        pianoClm.setCellValueFactory(new PropertyValueFactory<>("piano"));
         azioniClm.setCellFactory(col -> new TableCell<Aula, Void>() {   
             private final Button modificaBtn = new Button("Modifica");
             private final Button eliminaBtn = new Button("Elimina");
@@ -114,15 +130,7 @@ public class AulaController implements Initializable {
             if (!StringUtils.isBlank(filterCapienzaField.getText())) {
                 capienza = Integer.valueOf(filterCapienzaField.getText().trim());
             }
-            lanciaCercaService(filterCodiceField.getText(), filterEdificioField.getText(), capienza);
-        });
-
-        filterEdificioField.setOnKeyReleased(e -> {
-            Integer capienza = null;
-            if (!StringUtils.isBlank(filterCapienzaField.getText())) {
-                capienza = Integer.valueOf(filterCapienzaField.getText().trim());
-            }
-            lanciaCercaService(filterCodiceField.getText(), filterEdificioField.getText(), capienza);
+            lanciaCercaService(filterCodiceField.getText(), "", capienza);
         });
 
         filterCapienzaField.setOnKeyReleased(e -> {
@@ -130,8 +138,43 @@ public class AulaController implements Initializable {
             if (!StringUtils.isBlank(filterCapienzaField.getText())) {
                 capienza = Integer.valueOf(filterCapienzaField.getText().trim());
             }
-            lanciaCercaService(filterCodiceField.getText(), filterEdificioField.getText(), capienza);
+            lanciaCercaService(filterCodiceField.getText(), "", capienza);
         });
+        
+        
+        insertAulaButton.disableProperty().bind(
+            createAulaCodiceField.textProperty().isEmpty()
+            .or(createAulaNomeField.textProperty().isEmpty())
+            .or(createAulaEdificioField.textProperty().isEmpty())
+            //static BooleanBinding createBooleanBinding(Callable<Boolean> func, Observable... dependencies)        
+            .or(Bindings.createBooleanBinding(() -> !createAulaPianoField.getText().trim().matches("-?\\d+"), createAulaPianoField.textProperty()))
+            .or(Bindings.createBooleanBinding(() -> !createAulaCapienzaField.getText().trim().matches("\\d+"), createAulaCapienzaField.textProperty())));
+        // creazione aula
+        insertAulaButton.setOnAction(e -> {
+            try {
+                String codice = createAulaCodiceField.getText().trim();
+                String nome = createAulaNomeField.getText().trim();
+                String edificio = createAulaEdificioField.getText().trim();
+                int piano = Integer.parseInt(createAulaPianoField.getText().trim());
+                int capienza = Integer.parseInt(createAulaCapienzaField.getText().trim());
+                boolean elettrificata = createAulaElettrificataField.isSelected();
+                Aula newAula = new Aula(codice, nome, edificio, piano, capienza, elettrificata, true);
+                if (model.aggiungi(newAula)) {
+                    createAulaCodiceField.clear();
+                    createAulaNomeField.clear();
+                    createAulaEdificioField.clear();
+                    createAulaPianoField.clear();
+                    createAulaCapienzaField.clear();
+                    createAulaElettrificataField.setSelected(false);
+                } else {
+                    AlertHelper.mostra("Aula già presente", "Aula già presente", "Esiste già un'aula con codice " + codice + ".");
+                }
+            } catch (RuntimeException ex) {   // DatabaseException è unchecked
+                 ex.printStackTrace();
+            }
+        });
+        
+        
     }   
     
     public void initModel(AulaModel model) {
@@ -162,14 +205,15 @@ public class AulaController implements Initializable {
     private void apriDialogModifica(Aula a) {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.initOwner(tableFilterResult.getScene().getWindow());
-        dialog.setTitle("Modifica docente");
-        dialog.setHeaderText("Modifica i dati del docente");
+        dialog.setTitle("Modifica aula");
+        dialog.setHeaderText("Modifica i dati dell' aula");
 
         TextField codiceField = new TextField(a.getCodice());
         codiceField.setDisable(true); // il codice è l'identificativo: non si modifica
         TextField edificioField = new TextField(a.getEdificio());
         TextField pianoField = new TextField(String.valueOf(a.getPiano()));
         TextField capienzaField = new TextField(String.valueOf(a.getCapienza()));
+         TextField elettrificataField = new TextField(String.valueOf(a.isElettrificata()));
         TextField nomeField = new TextField(a.getNome()); //cambiare in tipologia
 
         GridPane griglia = new GridPane();
@@ -181,6 +225,7 @@ public class AulaController implements Initializable {
         griglia.addRow(2, new Label("Edificio"), edificioField);
         griglia.addRow(3, new Label("Piano"), pianoField);
         griglia.addRow(4, new Label("Capienza"), capienzaField);
+        griglia.addRow(4, new Label("Elettrificata"), elettrificataField);
         dialog.getDialogPane().setContent(griglia);
 
         ButtonType salva = new ButtonType("Salva", ButtonBar.ButtonData.OK_DONE);
@@ -201,9 +246,9 @@ public class AulaController implements Initializable {
                         edificioField.getText().trim(),
                         Integer.valueOf(pianoField.getText().trim()),
                         Integer.valueOf(capienzaField.getText().trim()));
+                        createAulaElettrificataField.isSelected();
                 tableFilterResult.refresh();
             }
     });
 }
 }
-//cambiato tipologia in nome

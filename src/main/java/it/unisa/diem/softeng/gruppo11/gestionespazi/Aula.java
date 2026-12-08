@@ -117,4 +117,13 @@ public class Aula {
     public void setDisponibile(boolean disponibile){
         this.disponibile=disponibile;
     }
+    
+    @Override
+    public boolean equals(Object o){
+        if (o == null) return false;
+        if (this == o ) return true;
+        if(!this.getClass().equals(o.getClass())) return false;
+        return this.getCodice().equals(((Aula)o).getCodice());
+        
+    }
 }

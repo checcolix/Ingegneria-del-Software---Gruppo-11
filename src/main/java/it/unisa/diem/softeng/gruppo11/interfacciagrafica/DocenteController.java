@@ -121,7 +121,7 @@ public class DocenteController implements Initializable {
                     createDocenteEmailField.clear();
                     createDocenteDipartimentoField.clear();
                 } else {
-                    // mostrare "Docente già presente" nella barra notifiche
+                    AlertHelper.mostra("Docente già presente", "Docente già presente", "Esiste già un docente con email " + email + ".");
                 }
             } catch (RuntimeException ex) {   // DatabaseException è unchecked
                  ex.printStackTrace();
