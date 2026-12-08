@@ -28,6 +28,7 @@ public class Aula {
     private int piano;
     private int capienza;
     private boolean elettrificata;
+    private boolean disponibile; 
     
     /* @brief Costruttore della classe Aula.
      *
@@ -37,6 +38,7 @@ public class Aula {
      * @paramin piano Piano dell'edificio in cui si trova l'aula.
      * @paramin capienza Numero massimo di persone che l'aula può contenere.
      * @paramin elettrificata Indica se l'aula è elettrificata o meno.
+     * @paramin disponibile Indica se l'aula è disponibile ad essere prenotata (inizialmente true, false se viene cancellata l'aula).
      *
      * @pre Il codice deve essere univoco per ogni aula.
      * @post Viene creata un'istanza della classe Aula con i parametri forniti.
@@ -46,13 +48,14 @@ public class Aula {
     
     */
     
-    public Aula (String codice, String nome, String edificio, int piano, int capienza, boolean elettrificata){
+    public Aula (String codice, String nome, String edificio, int piano, int capienza, boolean elettrificata, boolean disponibile){
         this.codice = codice;
         this.nome = nome;
         this.edificio = edificio;
         this.piano = piano;
         this.capienza = capienza;
         this.elettrificata = elettrificata;
+        this.disponibile = disponibile;
     }
 
     //metodi getter
@@ -79,6 +82,10 @@ public class Aula {
     
     public boolean isElettrificata (){
         return this.elettrificata;
+    }
+    
+    public boolean isDisponibile(){
+        return this.disponibile;
     }
 
     //metodi setter
