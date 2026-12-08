@@ -202,18 +202,18 @@ public class AulaController implements Initializable {
 
     
     
-    private void apriDialogModifica(Aula a) {
+       private void apriDialogModifica(Aula a) {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.initOwner(tableFilterResult.getScene().getWindow());
         dialog.setTitle("Modifica aula");
         dialog.setHeaderText("Modifica i dati dell' aula");
 
         TextField codiceField = new TextField(a.getCodice());
-        codiceField.setDisable(true); // il codice è l'identificativo: non si modifica
         TextField edificioField = new TextField(a.getEdificio());
         TextField pianoField = new TextField(String.valueOf(a.getPiano()));
         TextField capienzaField = new TextField(String.valueOf(a.getCapienza()));
-         TextField elettrificataField = new TextField(String.valueOf(a.isElettrificata()));
+        CheckBox elettrificataField = new CheckBox();
+        elettrificataField.setSelected(a.isElettrificata());
         TextField nomeField = new TextField(a.getNome()); //cambiare in tipologia
 
         GridPane griglia = new GridPane();
@@ -225,7 +225,7 @@ public class AulaController implements Initializable {
         griglia.addRow(2, new Label("Edificio"), edificioField);
         griglia.addRow(3, new Label("Piano"), pianoField);
         griglia.addRow(4, new Label("Capienza"), capienzaField);
-        griglia.addRow(4, new Label("Elettrificata"), elettrificataField);
+        griglia.addRow(5, new Label("Elettrificata"), elettrificataField);
         dialog.getDialogPane().setContent(griglia);
 
         ButtonType salva = new ButtonType("Salva", ButtonBar.ButtonData.OK_DONE);
@@ -233,20 +233,34 @@ public class AulaController implements Initializable {
 
         Node salvaBtn = dialog.getDialogPane().lookupButton(salva);
         salvaBtn.disableProperty().bind(
-            edificioField.textProperty().isEmpty()
+            codiceField.textProperty().isEmpty()
+            .or(edificioField.textProperty().isEmpty())
             .or(capienzaField.textProperty().isEmpty())
             .or(nomeField.textProperty().isEmpty()));
         
        // Aula a, String newNome, String newEdificio, Integer newPiano, Integer newCapienza){
-        dialog.showAndWait().ifPresent(risposta -> {
+                dialog.showAndWait().ifPresent(risposta -> {
             if (risposta == salva) {
-                //modifica nel database e in locale
-                model.getElenco().modificaAula(a,
-                        nomeField.getText().trim(),
-                        edificioField.getText().trim(),
-                        Integer.valueOf(pianoField.getText().trim()),
-                        Integer.valueOf(capienzaField.getText().trim()));
-                        createAulaElettrificataField.isSelected();
+                String nuovoCodice = codiceField.getText().trim();
+                String nome = nomeField.getText().trim();
+                String edificio = edificioField.getText().trim();
+                int piano = Integer.parseInt(pianoField.getText().trim());
+                int capienza = Integer.parseInt(capienzaField.getText().trim());
+                boolean elettrificata = elettrificataField.isSelected();
+                //se il codice non è stato modificato
+                if (nuovoCodice.equals(a.getCodice())) {
+                    //fai un normale aggiornamento
+                    model.getElenco().modificaAula(a, nome, edificio, piano, capienza, elettrificata);
+                } else {
+                    //se il codice cambia, dovendo rimanere univoco, tolgo il vecchio e metto la nuova aula se il codice non è uguale ad un altro
+                    Aula nuova = new Aula(nuovoCodice, nome, edificio, piano, capienza, elettrificata, true);
+                    if (model.aggiungi(nuova)) {
+                        model.rimuovi(a);
+                    } else {
+                        //se model.aggiungi return false, allora vuol dire che il nuovo codice va in conflitto con un altro
+                        AlertHelper.mostra("Aula già presente", "Aula già presente", "Esiste già un'aula con codice " + nuovoCodice + ".");
+                    }
+                }
                 tableFilterResult.refresh();
             }
     });

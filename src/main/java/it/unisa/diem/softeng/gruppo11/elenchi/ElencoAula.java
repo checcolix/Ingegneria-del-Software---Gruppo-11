@@ -143,7 +143,7 @@ public class ElencoAula extends Elenco<Aula> {
      *
      * @return true se l'aula esiste nell'elenco ed è stata modificata, false altrimenti
      */
-    public boolean modificaAula(Aula a, String newNome, String newEdificio, Integer newPiano, Integer newCapienza){
+    public boolean modificaAula(Aula a, String newNome, String newEdificio, Integer newPiano, Integer newCapienza, boolean newElettrificazione){
        if(a == null || !super.elementi.containsKey(a.getCodice())){
            return false;
        }
@@ -170,7 +170,9 @@ public class ElencoAula extends Elenco<Aula> {
             newAula.setCapienza(newCapienza);
         }
         
-        super.repository.salva(newAula);
+        newAula.setElettrificata(newElettrificazione);
+        
+        super.repository.aggiorna(newAula);
         return true;
    }
     /**
