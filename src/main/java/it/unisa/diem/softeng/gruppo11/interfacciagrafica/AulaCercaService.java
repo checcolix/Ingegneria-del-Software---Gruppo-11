@@ -18,15 +18,16 @@ import org.apache.commons.lang3.StringUtils;
 public class AulaCercaService extends Service<String>{
     private AulaModel model;
     private String aulaCodice;
-    private String aulaEdificio;
+    private String aulaNome;
     private Integer aulaCapienza;
-    private TableView tabella;
+    private Boolean elettrificata;
 
-    public AulaCercaService(AulaModel model, String aulaCodice, String aulaEdificio, Integer aulaCapienza) {
+    public AulaCercaService(AulaModel model, String aulaCodice, String aulaNome, Integer aulaCapienza, Boolean elettrificata) {
         this.model = model;
         this.aulaCodice = aulaCodice;
-        this.aulaEdificio = aulaEdificio;
+        this.aulaNome = aulaNome;
         this.aulaCapienza = aulaCapienza;       
+        this.elettrificata=elettrificata;
     }
 
    
@@ -37,7 +38,7 @@ public class AulaCercaService extends Service<String>{
                 //sarebbe la run del thread
                 protected String call() throws Exception {
                     List<Aula> risultati;
-                if (StringUtils.isBlank(aulaCodice) && StringUtils.isBlank(aulaEdificio) && aulaCapienza == null) {
+                if (StringUtils.isBlank(aulaCodice) && StringUtils.isBlank(aulaNome) && aulaCapienza == null && elettrificata==null) {
                         //Svuoto la lista osservabile
                         Platform.runLater(() -> {
                             if (!isCancelled()) model.getLista().clear();
@@ -49,7 +50,7 @@ public class AulaCercaService extends Service<String>{
                         Platform.runLater(() -> {
                             if (!isCancelled()) model.getLista().clear();
                         });
-                        risultati = model.getElenco().cerca(aulaEdificio,aulaCodice, aulaCapienza);
+                        risultati = model.getElenco().cerca(aulaNome,aulaCodice, aulaCapienza,elettrificata);
                     }
                 //animazione
                 int n = risultati.size();

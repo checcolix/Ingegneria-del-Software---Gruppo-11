@@ -62,11 +62,10 @@ public class ElencoAula extends Elenco<Aula> {
     * @post gli elementi trovati vengono inseriti anche nell'elenco su cui è invocato il metodo
     * @return le aule trovate, lista vuota se nessuna
     */
-   public List<Aula> cerca(String aulaEdificio, String codice, Integer capienza) throws DatabaseException{
-        String[] filtri = {"edificio", "codice", "capienza"};
-        String[] valori = {aulaEdificio, codice, capienza == null ? null : String.valueOf(capienza)}; 
+   public List<Aula> cerca(String aulaNome, String codice, Integer capienza, boolean elettrificata) throws DatabaseException{
+        String[] filtri = {"nome", "codice", "capienza","elettrificata"};
+        String[] valori = {aulaNome, codice, capienza == null ? null : String.valueOf(capienza), String.valueOf(elettrificata)}; 
         List<Aula> filtrate = super.repository.scaricaConFiltro(filtri, valori);
-        System.out.println(filtrate);
         return filtrate;
    }
 

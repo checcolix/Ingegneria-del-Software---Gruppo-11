@@ -26,7 +26,7 @@ public class HomeController implements Initializable{
         auleController.initModel(aulaModel);                 
         // prenotazioniController.initModel(prenotazioneModel);  // quando prenotazioniController avrà initModel
         if (auleTab.isSelected() && auleTab.getUserData() == null) {
-            auleController.lanciaCercaService("", "", null);
+            auleController.lanciaCercaService("", "", null,null);
             auleTab.setUserData(true);
         }
     }

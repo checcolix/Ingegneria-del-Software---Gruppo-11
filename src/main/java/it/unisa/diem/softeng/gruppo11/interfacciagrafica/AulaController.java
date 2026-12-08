@@ -11,6 +11,7 @@ import java.net.URL;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -130,24 +131,94 @@ public class AulaController implements Initializable {
                 }
             });
         
+                
+        // 1. Capienza
+        filterCapienzaField.setTextFormatter(new TextFormatter<>(c -> {
+            if (!c.getControlNewText().matches("\\d*")) {
+                return null;
+            }
+            String vecchioTesto = c.getControlText().trim();
+            String nuovoTesto = c.getControlNewText().trim();
+            if (!vecchioTesto.equals(nuovoTesto)) {
+                Integer capienza = nuovoTesto.isEmpty() ? null : Integer.valueOf(nuovoTesto);
+                lanciaCercaService(
+                    filterCodiceField.getText().trim(),
+                    filterNomeField.getText().trim(),
+                    capienza,
+                    elettrificazioneFillterButton.isSelected()
+                );
+            }
+            return c;
+        }));
+
+        // 2. Codice
+        filterCodiceField.setTextFormatter(new TextFormatter<>(c -> {
+            String vecchioTesto = c.getControlText().trim();
+            String nuovoTesto = c.getControlNewText().trim();
+            if (!vecchioTesto.equals(nuovoTesto)) {
+                Integer capienza = StringUtils.isBlank(filterCapienzaField.getText())
+                        ? null : Integer.valueOf(filterCapienzaField.getText().trim());
+                lanciaCercaService(
+                    nuovoTesto,
+                    filterNomeField.getText().trim(),
+                    capienza,
+                    elettrificazioneFillterButton.isSelected()
+                );
+            }
+            return c;
+        }));
+
+        // 3. Nome
+        filterNomeField.setTextFormatter(new TextFormatter<>(c -> {
+            String vecchioTesto = c.getControlText().trim();
+            String nuovoTesto = c.getControlNewText().trim();
+            if (!vecchioTesto.equals(nuovoTesto)) {
+                Integer capienza = StringUtils.isBlank(filterCapienzaField.getText())
+                        ? null : Integer.valueOf(filterCapienzaField.getText().trim());
+                lanciaCercaService(
+                    filterCodiceField.getText().trim(),
+                    nuovoTesto,
+                    capienza,
+                    elettrificazioneFillterButton.isSelected()
+                );
+            }
+            return c;
+        }));
+
+        // 4. Elettrificazione (CheckBox -> usa setOnAction, passa true se selezionata, false altrimenti)
+        elettrificazioneFillterButton.setOnAction(e -> {
+            Integer capienza = StringUtils.isBlank(filterCapienzaField.getText())
+                    ? null : Integer.valueOf(filterCapienzaField.getText().trim());
+            lanciaCercaService(
+                filterCodiceField.getText().trim(),
+                filterNomeField.getText().trim(),
+                capienza,
+                elettrificazioneFillterButton.isSelected()
+            );
+        });
+        /*
         filterCapienzaField.setTextFormatter(new TextFormatter<>(c -> c.getControlNewText().matches("\\d*") ? c : null)); //accetta solo numeri
         //ACTION CHE INTERCETTANO CAMBIAMENTI
-        filterCodiceField.setOnKeyReleased(e -> {
-            Integer capienza = null;
-            if (!StringUtils.isBlank(filterCapienzaField.getText())) {
-                capienza = Integer.valueOf(filterCapienzaField.getText().trim());
-            }
-            lanciaCercaService(filterCodiceField.getText(), "", capienza);
+        filterCodiceField.setOnKeyTyped(e -> {
+            Platform.runLater(() -> {
+                Integer capienza = StringUtils.isBlank(filterCapienzaField.getText())
+                        ? null
+                        : Integer.valueOf(filterCapienzaField.getText().trim());
+                lanciaCercaService(filterCodiceField.getText(), "", capienza);
+            });
+            
         });
 
-        filterCapienzaField.setOnKeyReleased(e -> {
-            Integer capienza = null;
-            if (!StringUtils.isBlank(filterCapienzaField.getText())) {
-                capienza = Integer.valueOf(filterCapienzaField.getText().trim());
-            }
-            lanciaCercaService(filterCodiceField.getText(), "", capienza);
+        filterCapienzaField.setOnKeyTyped(e -> {
+            Platform.runLater(() -> {
+                Integer capienza = null;
+                if (!StringUtils.isBlank(filterCapienzaField.getText())) {
+                    capienza = Integer.valueOf(filterCapienzaField.getText().trim());
+                }
+                lanciaCercaService(filterCodiceField.getText(), "", capienza);
+            });
         });
-        
+        */
         
         insertAulaButton.disableProperty().bind(
             createAulaCodiceField.textProperty().isEmpty()
@@ -191,14 +262,14 @@ public class AulaController implements Initializable {
         this.model = model;
         tableFilterResult.setItems(model.getLista());
     }
-    public void lanciaCercaService(String codice, String edificio, Integer capienza) {
+    public void lanciaCercaService(String codice, String nome, Integer capienza, Boolean elettrificata) {
         /** Interrompe l'eventuale ricerca precedente ancora 
              * in corso per evitare sovrapposizioni e duplicati nella tabella
         */
         if (serviceAttivo != null) {
             serviceAttivo.cancel();
         }
-        serviceAttivo = new AulaCercaService(model, codice, edificio, capienza);
+        serviceAttivo = new AulaCercaService(model, codice, nome, capienza,elettrificata);
         serviceAttivo.start();
         ///mentre il thread scarica, mostro lo stato sullo schermo in basso usando il costrutto when
         //serviceAttivo.runningProperty()=>ReadOnlyBooleanProperty

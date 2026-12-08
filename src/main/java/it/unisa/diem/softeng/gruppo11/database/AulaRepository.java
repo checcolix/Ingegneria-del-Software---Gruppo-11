@@ -167,6 +167,9 @@ public class AulaRepository implements Repository<Aula>{
                 if (colonna.equals("capienza")) {
                     sql.append(" AND capienza >= ?");
                     parametri.add(Integer.parseInt(valore[i].trim()));
+                }else if (colonna.equals("elettrificata")) {
+                    sql.append(" AND elettrificata = ?");
+                    parametri.add(Boolean.parseBoolean(valore[i].trim()));
                 } else if (colonna.equals("codice") || colonna.equals("nome") || colonna.equals("edificio")) {
                     sql.append(" AND ").append(colonna).append(" ILIKE ?");
                     parametri.add(valore[i].trim() + "%");
