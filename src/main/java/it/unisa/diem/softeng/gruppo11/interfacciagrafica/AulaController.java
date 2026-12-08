@@ -5,10 +5,202 @@
  */
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
+import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
+import java.net.URL;
+import java.util.*;
+import javafx.beans.binding.Bindings;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.geometry.*;
+import javafx.scene.Node;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.*;
+import javafx.scene.layout.*;
+import org.apache.commons.lang3.StringUtils;
+
 /**
+ * FXML Controller class
  *
- * @author sebastiano
+ * @author francesco bonito, sebastiano centore
  */
-public class AulaController {
+public class AulaController implements Initializable {
+    private AulaCercaService serviceAttivo; 
+    private AulaModel model;
+    @FXML
+    private TextField createAulaCodiceField;
+    @FXML
+    private TextField createAulaEdificioField;
+    @FXML
+    private TextField createAulaCapienzaField;
+    @FXML
+    private ComboBox<Boolean> createAulaTipologiaField; // da vedere i boolean
+    @FXML
+    private Button InsertAulaButton;
+    @FXML
+    private Button cercaAulaBtn;
+    @FXML
+    private TextField filterCodiceField;
+    @FXML
+    private TextField filterEdificioField;
+    @FXML
+    private TextField filterCapienzaField;
+    @FXML
+    private TableView<Aula> tableFilterResult;
+    @FXML
+    private TableColumn<Aula, String> codiceClm;
+    @FXML
+    private TableColumn<Aula, String> edificioClm;
+    @FXML
+    private TableColumn<Aula, String> capienzaClm;
+    @FXML
+    private TableColumn<Aula, String> nomeClm;
+    @FXML
+    private TableColumn<Aula, Void> azioniClm;
+    @FXML
+    private Label avvisiDisplay;
     
+
+    /**
+     * Initializes the controller class.
+     */
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+        codiceClm.setCellValueFactory(new PropertyValueFactory<>("codice"));
+        edificioClm.setCellValueFactory(new PropertyValueFactory<>("edificio"));
+        capienzaClm.setCellValueFactory(new PropertyValueFactory<>("capienza"));
+        nomeClm.setCellValueFactory(new PropertyValueFactory<>("nome")); //non esiste un campo tipologia, solo elettrificata (isElettrificata)
+        azioniClm.setCellFactory(col -> new TableCell<Aula, Void>() {   
+            private final Button modificaBtn = new Button("Modifica");
+            private final Button eliminaBtn = new Button("Elimina");
+            private final HBox box = new HBox(8, modificaBtn, eliminaBtn);
+
+            {   // inizializzatore: eseguito una volta per cella
+                box.setAlignment(Pos.CENTER);
+                modificaBtn.setOnAction(e -> apriDialogModifica(getTableView().getItems().get(getIndex())));
+                eliminaBtn.setOnAction(e -> {
+                    ///Ottiene il docente selezionato
+                    Aula a = getTableView().getItems().get(getIndex());
+                    ///lancia la finestra per chiedere conferma
+                    ///Alert javaFX
+                    Alert conferma = new Alert(Alert.AlertType.CONFIRMATION);
+                    conferma.initOwner(getScene().getWindow());   // la finestra resta legata a quella principale
+                    conferma.setTitle("Conferma eliminazione");
+                    conferma.setHeaderText("Eliminare l'Aula " + a.getCodice() + " " + a.getNome() + "?");
+                    conferma.setContentText("L'operazione non può essere annullata.");
+
+                    ButtonType elimina = new ButtonType("Elimina", ButtonBar.ButtonData.OK_DONE);
+                    ButtonType annulla = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
+                    conferma.getButtonTypes().setAll(elimina, annulla);
+
+                    conferma.showAndWait().ifPresent(risposta -> {
+                        if (risposta == elimina) {
+                            model.rimuovi(a);
+                        }
+                    });
+                });
+            }
+
+                @Override
+                protected void updateItem(Void item, boolean empty) {
+                    super.updateItem(item, empty);
+                    setGraphic(empty ? null : box);
+                }
+            });
+        
+        filterCapienzaField.setTextFormatter(new TextFormatter<>(c -> c.getControlNewText().matches("\\d*") ? c : null)); //accetta solo numeri
+        //ACTION CHE INTERCETTANO CAMBIAMENTI
+        filterCodiceField.setOnKeyReleased(e -> {
+            Integer capienza = null;
+            if (!StringUtils.isBlank(filterCapienzaField.getText())) {
+                capienza = Integer.valueOf(filterCapienzaField.getText().trim());
+            }
+            lanciaCercaService(filterCodiceField.getText(), filterEdificioField.getText(), capienza);
+        });
+
+        filterEdificioField.setOnKeyReleased(e -> {
+            Integer capienza = null;
+            if (!StringUtils.isBlank(filterCapienzaField.getText())) {
+                capienza = Integer.valueOf(filterCapienzaField.getText().trim());
+            }
+            lanciaCercaService(filterCodiceField.getText(), filterEdificioField.getText(), capienza);
+        });
+
+        filterCapienzaField.setOnKeyReleased(e -> {
+            Integer capienza = null;
+            if (!StringUtils.isBlank(filterCapienzaField.getText())) {
+                capienza = Integer.valueOf(filterCapienzaField.getText().trim());
+            }
+            lanciaCercaService(filterCodiceField.getText(), filterEdificioField.getText(), capienza);
+        });
+    }   
+    
+    public void initModel(AulaModel model) {
+        if (this.model != null) {
+            throw new IllegalStateException("Model già inizializzato");
+        }
+        this.model = model;
+        tableFilterResult.setItems(model.getLista());
+    }
+    public void lanciaCercaService(String codice, String edificio, Integer capienza) {
+        /** Interrompe l'eventuale ricerca precedente ancora 
+             * in corso per evitare sovrapposizioni e duplicati nella tabella
+        */
+        if (serviceAttivo != null) {
+            serviceAttivo.cancel();
+        }
+        serviceAttivo = new AulaCercaService(model, codice, edificio, capienza);
+        serviceAttivo.start();
+        ///mentre il thread scarica, mostro lo stato sullo schermo in basso usando il costrutto when
+        avvisiDisplay.textProperty().bind(Bindings.when(serviceAttivo.runningProperty()).then("Scaricando dal database").otherwise("Elenco disponibile"));
+    }
+
+    
+    
+    private void apriDialogModifica(Aula a) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.initOwner(tableFilterResult.getScene().getWindow());
+        dialog.setTitle("Modifica docente");
+        dialog.setHeaderText("Modifica i dati del docente");
+
+        TextField codiceField = new TextField(a.getCodice());
+        codiceField.setDisable(true); // il codice è l'identificativo: non si modifica
+        TextField edificioField = new TextField(a.getEdificio());
+        TextField pianoField = new TextField(String.valueOf(a.getPiano()));
+        TextField capienzaField = new TextField(String.valueOf(a.getCapienza()));
+        TextField nomeField = new TextField(a.getNome()); //cambiare in tipologia
+
+        GridPane griglia = new GridPane();
+        griglia.setHgap(10);
+        griglia.setVgap(10);
+        griglia.setPadding(new Insets(15));
+        griglia.addRow(0, new Label("Codice"), codiceField);
+        griglia.addRow(1, new Label("Nome"), nomeField);
+        griglia.addRow(2, new Label("Edificio"), edificioField);
+        griglia.addRow(3, new Label("Piano"), pianoField);
+        griglia.addRow(4, new Label("Capienza"), capienzaField);
+        dialog.getDialogPane().setContent(griglia);
+
+        ButtonType salva = new ButtonType("Salva", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(salva, ButtonType.CANCEL);
+
+        Node salvaBtn = dialog.getDialogPane().lookupButton(salva);
+        salvaBtn.disableProperty().bind(
+            edificioField.textProperty().isEmpty()
+            .or(capienzaField.textProperty().isEmpty())
+            .or(nomeField.textProperty().isEmpty()));
+        
+       // Aula a, String newNome, String newEdificio, Integer newPiano, Integer newCapienza){
+        dialog.showAndWait().ifPresent(risposta -> {
+            if (risposta == salva) {
+                //modifica nel database e in locale
+                model.getElenco().modificaAula(a,
+                        nomeField.getText().trim(),
+                        edificioField.getText().trim(),
+                        Integer.valueOf(pianoField.getText().trim()),
+                        Integer.valueOf(capienzaField.getText().trim()));
+                tableFilterResult.refresh();
+            }
+    });
 }
+}
+//cambiato tipologia in nome
