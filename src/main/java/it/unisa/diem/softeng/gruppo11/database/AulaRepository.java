@@ -159,14 +159,17 @@ public class AulaRepository implements Repository<Aula>{
         // "WHERE 1=1" è una condizione sempre vera: serve come base neutra per poter
         // accodare liberamente uno o più "AND ..." senza dover controllare se è il primo filtro.
         String sql = "SELECT * FROM aule WHERE 1=1";
-
         for (int i = 0; i < filtro.length; i++) {
             // Salta la coppia se manca il nome del campo o il valore da cercare
             if (filtro[i] != null && valore[i] != null) {
                 // Costruisce dinamicamente la condizione racchiudendo il valore tra apici singoli ('...').
                 // Il .replace("'", "''") raddoppia eventuali apostrofi nel testo
                 // per evitare che PostgreSQL li interpreti come fine stringa generando un errore di sintassi.
-                sql += " AND " + filtro[i] + " ILIKE '" + valore[i].replace("'", "''") + "%'";
+                if (filtro[i].equalsIgnoreCase("capienza")) { //ILIKE non funziona con i tipi non stringa
+                    sql += " AND capienza >= " + Integer.parseInt(valore[i]); //oppure se vogliamo maggiore o uguale di 
+                } else { 
+                    sql += " AND " + filtro[i] + " ILIKE '" + valore[i].replace("'", "''") + "%'";
+                }
             }
         }
 
