@@ -12,17 +12,20 @@ import javafx.scene.control.Tab;
  *        e inoltra i Model ai controller dei singoli tab
  */
 public class HomeController implements Initializable{
+    @FXML private AulaController auleController;
+    @FXML private Tab auleTab;
     @FXML private DocenteController docentiController;
     @FXML private Tab docentiTab;
     private boolean primoAvvio = false;
+    
     
     /**
      * @brief Passa i Model ai controller dei tab
      */
     public void initModel(AulaModel aulaModel, DocenteModel docenteModel, PrenotazioneModel prenotazioneModel) {
         docentiController.initModel(docenteModel);
-        // auleController.initModel(aulaModel);                 // quando AulaController avrà initModel
-        // prenotazioniController.initModel(prenotazioneModel); // idem
+        auleController.initModel(aulaModel);                 
+        // prenotazioniController.initModel(prenotazioneModel);  // quando prenotazioniController avrà initModel
     }
 
     @Override
