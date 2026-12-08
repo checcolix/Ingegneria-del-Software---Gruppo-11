@@ -61,31 +61,12 @@ public class ElencoAula extends Elenco<Aula> {
     * @post gli elementi trovati vengono inseriti anche nell'elenco su cui è invocato il metodo
     * @return le aule trovate, lista vuota se nessuna
     */
-   public List<Aula> cerca(String nome, String codice, Boolean elettrificata, Integer capienzaMinima){
-        List<Aula> risultati = new ArrayList<>();
-        List<Aula> tutte = super.repository.scaricaTutti();
-
-        for (Aula a : tutte) {
-            if (!StringUtils.isBlank(nome)) {
-                if (a.getNome() == null || !a.getNome().toLowerCase().contains(nome.trim().toLowerCase())) {
-                    continue;
-                }
-            }
-            if (!StringUtils.isBlank(codice) && !a.getCodice().equals(codice.trim())) {
-                continue;
-            }
-            if (elettrificata != null && a.isElettrificata() != elettrificata) {
-                continue;
-            }
-            if (capienzaMinima != null && a.getCapienza() < capienzaMinima) {
-                continue;
-            }
-
-            risultati.add(a);
-            super.elementi.putIfAbsent(a.getCodice(), a);
-        }
-
-        return risultati;
+   public List<Aula> cerca(String aulaEdificio, String codice, Integer capienza){
+        String[] filtri = {"edificio", "codice", "capienza"};
+        String[] valori = {aulaEdificio, codice, capienza == null ? null : String.valueOf(capienza)}; 
+        List<Aula> filtrate = super.repository.scaricaConFiltro(filtri, valori);
+        System.out.println(filtrate);
+        return filtrate;
    }
 
    /**
@@ -192,6 +173,17 @@ public class ElencoAula extends Elenco<Aula> {
         super.repository.salva(newAula);
         return true;
    }
+    /**
+     * @brief popola la lista con TUTTI le aule memorizzati, mediante l'interfaccia repository
+     * @return la lista popolata con i docenti ottenuti dall'interfaccia repository
+     *
+     */
+    public List<Aula> getElementiTutti() {
+        for (Aula a : repository.scaricaTutti()){
+           super.elementi.putIfAbsent(a.getCodice(), a);
+        }
+        return getElementi();
+    }
 
     
 }
