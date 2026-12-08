@@ -36,7 +36,7 @@ public class HomeController implements Initializable{
         docentiTab.setOnSelectionChanged(e -> {
             if (docentiTab.isSelected() && docentiTab.getUserData() == null) {
                 //Riempo la lista chuiamando un cerca service con campi vuoti
-                docentiController.lanciaCercaService("","");
+                docentiController.lanciaCercaService("","","");
                 //lo si fa solo al primo avvio per evitare di ripopolare la lista inutilmente ad ogni cambio tab, campo interno generico
                 docentiTab.setUserData(true); // Segna il tab come già caricato
             }

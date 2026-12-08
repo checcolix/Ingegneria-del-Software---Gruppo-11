@@ -5,6 +5,7 @@
  */
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
+import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.elenchi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 
@@ -13,7 +14,7 @@ import it.unisa.diem.softeng.gruppo11.persone.*;
  * @author sebastiano
  */
 public final class OperatoreModel extends Model<Operatore, ElencoOperatore> {
-    public OperatoreModel(ElencoOperatore elenco) {
+    public OperatoreModel(ElencoOperatore elenco) throws DatabaseException {
         super(elenco);
     }
 }

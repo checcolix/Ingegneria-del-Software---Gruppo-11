@@ -18,11 +18,13 @@ public class DocenteCercaService extends Service<String>{
     private DocenteModel model;
     private String docenteCognome;
     private String docenteMail;
+    private String dipartimento;
 
-    public DocenteCercaService(DocenteModel model, String docenteCognome, String docenteMail) {
+    public DocenteCercaService(DocenteModel model, String docenteCognome, String docenteMail,String dipartimento) {
         this.model = model;
         this.docenteCognome = docenteCognome;
         this.docenteMail = docenteMail;
+        this.dipartimento =dipartimento;
     }
 
     
@@ -33,7 +35,7 @@ public class DocenteCercaService extends Service<String>{
                 //sarebbe la run del thread
                 protected String call() throws Exception {
                     List<Docente> risultati;
-                if (StringUtils.isBlank(docenteCognome) && StringUtils.isBlank(docenteMail)) {
+                if (StringUtils.isBlank(docenteCognome) && StringUtils.isBlank(docenteMail) && StringUtils.isBlank(dipartimento))  {
                         //Svuoto la lista osservabile
                         Platform.runLater(() -> {
                             if (!isCancelled()) model.getLista().clear();
@@ -45,7 +47,7 @@ public class DocenteCercaService extends Service<String>{
                         Platform.runLater(() -> {
                             if (!isCancelled()) model.getLista().clear();
                         });
-                        risultati = model.getElenco().cerca(docenteCognome, docenteMail);
+                        risultati = model.getElenco().cerca(docenteCognome, docenteMail,dipartimento);
                     }
                 //animazione
                 int n = risultati.size();

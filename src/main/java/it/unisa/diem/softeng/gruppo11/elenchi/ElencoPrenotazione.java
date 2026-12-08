@@ -13,6 +13,7 @@
  */
 package it.unisa.diem.softeng.gruppo11.elenchi;
 import it.unisa.diem.softeng.gruppo11.database.*;
+import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.time.LocalDateTime;
@@ -61,7 +62,7 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
      * @return le prenotazioni trovate, ordinate per data e ora; lista vuota se nessuna
      */
     public List<Prenotazione> cerca(Aula aula, Docente docente, TipoAttivita tipoAttivita,
-            String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine){
+            String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine) throws DatabaseException{
         
         List<Prenotazione> risultati = new ArrayList<>();
         List<Prenotazione> tutte = super.repository.scaricaTutti();
@@ -106,7 +107,7 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
      * @param[in] elemento prenotazione da aggiungere
      */
     @Override
-    public void aggiungi(Prenotazione elemento) {
+    public void aggiungi(Prenotazione elemento) throws DatabaseException {
         if (super.elementi.putIfAbsent(elemento.getId(), elemento) == null) {
             super.repository.salva(elemento);
         }
@@ -121,7 +122,7 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
      * @param[in] elemento prenotazione da eliminare
      */
     @Override
-    public void elimina(Prenotazione elemento) {
+    public void elimina(Prenotazione elemento) throws DatabaseException {
         super.elementi.remove(elemento.getId());
         super.repository.elimina(elemento);
     }
@@ -166,7 +167,7 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
    public boolean modificaPrenotazione(Prenotazione p, Aula newAula, Docente newDocente,
            TipoAttivita newTipoAttivita, String newDenominazioneAttivita,
            LocalDateTime newDataOraInizio, LocalDateTime newDataOraFine,
-           String tokenOperatoreModificante){
+           String tokenOperatoreModificante) throws DatabaseException{
        if(p == null || !super.elementi.containsKey(p.getId())){
            return false;
        }

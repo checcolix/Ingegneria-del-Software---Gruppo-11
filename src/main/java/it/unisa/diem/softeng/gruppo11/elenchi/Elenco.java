@@ -16,6 +16,7 @@
 package it.unisa.diem.softeng.gruppo11.elenchi;
 import java.util.*;
 import it.unisa.diem.softeng.gruppo11.database.*;
+import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 
 /**
  * @brief Modella un elenco generico di elementi sincronizzato con un meccanismo di persistenza.
@@ -62,7 +63,7 @@ public abstract class Elenco<T> {
      * @brief aggiunge l'elemento all'elenco al RunTime e alla repository ai fini della memorizzazione
      * @post l'elemento viene aggiunto all'elenco esterno e all'elenco interno
      */
-    public abstract void aggiungi(T elemento);
+    public abstract void aggiungi(T elemento) throws DatabaseException;
     
     /**
      * 
@@ -70,7 +71,7 @@ public abstract class Elenco<T> {
      * @brief elimina l'elemento dall'elenco al RunTime e dalla repository ai fini della memorizzazione
      * @post l'elemento viene eliminato dall'elenco esterno e dall'elenco interno
      */
-    public abstract void elimina(T elemento);
+    public abstract void elimina(T elemento) throws DatabaseException;
     
     
     /**
@@ -78,7 +79,7 @@ public abstract class Elenco<T> {
      * @return la lista popolata con gli elementi ottenuti dall'interfaccia repository
      *
      */
-    public abstract List<T> getElementi();
+    public abstract List<T> getElementi() throws DatabaseException;
     
     
 }

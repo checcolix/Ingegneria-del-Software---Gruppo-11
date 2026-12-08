@@ -1,16 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.effect.*?>
-<?import javafx.scene.paint.*?>
-<?import javafx.scene.shape.*?>
-<?import javafx.scene.image.*?>
-<?import javafx.geometry.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.text.*?>
-<?import java.lang.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<HBox spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.DocenteController">
+<HBox spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.DocenteController">
                        <padding>
                           <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                        </padding>
@@ -153,13 +160,13 @@
                                       <VBox spacing="3.0" HBox.hgrow="ALWAYS">
                                          <children>
                                             <Label text="Email" />
-                                            <TextField fx:id="filterDipartimentoField" promptText="Filtra Email" />
+                                            <TextField fx:id="filterEmailField" promptText="Filtra Email" />
                                          </children>
                                       </VBox>
                   <VBox layoutX="436.0" layoutY="10.0" spacing="3.0">
                      <children>
                         <Label text="Dipartimento" />
-                        <TextField fx:id="filterDipartimentoField1" promptText="Filtra Dipartimento" />
+                        <TextField fx:id="filterDipartimentoField" promptText="Filtra Dipartimento" />
                      </children>
                   </VBox>
                                    </children>

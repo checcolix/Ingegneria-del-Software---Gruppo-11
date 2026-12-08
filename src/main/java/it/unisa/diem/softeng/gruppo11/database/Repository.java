@@ -14,6 +14,8 @@
  *
  */
 package it.unisa.diem.softeng.gruppo11.database;
+
+import it.unisa.diem.softeng.gruppo11.eccezioni.*;
 import java.util.*;
 
 /**
@@ -35,10 +37,12 @@ import java.util.*;
 public interface Repository<T> {
     
     /**
-     * 
+     * @brief Scarica tutti gli elementi presenti nel database.
+     *
      * @return una lista contenente gli elementi per tutti i record presenti
+     * @throws DatabaseException se si verifica un errore durante l'accesso al database
      */
-    List<T> scaricaTutti();
+    List<T> scaricaTutti() throws DatabaseException;
     
     
     /**
@@ -55,8 +59,9 @@ public interface Repository<T> {
      * @param[in] campi nomi dei campi su cui filtrare
      * @param[in] valori prefissi da cercare, nella stessa posizione del campo corrispondente in campi
      * @return gli elementi i cui campi iniziano con i valori indicati per tutti i criteri, lista vuota se nessuno corrisponde
+     * @throws DatabaseException se si verifica un errore durante la ricerca nel database
      */
-    List<T> scaricaConFiltro(String[] campi, String[] valori);
+    List<T> scaricaConFiltro(String[] campi, String[] valori) throws DatabaseException;
     
     
     /**
@@ -68,8 +73,9 @@ public interface Repository<T> {
      * @pre  elemento non è null e la sua chiave primaria non è già presente nel database.
      * @pre  I valori dell'elemento rispettano tutti i vincoli di integrità (NOT NULL, UNIQUE, CHECK, FOREIGN KEY) della tabella.
      * @param[in] elemento l'oggetto di dominio da memorizzare
+     * @throws DatabaseException se si verifica un errore durante il salvataggio o la violazione di un vincolo del database
      */
-    void salva(T elemento);
+    void salva(T elemento) throws DatabaseException;
 
     /**
      * @brief Elimina un elemento esistente dal database.
@@ -80,8 +86,9 @@ public interface Repository<T> {
      * @pre  elemento non è null e la sua chiave primaria identifica un record esistente nel database.
      * @pre  Il record non è referenziato da vincoli di chiave esterna (FOREIGN KEY) che ne impediscono la rimozione.
      * @param[in] elemento l'oggetto di dominio contenente l'identificativo del record da eliminare
+     * @throws DatabaseException se si verifica un errore durante l'eliminazione o la violazione di un vincolo del database
      */
-    void elimina(T elemento);
+    void elimina(T elemento) throws DatabaseException;
     
     /**
      * @brief Aggiorna i dati di un elemento esistente all'interno del database.
@@ -93,6 +100,7 @@ public interface Repository<T> {
      * @pre  elemento non è null e la sua chiave primaria identifica un record già presente nel database.
      * @pre  I nuovi valori rispettano tutti i vincoli di integrità (NOT NULL, UNIQUE, CHECK, FOREIGN KEY) della tabella.
      * @param[in] elemento l'oggetto contenente l'identificativo del record da modificare e i nuovi dati da salvare
+     * @throws DatabaseException se si verifica un errore durante l'aggiornamento o la violazione di un vincolo del database
      */
-    public void aggiorna(T elemento);
+    void aggiorna(T elemento) throws DatabaseException;
 }

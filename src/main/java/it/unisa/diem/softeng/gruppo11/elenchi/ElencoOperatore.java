@@ -13,6 +13,7 @@
  */
 package it.unisa.diem.softeng.gruppo11.elenchi;
 import it.unisa.diem.softeng.gruppo11.database.*;
+import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.util.ArrayList;
@@ -54,7 +55,7 @@ public class ElencoOperatore extends Elenco<Operatore> {
      * @post l'operatore viene aggiunto all'elenco esterno e all'elenco interno
      */
     @Override
-    public void aggiungi(Operatore elemento) {
+    public void aggiungi(Operatore elemento) throws DatabaseException {
         if(super.elementi.putIfAbsent(elemento.getTokenAccount(), elemento) == null){
             repository.salva(elemento);
         }
@@ -67,7 +68,7 @@ public class ElencoOperatore extends Elenco<Operatore> {
      * @post l'operatore viene eliminato dall'elenco esterno e dall'elenco interno
      */
     @Override
-    public void elimina(Operatore elemento) {
+    public void elimina(Operatore elemento) throws DatabaseException {
         super.elementi.remove(elemento.getTokenAccount());
         repository.elimina(elemento);
     }
@@ -101,7 +102,7 @@ public class ElencoOperatore extends Elenco<Operatore> {
     *
     * @return true se l'operatore esiste nell'elenco ed è stato modificato, false altrimenti
     */
-   public boolean modificaOperatore(Operatore op, String newNome, String newCognome, String newEmail, String newPassword){
+   public boolean modificaOperatore(Operatore op, String newNome, String newCognome, String newEmail, String newPassword) throws DatabaseException{
        if(op == null || !super.elementi.containsKey(op.getTokenAccount())){
            return false;
        }
@@ -128,7 +129,7 @@ public class ElencoOperatore extends Elenco<Operatore> {
         return true;
    }
    
-   public Operatore scaricaOperatore(String email){
+   public Operatore scaricaOperatore(String email) throws DatabaseException{
        String[] campi = {"email"};
        String[] valori = {email};
        List<Operatore> result = repository.scaricaConFiltro(campi, valori);

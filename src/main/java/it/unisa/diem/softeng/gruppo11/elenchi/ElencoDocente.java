@@ -5,6 +5,7 @@
  */
 package it.unisa.diem.softeng.gruppo11.elenchi;
 import it.unisa.diem.softeng.gruppo11.database.*;
+import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.util.*;
@@ -44,7 +45,7 @@ public class ElencoDocente extends Elenco<Docente>{
      * @post il docente viene aggiunto all'elenco esterno e all'elenco interno
      */
     @Override
-    public void aggiungi(Docente elemento) {
+    public void aggiungi(Docente elemento) throws DatabaseException {
         if(super.elementi.putIfAbsent(elemento.getEmail(), elemento) == null){
             repository.salva(elemento);
         }
@@ -57,7 +58,7 @@ public class ElencoDocente extends Elenco<Docente>{
      * @post il docente viene eliminato dall'elenco esterno e dall'elenco interno
      */
     @Override
-    public void elimina(Docente elemento) {
+    public void elimina(Docente elemento) throws DatabaseException {
         super.elementi.remove(elemento.getEmail());
         repository.elimina(elemento);
     }
@@ -82,9 +83,9 @@ public class ElencoDocente extends Elenco<Docente>{
     * @post gli elementi trovati vengono inseriti anche nell'elenco su cui è invocato il metodo
     * @return i docenti trovati, ordinati per cognome e nome; lista vuota se nessuno
     */
-   public List<Docente> cerca(String cognome, String email){
-        String[] filtri = {"cognome", "email"};
-        String[] valori = {cognome, email}; 
+   public List<Docente> cerca(String cognome, String email, String dipartimento) throws DatabaseException{
+        String[] filtri = {"cognome", "email", "dipartimento"};
+        String[] valori = {cognome, email, dipartimento}; 
         List<Docente> filtrati = super.repository.scaricaConFiltro(filtri, valori);
         return filtrati;
    }
@@ -108,7 +109,7 @@ public class ElencoDocente extends Elenco<Docente>{
     *
     * @return true se il docente esiste nell'elenco ed è stato modificato, false altrimenti
     */
-    public boolean modificaDocente(Docente d, String newNome, String newCognome, String newDipartimento){
+    public boolean modificaDocente(Docente d, String newNome, String newCognome, String newDipartimento) throws DatabaseException{
         if(d == null || !super.elementi.containsKey(d.getEmail())){
            return false;
        }
@@ -137,7 +138,7 @@ public class ElencoDocente extends Elenco<Docente>{
      * @return la lista popolata con i docenti ottenuti dall'interfaccia repository
      *
      */
-    public List<Docente> getElementiTutti() {
+    public List<Docente> getElementiTutti() throws DatabaseException {
         for (Docente d : repository.scaricaTutti()){
            super.elementi.putIfAbsent(d.getEmail(), d);
         }

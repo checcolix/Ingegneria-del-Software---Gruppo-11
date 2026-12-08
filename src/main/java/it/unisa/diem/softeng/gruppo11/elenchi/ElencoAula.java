@@ -18,6 +18,7 @@
  */
 package it.unisa.diem.softeng.gruppo11.elenchi;
 import it.unisa.diem.softeng.gruppo11.database.*;
+import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.time.LocalDateTime;
@@ -61,7 +62,7 @@ public class ElencoAula extends Elenco<Aula> {
     * @post gli elementi trovati vengono inseriti anche nell'elenco su cui è invocato il metodo
     * @return le aule trovate, lista vuota se nessuna
     */
-   public List<Aula> cerca(String aulaEdificio, String codice, Integer capienza){
+   public List<Aula> cerca(String aulaEdificio, String codice, Integer capienza) throws DatabaseException{
         String[] filtri = {"edificio", "codice", "capienza"};
         String[] valori = {aulaEdificio, codice, capienza == null ? null : String.valueOf(capienza)}; 
         List<Aula> filtrate = super.repository.scaricaConFiltro(filtri, valori);
@@ -96,7 +97,7 @@ public class ElencoAula extends Elenco<Aula> {
      * @post l'aula viene aggiunta all'elenco esterno e all'elenco interno
      */
     @Override
-    public void aggiungi(Aula elemento) {
+    public void aggiungi(Aula elemento) throws DatabaseException {
         if(super.elementi.putIfAbsent(elemento.getCodice(), elemento) == null){
             repository.salva(elemento);
         }
@@ -109,7 +110,7 @@ public class ElencoAula extends Elenco<Aula> {
      */
     
     @Override
-    public void elimina(Aula elemento) {
+    public void elimina(Aula elemento) throws DatabaseException {
         super.elementi.remove(elemento.getCodice());
         repository.elimina(elemento);
     }
@@ -143,7 +144,7 @@ public class ElencoAula extends Elenco<Aula> {
      *
      * @return true se l'aula esiste nell'elenco ed è stata modificata, false altrimenti
      */
-    public boolean modificaAula(Aula a, String newNome, String newEdificio, Integer newPiano, Integer newCapienza, boolean newElettrificazione){
+    public boolean modificaAula(Aula a, String newNome, String newEdificio, Integer newPiano, Integer newCapienza, boolean newElettrificazione) throws DatabaseException{
        if(a == null || !super.elementi.containsKey(a.getCodice())){
            return false;
        }
@@ -180,7 +181,7 @@ public class ElencoAula extends Elenco<Aula> {
      * @return la lista popolata con i docenti ottenuti dall'interfaccia repository
      *
      */
-    public List<Aula> getElementiTutti() {
+    public List<Aula> getElementiTutti() throws DatabaseException {
         for (Aula a : repository.scaricaTutti()){
            super.elementi.putIfAbsent(a.getCodice(), a);
         }

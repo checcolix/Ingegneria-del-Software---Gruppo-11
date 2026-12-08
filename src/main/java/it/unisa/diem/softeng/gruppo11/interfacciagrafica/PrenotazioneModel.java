@@ -5,6 +5,7 @@
  */
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
+import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.elenchi.ElencoPrenotazione;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.Prenotazione;
 
@@ -13,7 +14,7 @@ import it.unisa.diem.softeng.gruppo11.gestionespazi.Prenotazione;
  * @author sebastiano
  */
 public class PrenotazioneModel extends Model<Prenotazione, ElencoPrenotazione> {
-    public PrenotazioneModel(ElencoPrenotazione elenco) {
+    public PrenotazioneModel(ElencoPrenotazione elenco) throws DatabaseException {
         super(elenco);
     }
 }

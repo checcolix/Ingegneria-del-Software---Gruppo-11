@@ -26,7 +26,7 @@ package it.unisa.diem.softeng.gruppo11.eccezioni;
  *
  * @see RuntimeException
  */
-public class DatabaseException extends RuntimeException{
+public class DatabaseException extends Exception{
 
     /**
      * Creates a new instance of <code>DatabaseException</code> without detail

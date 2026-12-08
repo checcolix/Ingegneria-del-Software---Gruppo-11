@@ -5,6 +5,7 @@
  */
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
+import it.unisa.diem.softeng.gruppo11.eccezioni.*;
 import it.unisa.diem.softeng.gruppo11.elenchi.*;
 import javafx.collections.*;
 
@@ -36,7 +37,7 @@ public abstract class Model<T, E extends Elenco<T>> {
      * @pre elenco != null
      * @post La lista osservabile è inizializzata e vuota
      */
-    public Model(E elenco) {
+    public Model(E elenco) throws DatabaseException {
         this.elenco = elenco;
         this.lista = FXCollections.observableArrayList(elenco.getElementi());
     }
@@ -67,7 +68,7 @@ public abstract class Model<T, E extends Elenco<T>> {
     * @param[in] elemento elemento da aggiungere
     * @return true se l'elemento è stato aggiunto, false se era già presente
     */
-   public boolean aggiungi(T elemento) {
+   public boolean aggiungi(T elemento) throws DatabaseException{
        if (elenco.getElementi().contains(elemento)) {
            return false;
        }
@@ -79,7 +80,7 @@ public abstract class Model<T, E extends Elenco<T>> {
      * @brief Rimuove un elemento all'elenco del dominio associato al Model
      * @post l'elemento è rimosso sia nell'elenco sia nella lista osservabile
      */
-    public void rimuovi(T elemento) {
+    public void rimuovi(T elemento) throws DatabaseException {
     elenco.elimina(elemento);
     lista.remove(elemento);
     }

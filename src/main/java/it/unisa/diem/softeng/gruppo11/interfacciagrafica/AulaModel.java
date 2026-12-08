@@ -5,6 +5,7 @@
  */
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
+import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.elenchi.*;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 
@@ -13,7 +14,7 @@ import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
  * @author sebastiano
  */
 public final class AulaModel extends Model<Aula, ElencoAula> {
-    public AulaModel(ElencoAula elenco) {
+    public AulaModel(ElencoAula elenco) throws DatabaseException {
         super(elenco);
     }
 }

@@ -1,8 +1,11 @@
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
+import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.net.URL;
 import java.util.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
 import javafx.beans.binding.*;
@@ -38,14 +41,17 @@ public class DocenteController implements Initializable {
     @FXML private TableColumn<Docente, Void> azioniClm; 
     @FXML
     private TextField filterCognomeField;
-    @FXML
-    private TextField filterDipartimentoField;
+    
     @FXML
     private Button resetSearchButton;
     @FXML
     private Button cercaButton;
     @FXML
     private Label avvisiDisplay;
+    @FXML
+    private TextField filterEmailField;
+    @FXML
+    private TextField filterDipartimentoField;
 
     /**
      * Initializes the controller class.
@@ -84,7 +90,11 @@ public class DocenteController implements Initializable {
 
                     conferma.showAndWait().ifPresent(risposta -> {
                         if (risposta == elimina) {
-                            model.rimuovi(d);
+                            try {
+                                model.rimuovi(d);
+                            } catch (DatabaseException ex) {
+                                AlertHelper.mostra("Docente già presente", "Docente già presente", ex.getMessage());
+                            }
                         }
                     });
                 });
@@ -123,31 +133,33 @@ public class DocenteController implements Initializable {
                 } else {
                     AlertHelper.mostra("Docente già presente", "Docente già presente", "Esiste già un docente con email " + email + ".");
                 }
-            } catch (RuntimeException ex) {   // DatabaseException è unchecked
-                 ex.printStackTrace();
+            } catch (DatabaseException ex) {
+               AlertHelper.mostra("Docente già presente", "Docente già presente", ex.getMessage());
             }
         });
         
         cercaButton.textProperty().bind(
         Bindings.when(filterCognomeField.textProperty().isNotEmpty()
-                  .or(filterDipartimentoField.textProperty().isNotEmpty()))
+                  .or(filterDipartimentoField.textProperty().isNotEmpty()).or(filterEmailField.textProperty().isNotEmpty()))
                     .then("Cerca")
                     .otherwise("Scarica Elenco completo"));
         
         
         
         cercaButton.setOnAction(e -> {
-            lanciaCercaService(filterCognomeField.getText(), filterDipartimentoField.getText());
+            lanciaCercaService(filterCognomeField.getText(), filterEmailField.getText(),filterDipartimentoField.getText());
         });
         
         //ACTION CHE INTERCETTANO CAMBIAMENTI
         filterCognomeField.setOnKeyReleased(e -> {
-            lanciaCercaService(filterCognomeField.getText(), filterDipartimentoField.getText());
+            lanciaCercaService(filterCognomeField.getText(), filterEmailField.getText(),filterDipartimentoField.getText());
+        });
+        filterEmailField.setOnKeyReleased(e -> {
+            lanciaCercaService(filterCognomeField.getText(), filterEmailField.getText(),filterDipartimentoField.getText());
         });
         filterDipartimentoField.setOnKeyReleased(e -> {
-            lanciaCercaService(filterCognomeField.getText(), filterDipartimentoField.getText());
+            lanciaCercaService(filterCognomeField.getText(), filterEmailField.getText(),filterDipartimentoField.getText());
         });
-        
         resetSearchButton.setOnAction(e->{
             /**
              * Ferma il caricamento in corso prima di svuotare la tabella,
@@ -176,14 +188,14 @@ public class DocenteController implements Initializable {
         tableFilterResult.setItems(model.getLista());
     }
 
-    public void lanciaCercaService(String cognome, String email) {
+    public void lanciaCercaService(String cognome, String email, String dipartimento) {
         /** Interrompe l'eventuale ricerca precedente ancora 
              * in corso per evitare sovrapposizioni e duplicati nella tabella
         */
         if (serviceAttivo != null) {
             serviceAttivo.cancel();
         }
-        serviceAttivo = new DocenteCercaService(model, cognome, email);
+        serviceAttivo = new DocenteCercaService(model, cognome, email,dipartimento);
         serviceAttivo.start();
         ///mentre il thread scarica, mostro lo stato sullo schermo in basso usando il costrutto when
         avvisiDisplay.textProperty().bind(Bindings.when(serviceAttivo.runningProperty()).then(serviceAttivo.messageProperty()).otherwise("Elenco disponibile"));
@@ -223,11 +235,15 @@ public class DocenteController implements Initializable {
 
         dialog.showAndWait().ifPresent(risposta -> {
             if (risposta == salva) {
-                //modifica nel database e in locale
-                model.getElenco().modificaDocente(d,
-                        nomeField.getText().trim(),
-                        cognomeField.getText().trim(),
-                        dipartimentoField.getText().trim());
+                try {
+                    //modifica nel database e in locale
+                    model.getElenco().modificaDocente(d,
+                            nomeField.getText().trim(),
+                            cognomeField.getText().trim(),
+                            dipartimentoField.getText().trim());
+                } catch (DatabaseException ex) {
+                    AlertHelper.mostra("Docente già presente", "Docente già presente", ex.getMessage());
+                }
                 //aggiorna nella lista osservabil
                 tableFilterResult.refresh();
             }

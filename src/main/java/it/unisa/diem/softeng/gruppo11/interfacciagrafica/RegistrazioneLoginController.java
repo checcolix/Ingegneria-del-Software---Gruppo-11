@@ -10,8 +10,11 @@ import it.unisa.diem.softeng.gruppo11.persone.*;
 import com.password4j.Argon2Function;
 import com.password4j.Password;
 import com.password4j.types.Argon2;
+import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import javafx.scene.control.*;
 import java.io.IOException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -61,7 +64,11 @@ public class RegistrazioneLoginController implements Initializable {
 
             Operatore op = new Operatore(nameRegister.getText(), surnameRegister.getText(),
                                          emailRegister.getText(), passwordHashata);
-            model.getElenco().aggiungi(op);
+            try {
+                model.getElenco().aggiungi(op);
+            } catch (DatabaseException ex) {
+                AlertHelper.mostra("Operatore già presente", "Operatore già presente", "Esiste già un'operatore con token_account " + op.getTokenAccount() + ".");
+            }
         });
 
         loginBtn.setOnAction(e -> lanciaLoginService(emailLogin.getText(), passwordLogin.getText()));
