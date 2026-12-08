@@ -73,6 +73,10 @@ public class AulaController implements Initializable {
     private TableColumn<Aula, String> pianoClm;
     @FXML
     private TableColumn<Aula, String> elettrificataClm;
+    @FXML
+    private Button resetSearchButton;
+    @FXML
+    private Button cercaButton;
     
 
     /**
@@ -251,6 +255,38 @@ public class AulaController implements Initializable {
                     AlertHelper.mostra("Aula già presente", "Aula già presente", ex.getMessage());
                 }
         });
+        resetSearchButton.setOnAction(e->{
+            /**
+             * Ferma il caricamento in corso prima di svuotare la tabella,
+             * evitando che il thread continui ad aggiungere righe dopo il reset
+            */
+            
+            if (serviceAttivo != null) serviceAttivo.cancel();
+            filterCodiceField.clear();
+            filterNomeField.clear();
+            filterCapienzaField.clear();
+            elettrificazioneFillterButton.setSelected(false);
+            model.getLista().clear();
+        });
+        cercaButton.textProperty().bind(
+        Bindings.when(filterCodiceField.textProperty().isNotEmpty()
+                  .or(filterNomeField.textProperty().isNotEmpty()).or(filterCapienzaField.textProperty().isNotEmpty()))
+                    .then("Cerca")
+                    .otherwise("Scarica Elenco completo"));
+        
+        
+        
+        cercaButton.setOnAction(e -> {
+            Integer capienza = StringUtils.isBlank(filterCapienzaField.getText())
+                    ? null : Integer.valueOf(filterCapienzaField.getText().trim());
+            lanciaCercaService(
+                filterCodiceField.getText().trim(),
+                filterNomeField.getText().trim(),
+                capienza,
+                null
+            );
+        });
+            
         
         
     }   
