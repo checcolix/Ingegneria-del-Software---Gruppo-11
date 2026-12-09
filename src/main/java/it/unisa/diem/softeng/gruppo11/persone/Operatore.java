@@ -112,5 +112,14 @@ public class Operatore extends Persona {
         Operatore operatore = (Operatore) o;
         return operatore.getEmail().equals(this.getEmail());
     }
+    
+
+    @Override
+    public int hashCode() {
+        int hash = 7;
+        String email = this.getEmail();
+        hash = 53 * hash + (email == null ? 0 : email.hashCode());
+        return hash;
+    }
    
 }
