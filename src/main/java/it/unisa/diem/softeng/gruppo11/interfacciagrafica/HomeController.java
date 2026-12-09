@@ -43,13 +43,21 @@ public class HomeController implements Initializable{
     private OperatoreModel model;
     private Operatore operatoreSessione;
     
+    private AulaModel aulaModel;
+    private DocenteModel docenteModel;
+    private PrenotazioneModel prenotazioneModel;
+    
     
     /**
-     * @brief Passa i Model ai controller dei tab
+     * @brief Passa i Model ai controller dei tab, anch'esso possiede il model di aula,docente e prenotazione per poter rilanciare la finestra di login in caso di logout
      */
-    public void initModel(AulaModel aulaModel, DocenteModel docenteModel, PrenotazioneModel prenotazioneModel, OperatoreModel operatoreModel, Operatore operatore) {
-        model = operatoreModel;              // NUOVO: serviva per il salvataggio
-        operatoreSessione = operatore;       // SPOSTATO fuori dall'if
+    public void initModel(AulaModel aulaModel, DocenteModel docenteModel, PrenotazioneModel prenotazioneModel,OperatoreModel operatoreModel, Operatore operatore) {
+        this.aulaModel = aulaModel;
+        this.docenteModel = docenteModel;
+        this.prenotazioneModel = prenotazioneModel;
+        model = operatoreModel;
+        operatoreSessione = operatore;model = operatoreModel;
+        operatoreSessione = operatore;
         docentiController.initModel(docenteModel);
         auleController.initModel(aulaModel);                 
         // prenotazioniController.initModel(prenotazioneModel);  // quando prenotazioniController avrà initModel
@@ -91,6 +99,8 @@ public class HomeController implements Initializable{
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/unisa/diem/softeng/gruppo11/interfacciagrafica/SchermataAvvio.fxml"));
                 Parent root = loader.load();
+                RegistrazioneLoginController rl = loader.getController();
+                rl.initModel(model, aulaModel, docenteModel, prenotazioneModel);
                 Stage stage = (Stage) logoutButton.getScene().getWindow();
                 stage.setScene(new Scene(root));
             } catch (IOException ex) {
@@ -98,7 +108,7 @@ public class HomeController implements Initializable{
             }
         }
     });
-}
+    }
     
     private void apriDialogModifica(Operatore o) {
         Dialog<ButtonType> dialog = new Dialog<>();
