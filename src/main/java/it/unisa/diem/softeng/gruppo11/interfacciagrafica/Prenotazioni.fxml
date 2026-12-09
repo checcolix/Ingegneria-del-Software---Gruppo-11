@@ -367,34 +367,75 @@
                                   <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                                </padding>
                                <children>
-                                  <VBox spacing="2.0">
-                                     <children>
-                                        <Label text="Elenco Prenotazioni" textFill="#1A1A1A">
-                                           <font>
-                                              <Font name="Segoe UI Bold" size="20.0" />
-                                           </font>
-                                        </Label>
-                                        <Label text="Ordinato per data e ora" textFill="#555555">
-                                           <font>
-                                              <Font size="12.0" />
-                                           </font>
-                                        </Label>
-                                     </children>
-                                  </VBox>
+            <HBox prefHeight="59.0" prefWidth="932.0">
+               <children>
+                                        <VBox prefHeight="67.0" prefWidth="165.0" spacing="2.0">
+                                           <children>
+                                              <Label text="Elenco Prenotazioni" textFill="#1A1A1A">
+                                                 <font>
+                                                    <Font name="Segoe UI Bold" size="20.0" />
+                                                 </font>
+                                              </Label>
+                                              <Label text="Ordinato per data e ora" textFill="#555555">
+                                                 <font>
+                                                    <Font size="12.0" />
+                                                 </font>
+                                              </Label>
+                                           </children>
+                                        </VBox>
+                  <Region prefHeight="59.0" prefWidth="589.0" />
+                  <HBox alignment="CENTER" prefHeight="45.0" prefWidth="200.0">
+                     <children>
+                                              <Button fx:id="resetSearchButton" alignment="CENTER_RIGHT" mnemonicParsing="false" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Reset" textFill="WHITE">
+                           <font>
+                              <Font name="Segoe UI Bold" size="13.0" />
+                           </font>
+                        </Button>
+                        <Button fx:id="cercaButton" alignment="CENTER_RIGHT" mnemonicParsing="false" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Cerca" textFill="WHITE">
+                           <font>
+                              <Font name="Segoe UI Bold" size="13.0" />
+                           </font>
+                           <HBox.margin>
+                              <Insets left="10.0" />
+                           </HBox.margin>
+                        </Button>
+                     </children>
+                  </HBox>
+               </children>
+            </HBox>
                                   <HBox spacing="10.0">
                                      <children>
                                         <VBox spacing="3.0" HBox.hgrow="ALWAYS">
                                            <children>
                                               <Label text="Aula" />
-                                              <TextField promptText="Aula" />
+                                              <TextField fx:id="filterAulaSearch" promptText="Aula" />
                                            </children>
                                         </VBox>
                                         <VBox spacing="3.0" HBox.hgrow="ALWAYS">
-                                           <children>
-                                              <Label text="Fascia Oraria" />
-                                              <TextField promptText="Fascia Oraria" />
-                                           </children>
-                                        </VBox>
+   <children>
+      <Label text="Fascia Oraria" />
+                        <HBox prefHeight="3.0" prefWidth="423.0">
+                           <children>
+            <HBox alignment="CENTER_LEFT" prefHeight="26.0" prefWidth="203.0" spacing="5.0">
+               <children>
+                  <Label minWidth="38.0" text="Dalle" />
+                  <Spinner fx:id="filterOraInizioOre" editable="true" initialValue="8" max="23" min="0" prefWidth="65.0" />
+                  <Label text=":" />
+                  <Spinner fx:id="filterOraInizioMin" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="71.0" />
+               </children>
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="5.0">
+               <children>
+                  <Label minWidth="38.0" prefHeight="17.0" prefWidth="39.0" text="Alle" />
+                  <Spinner fx:id="filterOraFineOre" editable="true" initialValue="18" max="23" min="0" prefWidth="65.0" />
+                  <Label text=":" />
+                  <Spinner fx:id="filterOraFineMin" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
+               </children>
+            </HBox>
+                           </children>
+                        </HBox>
+   </children>
+</VBox>
                                         <VBox spacing="3.0" HBox.hgrow="ALWAYS">
                                            <children>
                                               <Label text="Docente" />
@@ -411,7 +452,8 @@
                                   </HBox>
                                   <TableView fx:id="tabellaPrenotazioni" VBox.vgrow="ALWAYS">
                                     <columns>
-                                      <TableColumn fx:id="dataOraClm" prefWidth="140.0" text="Data e Ora" />
+                                      <TableColumn fx:id="dataInizioClm" prefWidth="140.0" text="Inizio" />
+                  <TableColumn fx:id="dataFineClm" prefWidth="140.0" text="Fine" />
                                       <TableColumn fx:id="aulaClm" prefWidth="80.0" text="Aula" />
                                       <TableColumn fx:id="docenteClm" prefWidth="160.0" text="Docente" />
                                       <TableColumn fx:id="attivitaClm" prefWidth="200.0" text="Attività" />

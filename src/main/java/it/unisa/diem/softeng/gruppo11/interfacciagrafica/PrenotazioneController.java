@@ -5,6 +5,7 @@
  * and open the template in the editor.
  */
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
+import it.unisa.diem.softeng.gruppo11.gestionespazi.Prenotazione;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.net.URL;
 import java.time.LocalTime;
@@ -25,13 +26,17 @@ import javafx.scene.layout.*;
 import java.net.URL;
 import java.util.ResourceBundle;
 import javafx.fxml.Initializable;
+import it.unisa.diem.softeng.gruppo11.eccezioni.*;
 
 /**
  *
  * @author francesco bonito sebastiano centore
  */
 public class PrenotazioneController implements Initializable{
-
+    
+    private DocenteModel docenteModel;
+    private AulaModel aulaModel;
+    
     @FXML
     private DatePicker cercaDataDisponibili;
     @FXML
@@ -155,21 +160,37 @@ public class PrenotazioneController implements Initializable{
     @FXML
     private Label avvisiDisplay;
     @FXML
-    private TableView<?> tabellaPrenotazioni;
+    private TableView<Prenotazione> tabellaPrenotazioni;
     @FXML
-    private TableColumn<?, ?> dataOraClm;
+    private TableColumn<Prenotazione, Void> aulaClm;
     @FXML
-    private TableColumn<?, ?> aulaClm;
+    private TableColumn<Prenotazione, Void> docenteClm;
     @FXML
-    private TableColumn<?, ?> docenteClm;
+    private TableColumn<Prenotazione, Void> attivitaClm;
     @FXML
-    private TableColumn<?, ?> attivitaClm;
-    @FXML
-    private TableColumn<?, ?> azioniClm;
+    private TableColumn<Prenotazione, Void> azioniClm;
     @FXML
     private VBox boxFasciaOrariaSingola;
+    @FXML
+    private TableColumn<?, ?> dataInizioClm;
+    @FXML
+    private TableColumn<?, ?> dataFineClm;
     
-    
+    private PrenotazioneModel model;
+    @FXML
+    private Button resetSearchButton;
+    @FXML
+    private Button cercaButton;
+    @FXML
+    private TextField filterAulaSearch;
+    @FXML
+    private Spinner<?> filterOraInizioOre;
+    @FXML
+    private Spinner<?> filterOraInizioMin;
+    @FXML
+    private Spinner<?> filterOraFineOre;
+    @FXML
+    private Spinner<?> filterOraFineMin;
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         configuraSpinners();
@@ -232,7 +253,70 @@ public class PrenotazioneController implements Initializable{
         
         
     }
+    
+    private void initTabella(){
+        dataInizioClm.setCellValueFactory(new PropertyValueFactory<>("DataOraInizio"));
+        dataFineClm.setCellValueFactory(new PropertyValueFactory<>("DataOraFine"));
+        aulaClm.setCellValueFactory(new PropertyValueFactory<>("Aula"));
+        docenteClm.setCellValueFactory(new PropertyValueFactory<>("docente"));
+        attivitaClm.setCellValueFactory(new PropertyValueFactory<>("tipoAttivita"));
+        azioniClm.setCellFactory(col -> new TableCell<Prenotazione, Void>() {
+            private final Button modificaBtn = new Button("Modifica");
+            private final Button eliminaBtn = new Button("Elimina");
+            private final HBox box = new HBox(8, modificaBtn, eliminaBtn);
 
+            {   // inizializzatore: eseguito una volta per cella
+                box.setAlignment(Pos.CENTER);
+                //modificaBtn.setOnAction(e -> apriDialogModifica(getTableView().getItems().get(getIndex())));
+                eliminaBtn.setOnAction(e -> {
+                    /// Ottiene la prenotazione selezionata
+                    Prenotazione p = getTableView().getItems().get(getIndex());
+                    /// Finestra di conferma
+                    Alert conferma = new Alert(Alert.AlertType.CONFIRMATION);
+                    conferma.initOwner(getScene().getWindow());   // la finestra resta legata a quella principale
+                    conferma.setTitle("Conferma eliminazione");
+                    conferma.setHeaderText("Eliminare la prenotazione selezionata?");
+                    conferma.setContentText("L'operazione non può essere annullata.");
+
+                    ButtonType elimina = new ButtonType("Elimina", ButtonBar.ButtonData.OK_DONE);
+                    ButtonType annulla = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
+                    conferma.getButtonTypes().setAll(elimina, annulla);
+
+                    conferma.showAndWait().ifPresent(risposta -> {
+                        if (risposta == elimina) {
+                            try {
+                                model.rimuovi(p);
+                            } catch (DatabaseException ex) {
+                                AlertHelper.mostra("Prenotazione non eliminabile", "Prenotazione non eliminabile", ex.getMessage());
+                            }
+                        }
+                    });
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty ? null : box);
+            }
+        });
+        
+    }
+    
+    private void apriDialogModifica(){
+        throw new UnsupportedOperationException("Da implementare");
+    }
+    
+    public void initModel(PrenotazioneModel model, AulaModel aulaModel, DocenteModel docenteModel) {
+        if (this.model != null) {
+            throw new IllegalStateException("Model già inizializzato");
+        }
+        this.model = model;
+        this.aulaModel=aulaModel;
+        this.docenteModel=docenteModel;
+        tabellaPrenotazioni.setItems(model.getLista());
+    }
+    
     private void configuraSpinners() {
         for (java.lang.reflect.Field f : getClass().getDeclaredFields()) {
             if (!Spinner.class.isAssignableFrom(f.getType())) continue;
@@ -257,4 +341,5 @@ public class PrenotazioneController implements Initializable{
             } catch (IllegalAccessException ignored) {}
         }
     }
+    
 }

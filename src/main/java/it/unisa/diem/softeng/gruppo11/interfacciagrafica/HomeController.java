@@ -40,6 +40,8 @@ public class HomeController implements Initializable{
     @FXML private Tab auleTab;
     @FXML
     private DocenteController docentiController;
+    @FXML
+    private PrenotazioneController prenotazioniController;
     @FXML private Tab docentiTab;
     @FXML
     private Button modificaAccountButton;
@@ -69,7 +71,7 @@ public class HomeController implements Initializable{
         operatoreSessione = operatore;
         docentiController.initModel(docenteModel);
         auleController.initModel(aulaModel);                 
-        // prenotazioniController.initModel(prenotazioneModel);  // quando prenotazioniController avrà initModel
+        prenotazioniController.initModel(prenotazioneModel, aulaModel, docenteModel);
         if (auleTab.isSelected() && auleTab.getUserData() == null) {
             auleController.lanciaCercaService("", "", null,null);
             auleTab.setUserData(true);
