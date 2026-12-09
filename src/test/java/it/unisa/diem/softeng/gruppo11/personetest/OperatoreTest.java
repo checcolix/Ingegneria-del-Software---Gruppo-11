@@ -1,4 +1,4 @@
-package it.unisa.diem.softeng.gruppo11.personeTest;
+package it.unisa.diem.softeng.gruppo11.personetest;
 
 import java.util.UUID;
 import org.junit.jupiter.api.*;
