@@ -1,22 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.shape.*?>
-<?import javafx.scene.image.*?>
-<?import javafx.geometry.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.text.*?>
-<?import java.lang.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.CustomMenuItem?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.MenuButton?>
 <?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.Spinner?>
-<?import javafx.scene.control.SpinnerValueFactory?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.control.SpinnerValueFactory.IntegerSpinnerValueFactory?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<HBox spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
+<HBox spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
                          <padding>
                             <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                          </padding>
@@ -54,30 +59,34 @@
                                                     </VBox>
                                                  </children>
                                               </HBox>
-                        <HBox alignment="CENTER_LEFT" spacing="6.0">
-                            <children>
-                               <Spinner fx:id="cercaOraInizioDisponibileOre" prefWidth="65.0">
-                                  <valueFactory><IntegerSpinnerValueFactory min="0" max="23" initialValue="8" wrapAround="true" /></valueFactory>
-                               </Spinner>
-                               <Label text=":" />
-                               <Spinner fx:id="cercaOraInizioDisponibileMin" prefWidth="65.0">
-                                  <valueFactory><IntegerSpinnerValueFactory min="0" max="59" initialValue="0" amountToStepBy="5" wrapAround="true" /></valueFactory>
-                               </Spinner>
-                            </children>
-                         </HBox>
-
-                         <HBox alignment="CENTER_LEFT" spacing="6.0">
-                            <children>
-                               <Spinner fx:id="cercaOraFineDisponibileOre" prefWidth="65.0">
-                                  <valueFactory><IntegerSpinnerValueFactory min="0" max="23" initialValue="18" wrapAround="true" /></valueFactory>
-                               </Spinner>
-                               <Label text=":" />
-                               <Spinner fx:id="cercaOraFineDisponibileMin" prefWidth="65.0">
-                                  <valueFactory><IntegerSpinnerValueFactory min="0" max="59" initialValue="0" amountToStepBy="5" wrapAround="true" /></valueFactory>
-                               </Spinner>
-                            </children>
-                         </HBox>
-                                              <HBox alignment="CENTER_RIGHT" />
+                                              <HBox spacing="10.0">
+                                                 <children>
+                                                    <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                                       <children>
+                                                          <Label fx:id="cercaOraInizioLabel" text="Ora inizio" />
+                                                          <HBox alignment="CENTER_LEFT" spacing="6.0">
+                                                             <children>
+                                                                <Spinner fx:id="cercaOraInizioDisponibileOre" initialValue="8" max="23" min="0" prefWidth="65.0" />
+                                                                <Label text=":" />
+                                                                <Spinner fx:id="cercaOraInizioDisponibileMin" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                                                             </children>
+                                                          </HBox>
+                                                       </children>
+                                                    </VBox>
+                                                    <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                                       <children>
+                                                          <Label fx:id="cercaOraFineLabel" text="Ora fine" />
+                                                          <HBox alignment="CENTER_LEFT" spacing="6.0">
+                                                             <children>
+                                                                <Spinner fx:id="cercaOraFineDisponibileOre" initialValue="18" max="23" min="0" prefWidth="65.0" />
+                                                                <Label text=":" />
+                                                                <Spinner fx:id="cercaOraFineDisponibileMin" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                                                             </children>
+                                                          </HBox>
+                                                       </children>
+                                                    </VBox>
+                                                 </children>
+                                              </HBox>
                                            </children>
                                         </VBox>
                                      </children>
@@ -186,21 +195,13 @@
              <children>
                 <RadioButton fx:id="rbLunedi" minWidth="90.0" mnemonicParsing="false" text="Lunedì" />
                 <Label text="dalle" />
-                <Spinner fx:id="spDalleOreLunedi" prefWidth="65.0">
-                   <valueFactory><IntegerSpinnerValueFactory min="0" max="23" initialValue="8" wrapAround="true" /></valueFactory>
-                </Spinner>
+                <Spinner fx:id="spDalleOreLunedi" initialValue="8" max="23" min="0" prefWidth="65.0" />
                 <Label text=":" />
-                <Spinner fx:id="spDalleMinLunedi" prefWidth="65.0">
-                   <valueFactory><IntegerSpinnerValueFactory min="0" max="59" initialValue="0" amountToStepBy="5" wrapAround="true" /></valueFactory>
-                </Spinner>
+                <Spinner fx:id="spDalleMinLunedi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
                 <Label text="alle" />
-                <Spinner fx:id="spAlleOreLunedi" prefWidth="65.0">
-                   <valueFactory><IntegerSpinnerValueFactory min="0" max="23" initialValue="18" wrapAround="true" /></valueFactory>
-                </Spinner>
+                <Spinner fx:id="spAlleOreLunedi" initialValue="18" max="23" min="0" prefWidth="65.0" />
                 <Label text=":" />
-                <Spinner fx:id="spAlleMinLunedi" prefWidth="65.0">
-                   <valueFactory><IntegerSpinnerValueFactory min="0" max="59" initialValue="0" amountToStepBy="5" wrapAround="true" /></valueFactory>
-                </Spinner>
+                <Spinner fx:id="spAlleMinLunedi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
              </children>
                 </HBox>
              </content>
@@ -211,21 +212,13 @@
                    <children>
                       <RadioButton fx:id="rbMartedi" minWidth="90.0" mnemonicParsing="false" text="Martedì" />
                       <Label text="dalle" />
-                      <Spinner fx:id="spDalleOreMartedi" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="23" initialValue="8" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spDalleOreMartedi" initialValue="8" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spDalleMinMartedi" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="59" initialValue="0" amountToStepBy="5" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spDalleMinMartedi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
                       <Label text="alle" />
-                      <Spinner fx:id="spAlleOreMartedi" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="23" initialValue="18" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spAlleOreMartedi" initialValue="18" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spAlleMinMartedi" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="59" initialValue="0" amountToStepBy="5" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spAlleMinMartedi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
                    </children>
                 </HBox>
              </content>
@@ -236,21 +229,13 @@
                    <children>
                       <RadioButton fx:id="rbMercoledi" minWidth="90.0" mnemonicParsing="false" text="Mercoledì" />
                       <Label text="dalle" />
-                      <Spinner fx:id="spDalleOreMercoledi" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="23" initialValue="8" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spDalleOreMercoledi" initialValue="8" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spDalleMinMercoledi" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="59" initialValue="0" amountToStepBy="5" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spDalleMinMercoledi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
                       <Label text="alle" />
-                      <Spinner fx:id="spAlleOreMercoledi" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="23" initialValue="18" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spAlleOreMercoledi" initialValue="18" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spAlleMinMercoledi" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="59" initialValue="0" amountToStepBy="5" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spAlleMinMercoledi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
                    </children>
                 </HBox>
              </content>
@@ -261,21 +246,13 @@
                    <children>
                       <RadioButton fx:id="rbGiovedi" minWidth="90.0" mnemonicParsing="false" text="Giovedì" />
                       <Label text="dalle" />
-                      <Spinner fx:id="spDalleOreGiovedi" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="23" initialValue="8" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spDalleOreGiovedi" initialValue="8" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spDalleMinGiovedi" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="59" initialValue="0" amountToStepBy="5" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spDalleMinGiovedi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
                       <Label text="alle" />
-                      <Spinner fx:id="spAlleOreGiovedi" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="23" initialValue="18" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spAlleOreGiovedi" initialValue="18" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spAlleMinGiovedi" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="59" initialValue="0" amountToStepBy="5" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spAlleMinGiovedi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
                    </children>
                 </HBox>
              </content>
@@ -286,21 +263,13 @@
                    <children>
                       <RadioButton fx:id="rbVenerdi" minWidth="90.0" mnemonicParsing="false" text="Venerdì" />
                       <Label text="dalle" />
-                      <Spinner fx:id="spDalleOreVenerdi" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="23" initialValue="8" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spDalleOreVenerdi" initialValue="8" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spDalleMinVenerdi" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="59" initialValue="0" amountToStepBy="5" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spDalleMinVenerdi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
                       <Label text="alle" />
-                      <Spinner fx:id="spAlleOreVenerdi" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="23" initialValue="18" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spAlleOreVenerdi" initialValue="18" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spAlleMinVenerdi" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="59" initialValue="0" amountToStepBy="5" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spAlleMinVenerdi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
                    </children>
                 </HBox>
              </content>
@@ -311,21 +280,13 @@
                    <children>
                       <RadioButton fx:id="rbSabato" minWidth="90.0" mnemonicParsing="false" text="Sabato" />
                       <Label text="dalle" />
-                      <Spinner fx:id="spDalleOreSabato" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="23" initialValue="8" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spDalleOreSabato" initialValue="8" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spDalleMinSabato" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="59" initialValue="0" amountToStepBy="5" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spDalleMinSabato" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
                       <Label text="alle" />
-                      <Spinner fx:id="spAlleOreSabato" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="23" initialValue="18" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spAlleOreSabato" initialValue="18" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spAlleMinSabato" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="59" initialValue="0" amountToStepBy="5" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spAlleMinSabato" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
                    </children>
                 </HBox>
              </content>
@@ -336,21 +297,13 @@
                    <children>
                       <RadioButton fx:id="rbDomenica" minWidth="90.0" mnemonicParsing="false" text="Domenica" />
                       <Label text="dalle" />
-                      <Spinner fx:id="spDalleOreDomenica" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="23" initialValue="8" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spDalleOreDomenica" initialValue="8" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spDalleMinDomenica" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="59" initialValue="0" amountToStepBy="5" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spDalleMinDomenica" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
                       <Label text="alle" />
-                      <Spinner fx:id="spAlleOreDomenica" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="23" initialValue="18" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spAlleOreDomenica" initialValue="18" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spAlleMinDomenica" prefWidth="65.0">
-                         <valueFactory><IntegerSpinnerValueFactory min="0" max="59" initialValue="0" amountToStepBy="5" wrapAround="true" /></valueFactory>
-                      </Spinner>
+                      <Spinner fx:id="spAlleMinDomenica" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
                    </children>
                 </HBox>
              </content>
