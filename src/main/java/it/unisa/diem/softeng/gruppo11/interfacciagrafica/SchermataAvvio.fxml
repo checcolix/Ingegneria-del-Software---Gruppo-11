@@ -103,6 +103,6 @@
             </HBox>
          </children>
       </VBox>
-      <ProgressIndicator fx:id="progressIndicator" visible="false" />
+      <ProgressIndicator fx:id="progressIndicator" maxHeight="60.0" maxWidth="60.0" minHeight="60.0" minWidth="60.0" prefHeight="60.0" prefWidth="60.0" visible="false" StackPane.alignment="BOTTOM_CENTER" />
    </children>
 </StackPane>
