@@ -102,7 +102,7 @@ public class HomeController implements Initializable{
                 RegistrazioneLoginController rl = loader.getController();
                 rl.initModel(model, aulaModel, docenteModel, prenotazioneModel, model);
                 Stage stage = (Stage) logoutButton.getScene().getWindow();
-                stage.setScene(new Scene(root));
+                stage.getScene().setRoot(root);
             } catch (IOException ex) {
                 AlertHelper.mostra("Errore", "Impossibile tornare al login", ex.getMessage());
             }
