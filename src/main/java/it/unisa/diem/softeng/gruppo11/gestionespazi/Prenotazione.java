@@ -29,6 +29,7 @@ public class Prenotazione {
     private LocalDateTime dataOraInizio;
     private LocalDateTime dataOraFine;
     private String tokenOperatore; //token dell'operatore che ha effettuato la prenotazione
+    private int idRicorrenza;
 
     /*
     * @brief Costruttore della classe Prenotazione.
@@ -48,7 +49,7 @@ public class Prenotazione {
     * @throws IllegalArgumentException Se l'id non è univoco o se i parametri non sono validi. 
     */
 
-    public Prenotazione (String id, Aula aula, Docente docente, TipoAttivita tipoAttivita, String denominazioneAttivita, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, String tokenOperatore){
+    public Prenotazione (String id, Aula aula, Docente docente, TipoAttivita tipoAttivita, String denominazioneAttivita, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, String tokenOperatore,int idRicorrenza){
         this.id = id;
         this.aula = aula;
         this.docente = docente;
@@ -57,6 +58,7 @@ public class Prenotazione {
         this.dataOraInizio = dataOraInizio;
         this.dataOraFine = dataOraFine;
         this.tokenOperatore = tokenOperatore;
+        this.idRicorrenza=idRicorrenza;
     }
 
     //metodi getter
@@ -92,6 +94,9 @@ public class Prenotazione {
     public String getTokenOperatore (){
         return this.tokenOperatore;
     }
+    public int getIdRicorrenza (){
+        return this.idRicorrenza;
+    }
 
     //metodi setter
 
@@ -121,5 +126,8 @@ public class Prenotazione {
 
     public void setTokenOperatore (String tokenOperatore){
         this.tokenOperatore = tokenOperatore;
+    }
+    public void setIdRicorrenza (int idRicorrenza){
+        this.idRicorrenza=idRicorrenza;
     }
 }
