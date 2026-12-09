@@ -4,8 +4,6 @@ import java.net.URL;
 import java.util.ResourceBundle;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.Button;
-import javafx.scene.control.TextField;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import com.password4j.Argon2Function;
 import com.password4j.Password;
@@ -18,7 +16,6 @@ import java.util.logging.Logger;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 
 public class RegistrazioneLoginController implements Initializable {
@@ -121,7 +118,7 @@ public class RegistrazioneLoginController implements Initializable {
         homeController.initModel(aulaModel, docenteModel, prenotazioneModel);
 
         Stage stage = (Stage) loginBtn.getScene().getWindow();
-        stage.setScene(new Scene(root));
+        stage.getScene().setRoot(root); // mantiene dimensioni
         stage.setTitle("Home");
     } catch (IOException ex) {
             ex.printStackTrace();
