@@ -44,7 +44,7 @@ public class Main extends Application {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("interfacciagrafica/SchermataAvvio.fxml"));
         Parent root = loader.load();
         RegistrazioneLoginController rlController = loader.getController();
-        rlController.initModel(operatoreModel,aulaModel,docenteModel,prenotazioneModel);
+        rlController.initModel(operatoreModel,aulaModel,docenteModel,prenotazioneModel, operatoreModel);
 
         Scene scene = new Scene(root);
         stage.setScene(scene);

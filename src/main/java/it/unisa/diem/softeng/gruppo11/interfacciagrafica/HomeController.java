@@ -5,7 +5,12 @@ import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.persone.Operatore;
 import java.io.IOException;
 import java.net.URL;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ResourceBundle;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -22,6 +27,7 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 /**
  * @author sebastiano
@@ -34,6 +40,8 @@ public class HomeController implements Initializable{
     @FXML private Tab auleTab;
     @FXML
     private DocenteController docentiController;
+    @FXML
+    private PrenotazioneController prenotazioniController;
     @FXML private Tab docentiTab;
     @FXML
     private Button modificaAccountButton;
@@ -46,6 +54,9 @@ public class HomeController implements Initializable{
     private AulaModel aulaModel;
     private DocenteModel docenteModel;
     private PrenotazioneModel prenotazioneModel;
+    
+    @FXML private Label orarioCorrente;
+    private Timeline orologio;
     
     
     /**
@@ -60,7 +71,7 @@ public class HomeController implements Initializable{
         operatoreSessione = operatore;
         docentiController.initModel(docenteModel);
         auleController.initModel(aulaModel);                 
-        // prenotazioniController.initModel(prenotazioneModel);  // quando prenotazioniController avrà initModel
+        prenotazioniController.initModel(prenotazioneModel, aulaModel, docenteModel);
         if (auleTab.isSelected() && auleTab.getUserData() == null) {
             auleController.lanciaCercaService("", "", null,null);
             auleTab.setUserData(true);
@@ -69,6 +80,7 @@ public class HomeController implements Initializable{
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        initOrologio();
         docentiTab.setOnSelectionChanged(e -> {
             if (docentiTab.isSelected() && docentiTab.getUserData() == null) {
                 //Riempo la lista chuiamando un cerca service con campi vuoti
@@ -76,6 +88,7 @@ public class HomeController implements Initializable{
                 //lo si fa solo al primo avvio per evitare di ripopolare la lista inutilmente ad ogni cambio tab, campo interno generico
                 docentiTab.setUserData(true); // Segna il tab come già caricato
             }
+            
         });
         
         
@@ -95,12 +108,13 @@ public class HomeController implements Initializable{
 
     conferma.showAndWait().ifPresent(risposta -> {
         if (risposta == ButtonType.YES) {
+            if (orologio != null) orologio.stop(); //fermo l'orologio prima di chiudere la sessione
             operatoreSessione = null;                    // chiude la sessione
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/unisa/diem/softeng/gruppo11/interfacciagrafica/SchermataAvvio.fxml"));
                 Parent root = loader.load();
                 RegistrazioneLoginController rl = loader.getController();
-                rl.initModel(model, aulaModel, docenteModel, prenotazioneModel);
+                rl.initModel(model, aulaModel, docenteModel, prenotazioneModel, model);
                 Stage stage = (Stage) logoutButton.getScene().getWindow();
                 stage.getScene().setRoot(root);
             } catch (IOException ex) {
@@ -108,6 +122,15 @@ public class HomeController implements Initializable{
             }
         }
     });
+    }
+    
+    private void initOrologio(){
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("HH:mm");
+        orarioCorrente.setText(LocalTime.now().format(fmt));
+        orologio = new Timeline(new KeyFrame(Duration.seconds(1),
+                e -> orarioCorrente.setText(LocalTime.now().format(fmt))));
+        orologio.setCycleCount(Animation.INDEFINITE);
+        orologio.play();
     }
     
     private void apriDialogModifica(Operatore o) {

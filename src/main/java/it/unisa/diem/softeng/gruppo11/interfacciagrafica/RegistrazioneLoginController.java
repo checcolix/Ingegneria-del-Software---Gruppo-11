@@ -35,6 +35,7 @@ public class RegistrazioneLoginController implements Initializable {
     @FXML private Button registerBtn;
     private AulaModel aulaModel;
     private DocenteModel docenteModel;
+    private OperatoreModel operatoreModel;
     private PrenotazioneModel prenotazioneModel;
     @FXML
     private ProgressIndicator progressIndicator;
@@ -52,23 +53,71 @@ public class RegistrazioneLoginController implements Initializable {
         loginBtn.disableProperty().bind(emailLogin.textProperty().isEmpty()
                 .or(passwordLogin.textProperty().isEmpty()));
 
-        registerBtn.setOnAction(e -> {
-            // quando l'utente clicca, initModel è già stato chiamato: model non è null
-            String passwordHashata = Password.hash(passwordRegister.getText())
-                                             .addRandomSalt(16)
-                                             .with(ARGON2)
-                                             .getResult();
+        registerBtn.setOnAction(e -> lanciaRegistrazioneService(nameRegister.getText(),surnameRegister.getText(),emailRegister.getText(),passwordRegister.getText()));
 
-            Operatore op = new Operatore(nameRegister.getText(), surnameRegister.getText(),
-                                         emailRegister.getText(), passwordHashata);
-            try {
-                model.getElenco().aggiungi(op);
-            } catch (DatabaseException ex) {
-                AlertHelper.mostra("Operatore già presente", "Operatore già presente", "Esiste già un'operatore con token_account " + op.getTokenAccount() + ".");
+        loginBtn.setOnAction(e -> lanciaLoginService(emailLogin.getText(), passwordLogin.getText()));
+    }
+    
+    private void lanciaRegistrazioneService(String nome, String cognome, String email, String password) {
+        // 1. Controllo email PRIMA di creare il service e modificare i binding
+        if (!email.trim().matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+            AlertHelper.mostra("Email non valida", "Formato email errato",
+                    "Inserisci un indirizzo email valido (es. nome@dominio.it).");
+            return;
+        }
+
+        RegistrazioneService service = new RegistrazioneService(model, nome, cognome, email.trim(), password);
+
+        progressIndicator.visibleProperty().unbind();
+        progressIndicator.visibleProperty().bind(service.runningProperty());
+        registerBtn.disableProperty().unbind();
+        registerBtn.disableProperty().bind(service.runningProperty());
+
+        service.setOnSucceeded(e -> {
+            Operatore nuovoOperatore = service.getValue();
+
+            nameRegister.clear();
+            surnameRegister.clear();
+            emailRegister.clear();
+            passwordRegister.clear();
+            ripristinaBindRegistrazione();
+
+            Alert alert = AlertHelper.mostra(Alert.AlertType.INFORMATION, "Registrazione completata",
+                    "Utente registrato", "La registrazione è avvenuta con successo. Accesso in corso...", 3);
+
+            // Il cerchio gira finché l'alert è visibile
+            progressIndicator.visibleProperty().unbind();
+            progressIndicator.visibleProperty().bind(alert.showingProperty());
+
+            // Scatta ESATTAMENTE quando l'alert viene chiuso (da OK o dal timer)
+            alert.setOnHidden(ev -> {
+                progressIndicator.visibleProperty().unbind();
+                progressIndicator.setVisible(false);
+                apriHome(nuovoOperatore); // oppure lanciaLoginService(email.trim(), password);
+            });
+    });
+
+        service.setOnFailed(ev -> {
+            ripristinaBindRegistrazione();
+            Throwable ex = service.getException();
+            if (ex instanceof IllegalArgumentException) {              // email già registrata (FI4.2)
+                AlertHelper.mostra("Email già in uso", "Operatore già presente",
+                        "Esiste già un operatore registrato con questa email.");
+            } else {
+                ex.printStackTrace();
+                AlertHelper.mostra("Errore", "Errore nel salvataggio su database", ex.getMessage());
             }
         });
 
-        loginBtn.setOnAction(e -> lanciaLoginService(emailLogin.getText(), passwordLogin.getText()));
+        service.start();
+    }
+
+    private void ripristinaBindRegistrazione() {
+        registerBtn.disableProperty().unbind();
+        registerBtn.disableProperty().bind(nameRegister.textProperty().isEmpty()
+                .or(surnameRegister.textProperty().isEmpty())
+                .or(emailRegister.textProperty().isEmpty())
+                .or(passwordRegister.textProperty().isEmpty()));
     }
     
     
@@ -79,7 +128,7 @@ public class RegistrazioneLoginController implements Initializable {
     progressIndicator.visibleProperty().bind(service.runningProperty());
     loginBtn.disableProperty().unbind();
     loginBtn.disableProperty().bind(service.runningProperty());
-
+    
     service.setOnSucceeded(e -> {
         loginBtn.disableProperty().unbind();
         loginBtn.setDisable(false);
@@ -87,6 +136,11 @@ public class RegistrazioneLoginController implements Initializable {
         Operatore operatore = service.getValue();     // l'operatore di sessione nasce qui
         if (operatore != null) {                      // credenziali corrette
             apriHome(operatore);                      // lo passo alla home
+            try {
+                operatoreModel.getElenco().aggiungi(operatore);
+            } catch (DatabaseException ex) {
+                //la cattura di questa eccezione non comporta problemi di esecuzione;
+            }
         } else {                                      // email o password errati
             Alert a = new Alert(Alert.AlertType.ERROR);
             a.setTitle("Accesso negato");
@@ -94,6 +148,7 @@ public class RegistrazioneLoginController implements Initializable {
             a.setContentText("Email o password errati");
             a.showAndWait();
             passwordLogin.clear();
+            
         }
     });
 
@@ -127,11 +182,13 @@ public class RegistrazioneLoginController implements Initializable {
      * @brief Associa il Model degli operatori al controller
      * @pre il metodo non è già stato invocato
      */
-    public void initModel(OperatoreModel model, AulaModel am, DocenteModel dm, PrenotazioneModel pm) {
+    public void initModel(OperatoreModel model, AulaModel am, DocenteModel dm, PrenotazioneModel pm, OperatoreModel om) {
         if (this.model != null) throw new IllegalStateException("Model già inizializzato");
         this.model = model;
         this.aulaModel = am;
         this.docenteModel = dm;
         this.prenotazioneModel = pm;
+        this.operatoreModel = om;
+        lanciaLoginService("1","1"); //da eliminare 
     }
 }

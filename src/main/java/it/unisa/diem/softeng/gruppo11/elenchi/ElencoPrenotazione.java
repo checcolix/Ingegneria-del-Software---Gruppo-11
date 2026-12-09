@@ -140,6 +140,18 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
     }
     
     /**
+     * @brief popola la lista con TUTTE le prenotazioni memorizzate, mediante l'interfaccia repository
+     * @return la lista popolata con le prenotazioni ottenute dall'interfaccia repository
+     *
+     */
+    public List<Prenotazione> getElementiTutti() throws DatabaseException {
+        for (Prenotazione d : repository.scaricaTutti()){
+           super.elementi.putIfAbsent(d.getId(), d);
+        }
+        return getElementi();
+    }
+    
+    /**
     * @brief Modifica i dati di una prenotazione presente nell'elenco.
     *
     * Valgono gli stessi vincoli dell'inserimento: l'aula e il docente devono essere liberi
