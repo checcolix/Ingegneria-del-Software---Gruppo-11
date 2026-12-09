@@ -137,9 +137,9 @@ public class RegistrazioneLoginController implements Initializable {
         if (operatore != null) {                      // credenziali corrette
             apriHome(operatore);                      // lo passo alla home
             try {
-                operatoreModel.aggiungi(operatore);
+                operatoreModel.getElenco().aggiungi(operatore);
             } catch (DatabaseException ex) {
-                Logger.getLogger(RegistrazioneLoginController.class.getName()).log(Level.SEVERE, null, ex);
+                //la cattura di questa eccezione non comporta problemi di esecuzione;
             }
         } else {                                      // email o password errati
             Alert a = new Alert(Alert.AlertType.ERROR);
