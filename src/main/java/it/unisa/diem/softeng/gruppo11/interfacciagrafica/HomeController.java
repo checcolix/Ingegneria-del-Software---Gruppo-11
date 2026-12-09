@@ -100,7 +100,7 @@ public class HomeController implements Initializable{
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/unisa/diem/softeng/gruppo11/interfacciagrafica/SchermataAvvio.fxml"));
                 Parent root = loader.load();
                 RegistrazioneLoginController rl = loader.getController();
-                rl.initModel(model, aulaModel, docenteModel, prenotazioneModel);
+                rl.initModel(model, aulaModel, docenteModel, prenotazioneModel, model);
                 Stage stage = (Stage) logoutButton.getScene().getWindow();
                 stage.setScene(new Scene(root));
             } catch (IOException ex) {
