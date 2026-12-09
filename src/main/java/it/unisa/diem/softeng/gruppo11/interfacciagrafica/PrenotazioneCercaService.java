@@ -21,13 +21,16 @@ import org.apache.commons.lang3.StringUtils;
 public class PrenotazioneCercaService extends Service<String>{
     private String aulaCodice;
     private String docenteMail;
-    private String tipoAttivita;
+    private TipoAttivita tipoAttivita;
     private String denominazione;
     private LocalDateTime dataOraInizio;
     private LocalDateTime dataOraFine;
     private PrenotazioneModel model;
+    private DocenteModel docenteModel; 
+    private AulaModel aulaModel;
+    private String idRicorrenza;
 
-    public PrenotazioneCercaService(String aulaCodice, String docenteMail, String tipoAttivita, String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, PrenotazioneModel model) {
+    public PrenotazioneCercaService(String aulaCodice, String docenteMail, TipoAttivita tipoAttivita, String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, PrenotazioneModel model, DocenteModel docenteModel, AulaModel aulaModel, String idRicorrenza ) {
         this.aulaCodice = aulaCodice;
         this.docenteMail = docenteMail;
         this.tipoAttivita = tipoAttivita;
@@ -35,6 +38,9 @@ public class PrenotazioneCercaService extends Service<String>{
         this.dataOraInizio = dataOraInizio;
         this.dataOraFine = dataOraFine;
         this.model = model;
+        this.docenteModel=docenteModel;
+        this.aulaModel=aulaModel;
+        this.idRicorrenza=idRicorrenza;
     }
     
     
@@ -47,20 +53,22 @@ public class PrenotazioneCercaService extends Service<String>{
             protected String call() throws Exception {
                 List<Prenotazione> risultati;
                 if (StringUtils.isBlank(aulaCodice) && StringUtils.isBlank(docenteMail)
-                        && StringUtils.isBlank(tipoAttivita) && StringUtils.isBlank(denominazione)
+                        && tipoAttivita==null && StringUtils.isBlank(denominazione)
                         && dataOraInizio == null && dataOraFine == null) {
+                    System.out.println("\n\n\nhomecontroller3\n\n\n");
                     //Svuoto la lista osservabile
                     Platform.runLater(() -> {
-                        if (!isCancelled()) model.getLista().clear();
+                        if (!isCancelled()){ model.getLista().clear();}
                     });
                     //Campi vuoti -> scarica tutto
                     risultati = model.getElenco().getElementiTutti();
+                    System.out.println("\n\n\nprova"+risultati.size()+"\n\n\n");
                 } else {
                     //Svuoto la lista osservabile
                     Platform.runLater(() -> {
                         if (!isCancelled()) model.getLista().clear();
                     });
-                    risultati = model.getElenco().cerca(aulaCodice, docenteMail, tipoAttivita, denominazione, dataOraInizio, dataOraFine);
+                    risultati = model.getElenco().cerca(aulaModel.getElenco().cerca(null, aulaCodice, null, null).get(0), docenteModel.getElenco().cerca(null, docenteMail, null).get(0), tipoAttivita, denominazione, dataOraInizio, dataOraFine,idRicorrenza);
                 }
                 //animazione
                 int n = risultati.size();

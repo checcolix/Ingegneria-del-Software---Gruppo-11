@@ -131,6 +131,9 @@ public class Docente extends Persona{
         Docente docente = (Docente) o;
         return docente.getEmail().equals(this.getEmail());
     }
-    
+    @Override
+    public String toString(){
+        return this.getNome()+" "+this.getCognome();
+    }
             
 }

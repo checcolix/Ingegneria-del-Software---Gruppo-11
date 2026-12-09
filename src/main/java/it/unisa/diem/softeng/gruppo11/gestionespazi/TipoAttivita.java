@@ -26,5 +26,5 @@ package it.unisa.diem.softeng.gruppo11.gestionespazi;
  * @see Prenotazione
  */
 public enum TipoAttivita {
-    LezioneFrontale, LezioneADistanza, Esame, Laboratorio, Esercitazione, Altro;
+    LezioneFrontale, LezioneADistanza, Esame, Laboratorio, Esercitazione, Seminario,Altro;
 }
