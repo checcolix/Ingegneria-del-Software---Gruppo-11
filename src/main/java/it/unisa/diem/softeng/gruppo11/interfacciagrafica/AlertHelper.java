@@ -10,7 +10,10 @@
  */
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
-import javafx.scene.control.Alert;
+import javafx.animation.*;
+import javafx.scene.control.*;
+import javafx.stage.*;
+import javafx.util.*;
 
 /**
  * @brief Classe di utilità per la creazione e la visualizzazione di Alert.
@@ -38,6 +41,36 @@ public class AlertHelper {
         alert.setHeaderText(intestazione);
         alert.setContentText(contenuto);
         alert.showAndWait();
+    }
+    /**
+     * @brief Mostra una finestra di avviso in primo piano che si chiude automaticamente dopo un certo tempo.
+     *
+     * @param tipo         Il tipo di alert da visualizzare (es. INFORMATION, ERROR, WARNING)
+     * @param titolo       Il titolo della finestra
+     * @param intestazione Il testo dell'intestazione (header) dell'alert
+     * @param contenuto    Il messaggio principale da mostrare all'utente
+     * @param secondi      Il numero di secondi dopo i quali l'alert si chiude automaticamente
+     */
+    public static Alert mostra(Alert.AlertType tipo, String titolo, String intestazione, String contenuto, int secondi) {
+        Alert alert = new Alert(tipo);
+        alert.setTitle(titolo);
+        alert.setHeaderText(intestazione);
+        alert.setContentText(contenuto);
+
+        // Recupera lo Stage sottostante all'alert per mantenerlo sempre in primo piano sopra le altre finestre
+        Stage alertStage = (Stage) alert.getDialogPane().getScene().getWindow();
+        alertStage.setAlwaysOnTop(true);
+
+        PauseTransition delay = new PauseTransition(Duration.seconds(secondi));
+        delay.setOnFinished(event -> {
+            if (alert.isShowing()) {
+                alert.close();
+            }
+        });
+
+        alert.show();
+        delay.play();
+        return alert;
     }
 
     /**

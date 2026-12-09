@@ -59,7 +59,14 @@ public class RegistrazioneLoginController implements Initializable {
     }
     
     private void lanciaRegistrazioneService(String nome, String cognome, String email, String password) {
-        RegistrazioneService service = new RegistrazioneService(model, nome, cognome, email, password);
+        // 1. Controllo email PRIMA di creare il service e modificare i binding
+        if (!email.trim().matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+            AlertHelper.mostra("Email non valida", "Formato email errato",
+                    "Inserisci un indirizzo email valido (es. nome@dominio.it).");
+            return;
+        }
+
+        RegistrazioneService service = new RegistrazioneService(model, nome, cognome, email.trim(), password);
 
         progressIndicator.visibleProperty().unbind();
         progressIndicator.visibleProperty().bind(service.runningProperty());
@@ -67,19 +74,25 @@ public class RegistrazioneLoginController implements Initializable {
         registerBtn.disableProperty().bind(service.runningProperty());
 
         service.setOnSucceeded(e -> {
-            registerBtn.disableProperty().unbind();
-            registerBtn.setDisable(false);
-            AlertHelper.mostra(Alert.AlertType.INFORMATION, "Registrazione completata",
-                    "Utente registrato", "La registrazione è avvenuta con successo. Ora puoi accedere.");
+            // Mostra l'alert in primo piano per 10 secondi
+            Alert alert = AlertHelper.mostra(Alert.AlertType.INFORMATION, "Registrazione completata",
+                    "Utente registrato", "La registrazione è avvenuta con successo. Ora puoi accedere.", 5);
+
+            // Il cerchio continua a girare finché l'alert resta visibile
+            progressIndicator.visibleProperty().unbind();
+            progressIndicator.visibleProperty().bind(alert.showingProperty());
+
             nameRegister.clear();
             surnameRegister.clear();
             emailRegister.clear();
             passwordRegister.clear();
+
+            // Ripristina il blocco del tasto finché i campi non vengono ricompilati
+            ripristinaBindRegistrazione();
         });
 
         service.setOnFailed(ev -> {
-            registerBtn.disableProperty().unbind();
-            registerBtn.setDisable(false);
+            ripristinaBindRegistrazione();
             Throwable ex = service.getException();
             if (ex instanceof IllegalArgumentException) {              // email già registrata (FI4.2)
                 AlertHelper.mostra("Email già in uso", "Operatore già presente",
@@ -92,6 +105,14 @@ public class RegistrazioneLoginController implements Initializable {
 
         service.start();
     }
+
+    private void ripristinaBindRegistrazione() {
+        registerBtn.disableProperty().unbind();
+        registerBtn.disableProperty().bind(nameRegister.textProperty().isEmpty()
+                .or(surnameRegister.textProperty().isEmpty())
+                .or(emailRegister.textProperty().isEmpty())
+                .or(passwordRegister.textProperty().isEmpty()));
+    }
     
     
     private void lanciaLoginService(String mail, String password) {
@@ -101,7 +122,7 @@ public class RegistrazioneLoginController implements Initializable {
     progressIndicator.visibleProperty().bind(service.runningProperty());
     loginBtn.disableProperty().unbind();
     loginBtn.disableProperty().bind(service.runningProperty());
-
+    
     service.setOnSucceeded(e -> {
         loginBtn.disableProperty().unbind();
         loginBtn.setDisable(false);
