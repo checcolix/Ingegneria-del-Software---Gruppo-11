@@ -166,6 +166,8 @@ public class PrenotazioneController implements Initializable{
     private TableColumn<?, ?> attivitaClm;
     @FXML
     private TableColumn<?, ?> azioniClm;
+    @FXML
+    private VBox boxFasciaOrariaSingola;
     
     
     @Override
@@ -206,6 +208,8 @@ public class PrenotazioneController implements Initializable{
         // termine e giorni sono richiesti solo con ricorrenza "Sì"
         BooleanBinding ricorrenzaIncompleta = newPrenotazioneSiRicorrenza.selectedProperty()
                 .and(newPrenotazioneTermineRicorrenza.valueProperty().isNull().or(nessunGiorno));
+        
+        boxFasciaOrariaSingola.disableProperty().bind(newPrenotazioneSiRicorrenza.selectedProperty());
 
         newPrenotazioneInserisci.disableProperty().bind(
                 newPrenotazioneScegliAula.valueProperty().isNull()
@@ -215,10 +219,18 @@ public class PrenotazioneController implements Initializable{
                 .or(newPrenotazioneData.valueProperty().isNull())
                 .or(orarioNonValido)
                 .or(ricorrenzaIncompleta));
-
+        
+        BooleanBinding datiBaseIncompleti = newPrenotazioneScegliDocente.valueProperty().isNull()
+        .or(newPrenotazioneScegliAttivita.valueProperty().isNull())
+        .or(newPrenotazioneDenominazioneAttivita.textProperty().isEmpty())
+        .or(newPrenotazioneData.valueProperty().isNull())
+        .or(orarioNonValido);
+        
         // con ricorrenza "No" menu giorni e termine sono disattivati
         giornoRicorrenzaSelector.disableProperty().bind(newPrenotazioneSiRicorrenza.selectedProperty().not());
-        newPrenotazioneTermineRicorrenza.disableProperty().bind(newPrenotazioneSiRicorrenza.selectedProperty().not());
+        newPrenotazioneScegliAula.disableProperty().bind(datiBaseIncompleti.or(ricorrenzaIncompleta));
+        
+        
     }
 
     private void configuraSpinners() {

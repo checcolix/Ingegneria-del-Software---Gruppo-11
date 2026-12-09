@@ -21,7 +21,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<HBox spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
+<HBox spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
                          <padding>
                             <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                          </padding>
@@ -156,8 +156,8 @@
                                                        </children>
                                                     </HBox>
 
-                                                  <Label text="Fascia oraria" GridPane.rowIndex="5" GridPane.valignment="TOP" />
-                                                  <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="5">
+                                                  <Label text="Fascia oraria per prenotazione singola" wrapText="true" GridPane.rowIndex="5" GridPane.valignment="TOP" />
+                                                  <VBox fx:id="boxFasciaOrariaSingola" spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="5">
                                                      <children>
                                                         <HBox alignment="CENTER_LEFT" spacing="5.0">
                                                            <children>
@@ -195,7 +195,7 @@
                               <Label prefHeight="17.0" prefWidth="128.0" text="Ripetizione" GridPane.rowIndex="8" />
                               <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="8">
                                  <children>
-                                    <MenuButton fx:id="giornoRicorrenzaSelector" mnemonicParsing="false" text="MenuButton">
+                                    <MenuButton fx:id="giornoRicorrenzaSelector" mnemonicParsing="false" text="Scegli giorni della settimana">
   <items>
     <CustomMenuItem hideOnClick="false" mnemonicParsing="false">
        <content>
