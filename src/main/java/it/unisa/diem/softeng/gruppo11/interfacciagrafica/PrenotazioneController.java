@@ -28,7 +28,7 @@ import javafx.fxml.Initializable;
 
 /**
  *
- * @author sebastiano
+ * @author francesco bonito sebastiano centore
  */
 public class PrenotazioneController implements Initializable{
 
@@ -181,11 +181,18 @@ public class PrenotazioneController implements Initializable{
     private void configuraBindingInserisci() {
         // almeno un giorno scelto nel menu della ricorrenza
         RadioButton[] giorni = { rbLunedi, rbMartedi, rbMercoledi, rbGiovedi, rbVenerdi, rbSabato, rbDomenica };
-        Observable[] selezioni = Arrays.stream(giorni)
-                .map(RadioButton::selectedProperty)
-                .toArray(Observable[]::new);
-        BooleanBinding nessunGiorno = Bindings.createBooleanBinding(
-                () -> Arrays.stream(giorni).noneMatch(RadioButton::isSelected), selezioni);
+        Observable[] selezioni = new Observable[giorni.length];
+        for (int i = 0; i < giorni.length; i++) {
+            selezioni[i] = giorni[i].selectedProperty();
+        }
+        BooleanBinding nessunGiorno = Bindings.createBooleanBinding(() -> {
+            for (RadioButton rb : giorni) {
+                if (rb.isSelected()) {
+                    return false;
+                }
+            }
+            return true;
+        }, selezioni);
 
         // l'ora di inizio deve precedere quella di fine
         BooleanBinding orarioNonValido = Bindings.createBooleanBinding(() -> {
