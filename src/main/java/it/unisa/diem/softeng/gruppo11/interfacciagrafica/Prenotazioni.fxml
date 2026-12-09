@@ -66,9 +66,9 @@
                                                           <Label fx:id="cercaOraInizioLabel" text="Ora inizio" />
                                                           <HBox alignment="CENTER_LEFT" spacing="6.0">
                                                              <children>
-                                                                <Spinner fx:id="cercaOraInizioDisponibileOre" initialValue="8" max="23" min="0" prefWidth="65.0" />
+                                                                <Spinner fx:id="cercaOraInizioDisponibileOre" editable="true" initialValue="8" max="23" min="0" prefWidth="65.0" />
                                                                 <Label text=":" />
-                                                                <Spinner fx:id="cercaOraInizioDisponibileMin" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                                                                <Spinner fx:id="cercaOraInizioDisponibileMin" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
                                                              </children>
                                                           </HBox>
                                                        </children>
@@ -78,9 +78,9 @@
                                                           <Label fx:id="cercaOraFineLabel" text="Ora fine" />
                                                           <HBox alignment="CENTER_LEFT" spacing="6.0">
                                                              <children>
-                                                                <Spinner fx:id="cercaOraFineDisponibileOre" initialValue="18" max="23" min="0" prefWidth="65.0" />
+                                                                <Spinner fx:id="cercaOraFineDisponibileOre" editable="true" initialValue="18" max="23" min="0" prefWidth="65.0" />
                                                                 <Label text=":" />
-                                                                <Spinner fx:id="cercaOraFineDisponibileMin" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                                                                <Spinner fx:id="cercaOraFineDisponibileMin" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
                                                              </children>
                                                           </HBox>
                                                        </children>
@@ -195,13 +195,13 @@
              <children>
                 <RadioButton fx:id="rbLunedi" minWidth="90.0" mnemonicParsing="false" text="Lunedì" />
                 <Label text="dalle" />
-                <Spinner fx:id="spDalleOreLunedi" initialValue="8" max="23" min="0" prefWidth="65.0" />
+                <Spinner fx:id="spDalleOreLunedi" editable="true" initialValue="8" max="23" min="0" prefWidth="65.0" />
                 <Label text=":" />
-                <Spinner fx:id="spDalleMinLunedi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                <Spinner fx:id="spDalleMinLunedi" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
                 <Label text="alle" />
-                <Spinner fx:id="spAlleOreLunedi" initialValue="18" max="23" min="0" prefWidth="65.0" />
+                <Spinner fx:id="spAlleOreLunedi" editable="true" initialValue="18" max="23" min="0" prefWidth="65.0" />
                 <Label text=":" />
-                <Spinner fx:id="spAlleMinLunedi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                <Spinner fx:id="spAlleMinLunedi" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
              </children>
                 </HBox>
              </content>
@@ -212,13 +212,13 @@
                    <children>
                       <RadioButton fx:id="rbMartedi" minWidth="90.0" mnemonicParsing="false" text="Martedì" />
                       <Label text="dalle" />
-                      <Spinner fx:id="spDalleOreMartedi" initialValue="8" max="23" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spDalleOreMartedi" editable="true" initialValue="8" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spDalleMinMartedi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spDalleMinMartedi" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
                       <Label text="alle" />
-                      <Spinner fx:id="spAlleOreMartedi" initialValue="18" max="23" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spAlleOreMartedi" editable="true" initialValue="18" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spAlleMinMartedi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spAlleMinMartedi" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
                    </children>
                 </HBox>
              </content>
@@ -229,13 +229,13 @@
                    <children>
                       <RadioButton fx:id="rbMercoledi" minWidth="90.0" mnemonicParsing="false" text="Mercoledì" />
                       <Label text="dalle" />
-                      <Spinner fx:id="spDalleOreMercoledi" initialValue="8" max="23" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spDalleOreMercoledi" editable="true" initialValue="8" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spDalleMinMercoledi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spDalleMinMercoledi" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
                       <Label text="alle" />
-                      <Spinner fx:id="spAlleOreMercoledi" initialValue="18" max="23" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spAlleOreMercoledi" editable="true" initialValue="18" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spAlleMinMercoledi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spAlleMinMercoledi" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
                    </children>
                 </HBox>
              </content>
@@ -246,13 +246,13 @@
                    <children>
                       <RadioButton fx:id="rbGiovedi" minWidth="90.0" mnemonicParsing="false" text="Giovedì" />
                       <Label text="dalle" />
-                      <Spinner fx:id="spDalleOreGiovedi" initialValue="8" max="23" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spDalleOreGiovedi" editable="true" initialValue="8" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spDalleMinGiovedi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spDalleMinGiovedi" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
                       <Label text="alle" />
-                      <Spinner fx:id="spAlleOreGiovedi" initialValue="18" max="23" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spAlleOreGiovedi" editable="true" initialValue="18" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spAlleMinGiovedi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spAlleMinGiovedi" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
                    </children>
                 </HBox>
              </content>
@@ -263,13 +263,13 @@
                    <children>
                       <RadioButton fx:id="rbVenerdi" minWidth="90.0" mnemonicParsing="false" text="Venerdì" />
                       <Label text="dalle" />
-                      <Spinner fx:id="spDalleOreVenerdi" initialValue="8" max="23" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spDalleOreVenerdi" editable="true" initialValue="8" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spDalleMinVenerdi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spDalleMinVenerdi" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
                       <Label text="alle" />
-                      <Spinner fx:id="spAlleOreVenerdi" initialValue="18" max="23" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spAlleOreVenerdi" editable="true" initialValue="18" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spAlleMinVenerdi" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spAlleMinVenerdi" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
                    </children>
                 </HBox>
              </content>
@@ -280,13 +280,13 @@
                    <children>
                       <RadioButton fx:id="rbSabato" minWidth="90.0" mnemonicParsing="false" text="Sabato" />
                       <Label text="dalle" />
-                      <Spinner fx:id="spDalleOreSabato" initialValue="8" max="23" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spDalleOreSabato" editable="true" initialValue="8" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spDalleMinSabato" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spDalleMinSabato" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
                       <Label text="alle" />
-                      <Spinner fx:id="spAlleOreSabato" initialValue="18" max="23" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spAlleOreSabato" editable="true" initialValue="18" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spAlleMinSabato" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spAlleMinSabato" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
                    </children>
                 </HBox>
              </content>
@@ -297,13 +297,13 @@
                    <children>
                       <RadioButton fx:id="rbDomenica" minWidth="90.0" mnemonicParsing="false" text="Domenica" />
                       <Label text="dalle" />
-                      <Spinner fx:id="spDalleOreDomenica" initialValue="8" max="23" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spDalleOreDomenica" editable="true" initialValue="8" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spDalleMinDomenica" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spDalleMinDomenica" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
                       <Label text="alle" />
-                      <Spinner fx:id="spAlleOreDomenica" initialValue="18" max="23" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spAlleOreDomenica" editable="true" initialValue="18" max="23" min="0" prefWidth="65.0" />
                       <Label text=":" />
-                      <Spinner fx:id="spAlleMinDomenica" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                      <Spinner fx:id="spAlleMinDomenica" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
                    </children>
                 </HBox>
              </content>
