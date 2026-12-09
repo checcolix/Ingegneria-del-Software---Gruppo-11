@@ -74,22 +74,28 @@ public class RegistrazioneLoginController implements Initializable {
         registerBtn.disableProperty().bind(service.runningProperty());
 
         service.setOnSucceeded(e -> {
-            // Mostra l'alert in primo piano per 10 secondi
-            Alert alert = AlertHelper.mostra(Alert.AlertType.INFORMATION, "Registrazione completata",
-                    "Utente registrato", "La registrazione è avvenuta con successo. Ora puoi accedere.", 5);
-
-            // Il cerchio continua a girare finché l'alert resta visibile
-            progressIndicator.visibleProperty().unbind();
-            progressIndicator.visibleProperty().bind(alert.showingProperty());
+            Operatore nuovoOperatore = service.getValue();
 
             nameRegister.clear();
             surnameRegister.clear();
             emailRegister.clear();
             passwordRegister.clear();
-
-            // Ripristina il blocco del tasto finché i campi non vengono ricompilati
             ripristinaBindRegistrazione();
-        });
+
+            Alert alert = AlertHelper.mostra(Alert.AlertType.INFORMATION, "Registrazione completata",
+                    "Utente registrato", "La registrazione è avvenuta con successo. Accesso in corso...", 3);
+
+            // Il cerchio gira finché l'alert è visibile
+            progressIndicator.visibleProperty().unbind();
+            progressIndicator.visibleProperty().bind(alert.showingProperty());
+
+            // Scatta ESATTAMENTE quando l'alert viene chiuso (da OK o dal timer)
+            alert.setOnHidden(ev -> {
+                progressIndicator.visibleProperty().unbind();
+                progressIndicator.setVisible(false);
+                apriHome(nuovoOperatore); // oppure lanciaLoginService(email.trim(), password);
+            });
+    });
 
         service.setOnFailed(ev -> {
             ripristinaBindRegistrazione();
@@ -142,6 +148,7 @@ public class RegistrazioneLoginController implements Initializable {
             a.setContentText("Email o password errati");
             a.showAndWait();
             passwordLogin.clear();
+            
         }
     });
 
@@ -182,5 +189,6 @@ public class RegistrazioneLoginController implements Initializable {
         this.docenteModel = dm;
         this.prenotazioneModel = pm;
         this.operatoreModel = om;
+        lanciaLoginService("1","1"); //da eliminare 
     }
 }

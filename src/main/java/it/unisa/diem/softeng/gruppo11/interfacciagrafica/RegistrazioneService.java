@@ -1,17 +1,16 @@
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
+import com.password4j.Argon2Function;
 import com.password4j.Password;
-import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
+import com.password4j.types.Argon2;
 import it.unisa.diem.softeng.gruppo11.persone.Operatore;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javafx.concurrent.Service;
 import javafx.concurrent.Task;
 
-/**
- * @brief Service che registra un nuovo operatore in background.
- */
 public class RegistrazioneService extends Service<Operatore> {
+
+    private static final Argon2Function ARGON2 =
+            Argon2Function.getInstance(19456, 2, 1, 32, Argon2.ID);
 
     private final OperatoreModel model;
     private final String nome;
@@ -32,15 +31,13 @@ public class RegistrazioneService extends Service<Operatore> {
     protected Task<Operatore> createTask() {
         return new Task<Operatore>() {
             @Override
-            protected Operatore call() {
-                // l'hash Argon2 è lento: è giusto farlo fuori dal thread grafico
-                String hash = Password.hash(password).addRandomSalt(16).withArgon2().getResult();
+            protected Operatore call() throws Exception {
+                String hash = Password.hash(password)
+                                      .addRandomSalt(16)
+                                      .with(ARGON2)
+                                      .getResult();
                 Operatore op = new Operatore(nome, cognome, email, hash);
-                try {
-                    model.getElenco().aggiungi(op);   // lancia eccezione se duplicato o errore DB
-                } catch (DatabaseException ex) {
-                    Logger.getLogger(RegistrazioneService.class.getName()).log(Level.SEVERE, null, ex);
-                }
+                model.getElenco().aggiungi(op); // se fallisce, lancia eccezione e attiva onFailed
                 return op;
             }
         };
