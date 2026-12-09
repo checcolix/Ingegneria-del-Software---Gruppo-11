@@ -35,13 +35,11 @@ import javafx.util.Duration;
  *        e inoltra i Model ai controller dei singoli tab
  */
 public class HomeController implements Initializable{
-    @FXML
-    private AulaController auleController;
+    @FXML private AulaController auleController;
     @FXML private Tab auleTab;
-    @FXML
-    private DocenteController docentiController;
-    @FXML
-    private PrenotazioneController prenotazioniController;
+    @FXML private DocenteController docentiController;
+    @FXML private Tab prenotazioniTab;
+    @FXML private PrenotazioneController prenotazioniController;
     @FXML private Tab docentiTab;
     @FXML
     private Button modificaAccountButton;
@@ -87,11 +85,16 @@ public class HomeController implements Initializable{
                 docentiController.lanciaCercaService("","","");
                 //lo si fa solo al primo avvio per evitare di ripopolare la lista inutilmente ad ogni cambio tab, campo interno generico
                 docentiTab.setUserData(true); // Segna il tab come già caricato
-            }
-            
+            } 
         });
-        
-        
+        prenotazioniTab.setOnSelectionChanged(e -> {
+            if (prenotazioniTab.isSelected() && prenotazioniTab.getUserData() == null) {
+                //Riempo la lista chuiamando un cerca service con campi vuoti
+                prenotazioniController.lanciaCercaService("", "", null, "", null, null, prenotazioneModel, docenteModel, aulaModel, null);
+                //lo si fa solo al primo avvio per evitare di ripopolare la lista inutilmente ad ogni cambio tab, campo interno generico
+                prenotazioniTab.setUserData(true); // Segna il tab come già caricato
+            }
+        });
         modificaAccountButton.setOnAction(a->{
             apriDialogModifica(operatoreSessione);
         });

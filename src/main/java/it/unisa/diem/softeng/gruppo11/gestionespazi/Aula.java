@@ -126,4 +126,8 @@ public class Aula {
         return this.getCodice().equals(((Aula)o).getCodice());
         
     }
+     @Override
+    public String toString(){
+        return this.nome+"("+this.codice+")";
+    }
 }

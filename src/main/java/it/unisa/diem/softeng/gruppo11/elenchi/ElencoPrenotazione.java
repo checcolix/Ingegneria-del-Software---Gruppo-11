@@ -62,39 +62,21 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
      * @return le prenotazioni trovate, ordinate per data e ora; lista vuota se nessuna
      */
     public List<Prenotazione> cerca(Aula aula, Docente docente, TipoAttivita tipoAttivita,
-            String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine) throws DatabaseException{
+            String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, String id_ricorrenza) throws DatabaseException{
         
-        List<Prenotazione> risultati = new ArrayList<>();
-        List<Prenotazione> tutte = super.repository.scaricaTutti();
-        
-        for (Prenotazione p : tutte) {
-            if (aula != null && !p.getAula().equals(aula)) {
-                continue;
-            }
-            if (docente != null && !p.getDocente().equals(docente)) {
-                continue;
-            }
-            if (tipoAttivita != null && !p.getTipoAttivita().equals(tipoAttivita)) {
-                continue;
-            }
-            if (!StringUtils.isBlank(denominazione)) {
-                String den = p.getDenominazioneAttivita();
-                if (den == null || !den.toLowerCase().contains(denominazione.trim().toLowerCase())) {
-                    continue;
-                }
-            }
-            if (dataOraInizio != null && p.getDataOraInizio().isBefore(dataOraInizio)) {
-                continue;
-            }
-            if (dataOraFine != null && p.getDataOraFine().isAfter(dataOraFine)) {
-                continue;
-            }
-            
-            risultati.add(p);
-            super.elementi.putIfAbsent(p.getId(), p);
-        }
-        
-        return risultati;
+        String[] filtri = {"aula", "docente", "tipoAttivita","denominazione","dataOraInizio","dataOraFine","id_ricorrenza"};
+        String[] valori = {
+            aula != null ? aula.getCodice() : null, 
+            docente != null ? docente.getEmail() : null, 
+            tipoAttivita != null ? tipoAttivita.toString() : null,
+            denominazione,
+            dataOraInizio != null ? dataOraInizio.toString() : null,
+            dataOraFine != null ? dataOraFine.toString() : null,
+            id_ricorrenza !=null ? id_ricorrenza : null
+        };
+        List<Prenotazione> filtrati = super.repository.scaricaConFiltro(filtri, valori);
+        return filtrati;
+      
     }
     
     
@@ -146,7 +128,7 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
      */
     public List<Prenotazione> getElementiTutti() throws DatabaseException {
         for (Prenotazione d : repository.scaricaTutti()){
-           super.elementi.putIfAbsent(d.getId(), d);
+            super.elementi.putIfAbsent(d.getId(), d);
         }
         return getElementi();
     }

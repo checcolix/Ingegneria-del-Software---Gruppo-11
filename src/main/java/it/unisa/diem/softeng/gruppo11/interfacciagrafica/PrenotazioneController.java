@@ -1,42 +1,40 @@
-
 /*
  * To change this license header, choose License Headers in Project Properties.
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
+
+import it.unisa.diem.softeng.gruppo11.eccezioni.*;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.Prenotazione;
+import it.unisa.diem.softeng.gruppo11.gestionespazi.TipoAttivita;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.net.URL;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.temporal.TemporalAdjusters;
 import java.util.*;
-import java.util.regex.Pattern;
-import org.apache.commons.lang3.StringUtils;
 import javafx.beans.Observable;
 import javafx.beans.binding.*;
-import javafx.beans.property.*;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.*;
-import javafx.scene.*;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.*;
-import java.net.URL;
-import java.util.ResourceBundle;
-import javafx.fxml.Initializable;
-import it.unisa.diem.softeng.gruppo11.eccezioni.*;
 
 /**
  *
  * @author francesco bonito sebastiano centore
  */
-public class PrenotazioneController implements Initializable{
-    
+public class PrenotazioneController implements Initializable {
+    private PrenotazioneCercaService serviceAttivo;
     private DocenteModel docenteModel;
     private AulaModel aulaModel;
-    
+    private PrenotazioneModel model;
+
     @FXML
     private DatePicker cercaDataDisponibili;
     @FXML
@@ -54,7 +52,7 @@ public class PrenotazioneController implements Initializable{
     @FXML
     private ComboBox<?> newPrenotazioneScegliAula;
     @FXML
-    private ComboBox<?> newPrenotazioneScegliDocente;
+    private ComboBox<Docente> newPrenotazioneScegliDocente;
     @FXML
     private RadioButton newPrenotazioneScegliCorsi;
     @FXML
@@ -82,7 +80,7 @@ public class PrenotazioneController implements Initializable{
     @FXML
     private DatePicker newPrenotazioneTermineRicorrenza;
     @FXML
-    private ComboBox<?> newPrenotazioneScegliAttivita;
+    private ComboBox<String> newPrenotazioneScegliAttivita;
     @FXML
     private MenuButton giornoRicorrenzaSelector;
     @FXML
@@ -175,8 +173,6 @@ public class PrenotazioneController implements Initializable{
     private TableColumn<?, ?> dataInizioClm;
     @FXML
     private TableColumn<?, ?> dataFineClm;
-    
-    private PrenotazioneModel model;
     @FXML
     private Button resetSearchButton;
     @FXML
@@ -191,10 +187,113 @@ public class PrenotazioneController implements Initializable{
     private Spinner<?> filterOraFineOre;
     @FXML
     private Spinner<?> filterOraFineMin;
+    @FXML
+    private ComboBox<String> newCorsi;
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         configuraSpinners();
         configuraBindingInserisci();
+        initTabella();
+
+        newPrenotazioneInserisci.setOnAction(e -> {
+            Docente docente = newPrenotazioneScegliDocente.getValue();
+            String tipoAttività = newPrenotazioneScegliAttivita.getValue().trim();
+            boolean sceltaTesto = newPrenotazioneScegliCorsi.isSelected(); //
+            String denominazioneAttivita = newPrenotazioneDenominazioneAttivita.getText().trim();
+            LocalDate dataInizio = newPrenotazioneData.getValue();
+
+            // intervallo[0] -> data e ora di inizio (LocalDateTime)
+            // intervallo[1] -> data e ora di fine (LocalDateTime)
+            List<LocalDateTime[]> intervalli = calcolaIntervalliPrenotazione(dataInizio);
+
+            // Qui hai già 'intervalli' pronto per chiamare il tuo metodo di inserimento nel model/service
+        });
+    }
+
+    /**
+     * Restituisce la lista di intervalli [inizio, fine] sia per prenotazione singola che ricorrente.
+     * Utile sia quando clicchi su Inserisci, sia quando apri la ComboBox delle aule disponibili.
+     */
+    private List<LocalDateTime[]> calcolaIntervalliPrenotazione(LocalDate dataInizio) {
+        List<LocalDateTime[]> intervalli = new ArrayList<>();
+
+        if (NewPrenotazioneNoRicorrenza.isSelected()) {
+            LocalTime inizio = LocalTime.of(
+                    newPrenotazioneOraInizioOre.getValue(),
+                    newPrenotazioneOraInizioMin.getValue()
+            );
+            LocalTime fine = LocalTime.of(
+                    newPrenotazioneOraFineOre.getValue(),
+                    newPrenotazioneOraFineMin.getValue()
+            );
+
+            intervalli.add(new LocalDateTime[]{
+                LocalDateTime.of(dataInizio, inizio),
+                LocalDateTime.of(dataInizio, fine)
+            });
+        } else {
+            LocalDate dataFine = newPrenotazioneTermineRicorrenza.getValue();
+            Map<DayOfWeek, LocalTime[]> orariPerGiorno = raccogliOrariRicorrenza();
+            intervalli = generaIntervalliRicorrenti(dataInizio, dataFine, 1, orariPerGiorno);
+        }
+
+        return intervalli;
+    }
+
+    /**
+     * Raccoglie dalla UI i giorni selezionati nel MenuButton e le relative fasce orarie.
+     */
+    private Map<DayOfWeek, LocalTime[]> raccogliOrariRicorrenza() {
+        Map<DayOfWeek, LocalTime[]> mappa = new EnumMap<>(DayOfWeek.class);
+
+        aggiungiSeSelezionato(mappa, DayOfWeek.MONDAY, rbLunedi, spDalleOreLunedi, spDalleMinLunedi, spAlleOreLunedi, spAlleMinLunedi);
+        aggiungiSeSelezionato(mappa, DayOfWeek.TUESDAY, rbMartedi, spDalleOreMartedi, spDalleMinMartedi, spAlleOreMartedi, spAlleMinMartedi);
+        aggiungiSeSelezionato(mappa, DayOfWeek.WEDNESDAY, rbMercoledi, spDalleOreMercoledi, spDalleMinMercoledi, spAlleOreMercoledi, spAlleMinMercoledi);
+        aggiungiSeSelezionato(mappa, DayOfWeek.THURSDAY, rbGiovedi, spDalleOreGiovedi, spDalleMinGiovedi, spAlleOreGiovedi, spAlleMinGiovedi);
+        aggiungiSeSelezionato(mappa, DayOfWeek.FRIDAY, rbVenerdi, spDalleOreVenerdi, spDalleMinVenerdi, spAlleOreVenerdi, spAlleMinVenerdi);
+        aggiungiSeSelezionato(mappa, DayOfWeek.SATURDAY, rbSabato, spDalleOreSabato, spDalleMinSabato, spAlleOreSabato, spAlleMinSabato);
+        aggiungiSeSelezionato(mappa, DayOfWeek.SUNDAY, rbDomenica, spDalleOreDomenica, spDalleMinDomenica, spAlleOreDomenica, spAlleMinDomenica);
+
+        return mappa;
+    }
+
+    private void aggiungiSeSelezionato(Map<DayOfWeek, LocalTime[]> mappa,DayOfWeek giorno,RadioButton rb,Spinner<Integer> dalleOre,Spinner<Integer> dalleMin, Spinner<Integer> alleOre,Spinner<Integer> alleMin) {
+        if (rb.isSelected()) {
+            LocalTime inizio = LocalTime.of(dalleOre.getValue(), dalleMin.getValue());
+            LocalTime fine = LocalTime.of(alleOre.getValue(), alleMin.getValue());
+            mappa.put(giorno, new LocalTime[]{inizio, fine});
+        }
+    }
+
+    public static List<LocalDateTime[]> generaIntervalliRicorrenti(
+            LocalDate dataInizio,
+            LocalDate dataFine,
+            int passoSettimane,
+            Map<DayOfWeek, LocalTime[]> orariPerGiorno) {
+
+        List<LocalDateTime[]> intervalli = new ArrayList<>();
+
+        // Scorre ogni giorno selezionato (es. MONDAY -> [09:00, 11:00])
+        for (Map.Entry<DayOfWeek, LocalTime[]> entry : orariPerGiorno.entrySet()) {
+            DayOfWeek giorno = entry.getKey();
+            LocalTime oraInizio = entry.getValue()[0];
+            LocalTime oraFine = entry.getValue()[1];
+
+            // Trova la prima occorrenza valida di quel giorno a partire da dataInizio
+            LocalDate corrente = dataInizio.with(TemporalAdjusters.nextOrSame(giorno));
+
+            // Genera tutte le occorrenze fino a dataFine saltando di 'passoSettimane' settimane
+            while (!corrente.isAfter(dataFine)) {
+                intervalli.add(new LocalDateTime[]{
+                    LocalDateTime.of(corrente, oraInizio),
+                    LocalDateTime.of(corrente, oraFine)
+                });
+                corrente = corrente.plusWeeks(passoSettimane);
+            }
+        }
+
+        return intervalli;
     }
 
     /**
@@ -229,9 +328,11 @@ public class PrenotazioneController implements Initializable{
         // termine e giorni sono richiesti solo con ricorrenza "Sì"
         BooleanBinding ricorrenzaIncompleta = newPrenotazioneSiRicorrenza.selectedProperty()
                 .and(newPrenotazioneTermineRicorrenza.valueProperty().isNull().or(nessunGiorno));
-        
-        boxFasciaOrariaSingola.disableProperty().bind(newPrenotazioneSiRicorrenza.selectedProperty());
 
+        boxFasciaOrariaSingola.disableProperty().bind(newPrenotazioneSiRicorrenza.selectedProperty());
+        
+        newCorsi.disableProperty().bind(newPrenotazioneTestoLibero.selectedProperty());
+        
         newPrenotazioneInserisci.disableProperty().bind(
                 newPrenotazioneScegliAula.valueProperty().isNull()
                 .or(newPrenotazioneScegliDocente.valueProperty().isNull())
@@ -240,21 +341,19 @@ public class PrenotazioneController implements Initializable{
                 .or(newPrenotazioneData.valueProperty().isNull())
                 .or(orarioNonValido)
                 .or(ricorrenzaIncompleta));
-        
+
         BooleanBinding datiBaseIncompleti = newPrenotazioneScegliDocente.valueProperty().isNull()
-        .or(newPrenotazioneScegliAttivita.valueProperty().isNull())
-        .or(newPrenotazioneDenominazioneAttivita.textProperty().isEmpty())
-        .or(newPrenotazioneData.valueProperty().isNull())
-        .or(orarioNonValido);
-        
+                .or(newPrenotazioneScegliAttivita.valueProperty().isNull())
+                .or(newPrenotazioneDenominazioneAttivita.textProperty().isEmpty())
+                .or(newPrenotazioneData.valueProperty().isNull())
+                .or(orarioNonValido);
+
         // con ricorrenza "No" menu giorni e termine sono disattivati
         giornoRicorrenzaSelector.disableProperty().bind(newPrenotazioneSiRicorrenza.selectedProperty().not());
         newPrenotazioneScegliAula.disableProperty().bind(datiBaseIncompleti.or(ricorrenzaIncompleta));
-        
-        
     }
-    
-    private void initTabella(){
+
+    private void initTabella() {
         dataInizioClm.setCellValueFactory(new PropertyValueFactory<>("DataOraInizio"));
         dataFineClm.setCellValueFactory(new PropertyValueFactory<>("DataOraFine"));
         aulaClm.setCellValueFactory(new PropertyValueFactory<>("Aula"));
@@ -265,15 +364,12 @@ public class PrenotazioneController implements Initializable{
             private final Button eliminaBtn = new Button("Elimina");
             private final HBox box = new HBox(8, modificaBtn, eliminaBtn);
 
-            {   // inizializzatore: eseguito una volta per cella
+            {
                 box.setAlignment(Pos.CENTER);
-                //modificaBtn.setOnAction(e -> apriDialogModifica(getTableView().getItems().get(getIndex())));
                 eliminaBtn.setOnAction(e -> {
-                    /// Ottiene la prenotazione selezionata
                     Prenotazione p = getTableView().getItems().get(getIndex());
-                    /// Finestra di conferma
                     Alert conferma = new Alert(Alert.AlertType.CONFIRMATION);
-                    conferma.initOwner(getScene().getWindow());   // la finestra resta legata a quella principale
+                    conferma.initOwner(getScene().getWindow());
                     conferma.setTitle("Conferma eliminazione");
                     conferma.setHeaderText("Eliminare la prenotazione selezionata?");
                     conferma.setContentText("L'operazione non può essere annullata.");
@@ -300,23 +396,26 @@ public class PrenotazioneController implements Initializable{
                 setGraphic(empty ? null : box);
             }
         });
-        
     }
-    
-    private void apriDialogModifica(){
+
+    private void apriDialogModifica() {
         throw new UnsupportedOperationException("Da implementare");
     }
-    
+
     public void initModel(PrenotazioneModel model, AulaModel aulaModel, DocenteModel docenteModel) {
         if (this.model != null) {
             throw new IllegalStateException("Model già inizializzato");
         }
         this.model = model;
-        this.aulaModel=aulaModel;
-        this.docenteModel=docenteModel;
+        this.aulaModel = aulaModel;
+        this.docenteModel = docenteModel;
         tabellaPrenotazioni.setItems(model.getLista());
+        if (docenteModel.getLista().isEmpty()) {
+            new DocenteCercaService(docenteModel, "", "", "").start();
+        }
+        newPrenotazioneScegliDocente.setItems(docenteModel.getLista());
     }
-    
+
     private void configuraSpinners() {
         for (java.lang.reflect.Field f : getClass().getDeclaredFields()) {
             if (!Spinner.class.isAssignableFrom(f.getType())) continue;
@@ -341,5 +440,24 @@ public class PrenotazioneController implements Initializable{
             } catch (IllegalAccessException ignored) {}
         }
     }
-    
+
+    public void lanciaCercaService(String aulaCodice, String docenteMail, TipoAttivita tipoAttivita, String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, PrenotazioneModel model, DocenteModel docenteModel, AulaModel aulaModel, String idRicorrenza ) {
+        /** Interrompe l'eventuale ricerca precedente ancora 
+             * in corso per evitare sovrapposizioni e duplicati nella tabella
+        */
+        if (serviceAttivo != null) {
+            serviceAttivo.cancel();
+        }
+        serviceAttivo = new PrenotazioneCercaService(aulaCodice,docenteMail,tipoAttivita,denominazione,dataOraInizio,dataOraFine,model,docenteModel,aulaModel,idRicorrenza);
+        serviceAttivo.setOnFailed(e -> {
+            Throwable errore = serviceAttivo.getException();
+            if (errore != null) {
+                errore.printStackTrace();
+            }
+        });
+        serviceAttivo.start();
+        ///mentre il thread scarica, mostro lo stato sullo schermo in basso usando il costrutto when
+        avvisiDisplay.textProperty().bind(Bindings.when(serviceAttivo.runningProperty()).then(serviceAttivo.messageProperty()).otherwise("Elenco disponibile"));
+        
+    }
 }
