@@ -75,50 +75,47 @@ public class RegistrazioneLoginController implements Initializable {
     }
     
     
-    private void lanciaLoginService(String mail, String password){
-        // istanzio servizio
-        LoginService service = new LoginService(model, mail, password);
-        progressIndicator.visibleProperty().bind(service.runningProperty());
-        // pulsante disabilitato mentre il login è in corso
+    private void lanciaLoginService(String mail, String password) {
+    LoginService service = new LoginService(model, mail, password);
+
+    progressIndicator.visibleProperty().unbind();
+    progressIndicator.visibleProperty().bind(service.runningProperty());
+    loginBtn.disableProperty().unbind();
+    loginBtn.disableProperty().bind(service.runningProperty());
+
+    service.setOnSucceeded(e -> {
         loginBtn.disableProperty().unbind();
-        loginBtn.disableProperty().bind(service.runningProperty());
-        
-        //quando il task termina
-        service.setOnSucceeded(e -> {
-            //ripristino il bottone
-            loginBtn.disableProperty().unbind();
-            loginBtn.setDisable(false);
-            
-            //apro la schermata home
-            if (service.getValue() != null) {//credenziali corrette
-                apriHome();
-            } else {//email o password errate
-                Alert a = new Alert(Alert.AlertType.ERROR);
-                a.setTitle("Accesso negato");
-                a.setHeaderText("Errore");
-                a.setContentText("Email o password errati");
-                a.showAndWait();
-                passwordLogin.clear();
-            }
-        });
+        loginBtn.setDisable(false);
 
-        service.setOnFailed(ev -> {
-            loginBtn.disableProperty().unbind();
-            loginBtn.setDisable(false);
+        Operatore operatore = service.getValue();     // l'operatore di sessione nasce qui
+        if (operatore != null) {                      // credenziali corrette
+            apriHome(operatore);                      // lo passo alla home
+        } else {                                      // email o password errati
+            Alert a = new Alert(Alert.AlertType.ERROR);
+            a.setTitle("Accesso negato");
+            a.setHeaderText("Errore");
+            a.setContentText("Email o password errati");
+            a.showAndWait();
+            passwordLogin.clear();
+        }
+    });
 
-            service.getException().printStackTrace();
-            new Alert(Alert.AlertType.ERROR, "Errore di connessione al database").showAndWait();
-        });
+    service.setOnFailed(ev -> {
+        loginBtn.disableProperty().unbind();
+        loginBtn.setDisable(false);
+        service.getException().printStackTrace();
+        new Alert(Alert.AlertType.ERROR, "Errore di connessione al database").showAndWait();
+    });
 
-        service.start();
+    service.start();
     }
     
-    private void apriHome(){
+    private void apriHome(Operatore op){
         try {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("Home.fxml"));
         Parent root = loader.load();
         HomeController homeController = loader.getController();
-        homeController.initModel(aulaModel, docenteModel, prenotazioneModel);
+        homeController.initModel(aulaModel, docenteModel, prenotazioneModel,model,op);
 
         Stage stage = (Stage) loginBtn.getScene().getWindow();
         stage.setScene(new Scene(root));

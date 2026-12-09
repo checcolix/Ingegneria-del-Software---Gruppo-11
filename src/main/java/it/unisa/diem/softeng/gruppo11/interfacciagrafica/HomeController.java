@@ -1,10 +1,27 @@
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
+import com.password4j.Password;
+import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
+import it.unisa.diem.softeng.gruppo11.persone.Operatore;
+import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
+import javafx.scene.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.Tab;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
+import javafx.stage.Stage;
 
 /**
  * @author sebastiano
@@ -12,16 +29,27 @@ import javafx.scene.control.Tab;
  *        e inoltra i Model ai controller dei singoli tab
  */
 public class HomeController implements Initializable{
-    @FXML private AulaController auleController;
+    @FXML
+    private AulaController auleController;
     @FXML private Tab auleTab;
-    @FXML private DocenteController docentiController;
+    @FXML
+    private DocenteController docentiController;
     @FXML private Tab docentiTab;
+    @FXML
+    private Button modificaAccountButton;
+    @FXML
+    private Button logoutButton;
+    
+    private OperatoreModel model;
+    private Operatore operatoreSessione;
     
     
     /**
      * @brief Passa i Model ai controller dei tab
      */
-    public void initModel(AulaModel aulaModel, DocenteModel docenteModel, PrenotazioneModel prenotazioneModel) {
+    public void initModel(AulaModel aulaModel, DocenteModel docenteModel, PrenotazioneModel prenotazioneModel, OperatoreModel operatoreModel, Operatore operatore) {
+        model = operatoreModel;              // NUOVO: serviva per il salvataggio
+        operatoreSessione = operatore;       // SPOSTATO fuori dall'if
         docentiController.initModel(docenteModel);
         auleController.initModel(aulaModel);                 
         // prenotazioniController.initModel(prenotazioneModel);  // quando prenotazioniController avrà initModel
@@ -41,7 +69,113 @@ public class HomeController implements Initializable{
                 docentiTab.setUserData(true); // Segna il tab come già caricato
             }
         });
+        
+        
+        modificaAccountButton.setOnAction(a->{
+            apriDialogModifica(operatoreSessione);
+        });
+        
+        logoutButton.setOnAction(a -> logout());
     }
     
+    private void logout() {
+    Alert conferma = new Alert(Alert.AlertType.CONFIRMATION, "Vuoi uscire dall'account?",
+            ButtonType.YES, ButtonType.NO);
+    conferma.setTitle("Logout");
+    conferma.setHeaderText(null);
+    conferma.initOwner(logoutButton.getScene().getWindow());
+
+    conferma.showAndWait().ifPresent(risposta -> {
+        if (risposta == ButtonType.YES) {
+            operatoreSessione = null;                    // chiude la sessione
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/unisa/diem/softeng/gruppo11/interfacciagrafica/SchermataAvvio.fxml"));
+                Parent root = loader.load();
+                Stage stage = (Stage) logoutButton.getScene().getWindow();
+                stage.setScene(new Scene(root));
+            } catch (IOException ex) {
+                AlertHelper.mostra("Errore", "Impossibile tornare al login", ex.getMessage());
+            }
+        }
+    });
+}
     
+    private void apriDialogModifica(Operatore o) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Modifica Account");
+        dialog.setHeaderText("Modifica i dati del tuo account");
+
+        TextField nomeField = new TextField(o.getNome());
+        TextField cognomeField = new TextField(o.getCognome());
+        TextField emailField = new TextField(o.getEmail());
+        // PasswordField + prompt (prima erano TextField con il testo scritto dentro)
+        PasswordField oldPasswordField = new PasswordField();
+        PasswordField newPassword1Field = new PasswordField();
+        PasswordField newPassword2Field = new PasswordField();
+        oldPasswordField.setPromptText("Solo se vuoi cambiarla");
+        newPassword1Field.setPromptText("Nuova password");
+        newPassword2Field.setPromptText("Ripeti la nuova password");
+
+        GridPane griglia = new GridPane();
+        griglia.setHgap(10);
+        griglia.setVgap(10);
+        griglia.setPadding(new Insets(15));
+        griglia.addRow(0, new Label("Nome"), nomeField);
+        griglia.addRow(1, new Label("Cognome"), cognomeField);
+        griglia.addRow(2, new Label("Email"), emailField);
+        griglia.addRow(3, new Label("Vecchia Password"), oldPasswordField);
+        griglia.addRow(4, new Label("Nuova Password"), newPassword1Field);
+        griglia.addRow(5, new Label("Ripeti Password"), newPassword2Field);
+        dialog.getDialogPane().setContent(griglia);
+
+        ButtonType salva = new ButtonType("Salva", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(salva, ButtonType.CANCEL);
+
+        // le password sono facoltative: bloccano solo anagrafica vuota o email non valida (FI4.15)
+        Node salvaBtn = dialog.getDialogPane().lookupButton(salva);
+        salvaBtn.disableProperty().bind(
+            nomeField.textProperty().isEmpty()
+            .or(cognomeField.textProperty().isEmpty())
+            .or(emailField.textProperty().isEmpty())
+            );
+
+        dialog.showAndWait().ifPresent(risposta -> {
+            if (risposta == salva) {
+                String email = emailField.getText().trim();
+                String vecchia = oldPasswordField.getText();
+                String nuova1 = newPassword1Field.getText();
+                String nuova2 = newPassword2Field.getText();
+                boolean cambioPassword = !vecchia.isEmpty() || !nuova1.isEmpty() || !nuova2.isEmpty();
+
+                // validazioni (RD4.4, RD4.5, CambioPassword 4a)
+                String errore = null;
+                if (!email.matches("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+")) {
+                    errore = "Formato email non valido.";
+                } else if (cambioPassword && !Password.check(vecchia, o.getPassword()).withArgon2()) {
+                    errore = "La password attuale non è corretta.";
+                } else if (cambioPassword && !nuova1.equals(nuova2)) {
+                    errore = "Le due password non coincidono!";
+                } else if (cambioPassword && !nuova1.matches("^(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}$")) {
+                    errore = "La password deve avere almeno 8 caratteri, una maiuscola, un numero e un carattere speciale.";
+                }
+                if (errore != null) {
+                    AlertHelper.mostra("Errore", "Modifica non valida", errore);
+                    return;
+                }
+
+                try {
+                    //modifica nel database e in locale (null = password invariata)
+                    model.getElenco().modificaOperatore(o,
+                            nomeField.getText().trim(),
+                            cognomeField.getText().trim(),
+                            email.toLowerCase(),
+                            cambioPassword ? nuova1 : null);
+                } catch (IllegalArgumentException ex) {      // email già in uso (FI4.8)
+                    AlertHelper.mostra("Errore", "Email già in uso", ex.getMessage());
+                } catch (DatabaseException ex) {
+                    AlertHelper.mostra("Errore","Errore nel salvataggio su database", ex.getMessage());
+                }
+            }
+        });
+    }
 }
