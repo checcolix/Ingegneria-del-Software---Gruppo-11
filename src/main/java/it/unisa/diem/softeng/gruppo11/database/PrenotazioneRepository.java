@@ -82,15 +82,17 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
             Connection connection = Database.getInstance().getConnection();
             try (PreparedStatement stmt = connection.prepareStatement(sql);
                  ResultSet rs = stmt.executeQuery()) {
-
+ 
                 while (rs.next()) {
                     String aulaCodice = rs.getString("aula_codice");
                     List<Aula> auleTrovate = this.aulaRepo.scaricaConFiltro(new String[]{"codice"}, new String[]{aulaCodice});
-                    Aula aula = auleTrovate.isEmpty() ? null : auleTrovate.get(0);
+                    Aula aula = auleTrovate.isEmpty() ? new Aula("0","Aula cancellata:"+aulaCodice,"",-1,-1,false,false) : auleTrovate.get(0);
 
                     String docenteEmail = rs.getString("docente_email");
                     List<Docente> docentiTrovati = this.docenteRepo.scaricaConFiltro(new String[]{"email"}, new String[]{docenteEmail});
-                    Docente docente = docentiTrovati.isEmpty() ? null : docentiTrovati.get(0);
+                    //nel caso in cui il docente sia stato elimina, viene restituito un placeholder
+                    Docente docente = docentiTrovati.isEmpty() ? new Docente("eliminato","eliminato",docenteEmail,"---",null) : docentiTrovati.get(0);
+                    
 
                     Prenotazione p = new Prenotazione(
                         rs.getString("id"),
@@ -105,7 +107,8 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
                         */
                         rs.getTimestamp("data_ora_inizio").toLocalDateTime(),
                         rs.getTimestamp("data_ora_fine").toLocalDateTime(),
-                        rs.getString("token_operatore")
+                        rs.getString("token_operatore"),
+                        Integer.parseInt(rs.getString("id_ricorrenza"))
                     );
                     prenotazioni.add(p);
                 }
@@ -230,7 +233,8 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
                         rs.getString("denominazione_attivita"),
                         rs.getTimestamp("data_ora_inizio").toLocalDateTime(),
                         rs.getTimestamp("data_ora_fine").toLocalDateTime(),
-                        rs.getString("token_operatore")
+                        rs.getString("token_operatore"),
+                        Integer.parseInt(rs.getString("id_ricorrenza"))
                     );
                     prenotazioni.add(prenotazione);
                 }
