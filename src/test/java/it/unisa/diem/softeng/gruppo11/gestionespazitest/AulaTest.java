@@ -79,5 +79,46 @@ public class AulaTest {
         assertEquals(false, aulaNuova.isDisponibile());
     }
 
-    //AGGIUNGERE TEST PER equals() E hashCode() 
+    //AGGIUNGERE TEST PER equals()
+    @Test
+    public void testEqualsConNull() {
+        assertNotEquals(null, aulaNuova);
+    }
+
+    @Test
+    public void testEqualsConStessoOggetto() {
+        assertEquals(aulaNuova, aulaNuova);
+    }
+
+    @Test
+    public void testEqualsConOggettoDiverso() {
+        assertNotEquals(aulaNuova, "Aula 1");
+    }   
+
+    @Test
+    public void testEqualsConAuleDiverse() {
+        assertNotEquals(aulaNuova, aulaRicostruita);
+    }
+
+    @Test
+    public void testEqualsAuleDiverseConStessoCodice() {
+        Aula aulaCopia = new Aula("2fe", "Aula 3", "E3", 2, 200, false, false);
+        assertEquals(aulaNuova, aulaCopia);
+        assertEquals(aulaCopia, aulaNuova);
+    }
+
+    @Test
+    public void testHashCodeCoerenteConEquals() {
+        Aula aulaCopia = new Aula("2fe", "Aula 3", "E3", 2, 200, false, false);
+        assertEquals(aulaNuova, aulaCopia);
+        assertEquals(aulaNuova.getCodice().hashCode(), aulaCopia.getCodice().hashCode());
+    }
+
+    @Test
+    public void testHashCodeCoerente() {
+        int primoHash = aulaNuova.getCodice().hashCode();
+        int secondoHash = aulaNuova.getCodice().hashCode();
+        assertEquals(primoHash, secondoHash);
+    }
+
 }
