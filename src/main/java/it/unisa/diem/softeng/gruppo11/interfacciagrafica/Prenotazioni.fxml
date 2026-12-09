@@ -21,7 +21,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<HBox spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
+<HBox spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
                          <padding>
                             <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                          </padding>
@@ -66,9 +66,9 @@
                                                           <Label fx:id="cercaOraInizioLabel" text="Ora inizio" />
                                                           <HBox alignment="CENTER_LEFT" spacing="6.0">
                                                              <children>
-                                                                <Spinner fx:id="cercaOraInizioDisponibileOre" initialValue="8" max="23" min="0" prefWidth="65.0" />
+                                                                <Spinner fx:id="cercaOraInizioDisponibileOre" editable="true" initialValue="8" max="23" min="0" prefWidth="65.0" />
                                                                 <Label text=":" />
-                                                                <Spinner fx:id="cercaOraInizioDisponibileMin" amountToStepBy="5" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                                                                <Spinner fx:id="cercaOraInizioDisponibileMin" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
                                                              </children>
                                                           </HBox>
                                                        </children>
