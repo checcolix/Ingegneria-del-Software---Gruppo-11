@@ -55,14 +55,12 @@ public class PrenotazioneCercaService extends Service<String>{
                 if (StringUtils.isBlank(aulaCodice) && StringUtils.isBlank(docenteMail)
                         && tipoAttivita==null && StringUtils.isBlank(denominazione)
                         && dataOraInizio == null && dataOraFine == null) {
-                    System.out.println("\n\n\nhomecontroller3\n\n\n");
                     //Svuoto la lista osservabile
                     Platform.runLater(() -> {
                         if (!isCancelled()){ model.getLista().clear();}
                     });
                     //Campi vuoti -> scarica tutto
                     risultati = model.getElenco().getElementiTutti();
-                    System.out.println("\n\n\nprova"+risultati.size()+"\n\n\n");
                 } else {
                     //Svuoto la lista osservabile
                     Platform.runLater(() -> {
