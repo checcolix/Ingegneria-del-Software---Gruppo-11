@@ -200,29 +200,7 @@ public class AulaController implements Initializable {
                 elettrificazioneFillterButton.isSelected()
             );
         });
-        /*
-        filterCapienzaField.setTextFormatter(new TextFormatter<>(c -> c.getControlNewText().matches("\\d*") ? c : null)); //accetta solo numeri
-        //ACTION CHE INTERCETTANO CAMBIAMENTI
-        filterCodiceField.setOnKeyTyped(e -> {
-            Platform.runLater(() -> {
-                Integer capienza = StringUtils.isBlank(filterCapienzaField.getText())
-                        ? null
-                        : Integer.valueOf(filterCapienzaField.getText().trim());
-                lanciaCercaService(filterCodiceField.getText(), "", capienza);
-            });
-            
-        });
 
-        filterCapienzaField.setOnKeyTyped(e -> {
-            Platform.runLater(() -> {
-                Integer capienza = null;
-                if (!StringUtils.isBlank(filterCapienzaField.getText())) {
-                    capienza = Integer.valueOf(filterCapienzaField.getText().trim());
-                }
-                lanciaCercaService(filterCodiceField.getText(), "", capienza);
-            });
-        });
-        */
         
         insertAulaButton.disableProperty().bind(
             createAulaCodiceField.textProperty().isEmpty()
@@ -286,6 +264,8 @@ public class AulaController implements Initializable {
                 null
             );
         });
+        
+        createAulaCapienzaField.setTextFormatter(new TextFormatter<>(c -> c.getControlNewText().matches("([1-9]\\d*)?") ? c : null)); //SOLO cifre da 1 a 9
             
         
         
