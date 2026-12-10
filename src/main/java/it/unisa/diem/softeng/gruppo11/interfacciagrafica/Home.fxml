@@ -52,7 +52,7 @@
                               <Insets left="25.0" right="25.0" />
                            </HBox.margin>
                         </Label>
-                        <ImageView fitHeight="51.0" fitWidth="50.0" pickOnBounds="true" preserveRatio="true">
+                        <ImageView fx:id="iconaOperatore" fitHeight="51.0" fitWidth="50.0" pickOnBounds="true" preserveRatio="true">
                            <image>
                               <Image url="@account_icon.png" />
                            </image>
