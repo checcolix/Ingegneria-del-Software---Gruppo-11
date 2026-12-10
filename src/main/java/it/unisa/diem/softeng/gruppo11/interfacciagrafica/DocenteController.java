@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
 import javafx.beans.binding.*;
 import javafx.beans.property.*;
+import javafx.collections.*;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -17,6 +18,7 @@ import javafx.geometry.*;
 import javafx.scene.*;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.control.cell.TextFieldListCell;
 import javafx.scene.layout.*;
 
 /**
@@ -72,14 +74,30 @@ public class DocenteController implements Initializable {
         emailClm.setCellValueFactory(new PropertyValueFactory<>("email"));
         dipartimentoClm.setCellValueFactory(new PropertyValueFactory<>("dipartimento"));
         //----------//
-        azioniClm.setCellFactory(col -> new TableCell<Docente, Void>() {   // con Java 8 il diamond <> non è ammesso qui
+        azioniClm.setCellFactory(col -> new TableCell<Docente, Void>() {
             private final Button modificaBtn = new Button("Modifica");
             private final Button eliminaBtn = new Button("Elimina");
-            private final HBox box = new HBox(8, modificaBtn, eliminaBtn);
+            private final Button infoBtn = new Button("ⓘ");
+            private final HBox box = new HBox(8, infoBtn, modificaBtn, eliminaBtn);
 
             {   // inizializzatore: eseguito una volta per cella
+                infoBtn.setTooltip(new Tooltip("Mostra i dati e i corsi del docente"));
                 box.setAlignment(Pos.CENTER);
                 modificaBtn.setOnAction(e -> apriDialogModifica(getTableView().getItems().get(getIndex())));
+                
+                infoBtn.setOnAction(e -> {
+                    Docente d = getTableView().getItems().get(getIndex());
+
+                    List<String> elencoCorsi = d.getCorsiSostenuti();
+                    String corsi = (elencoCorsi == null || elencoCorsi.isEmpty()) ? "Nessun corso" : String.join(", ", elencoCorsi);
+
+                    AlertHelper.mostra(Alert.AlertType.INFORMATION, "Informazioni Docente",
+                            d.getNome() + " " + d.getCognome(),
+                            "Email: " + d.getEmail()
+                            + "\nDipartimento: " + d.getDipartimento()
+                            + "\nCorsi: " + corsi);
+                });
+                
                 eliminaBtn.setOnAction(e -> {
                     ///Ottiene il docente selezionato
                     Docente d = getTableView().getItems().get(getIndex());
@@ -221,50 +239,91 @@ public class DocenteController implements Initializable {
     }
     
     private void apriDialogModifica(Docente d) {
-        Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.initOwner(tableFilterResult.getScene().getWindow());
-        dialog.setTitle("Modifica docente");
-        dialog.setHeaderText("Modifica i dati del docente");
+    Dialog<ButtonType> dialog = new Dialog<>();
+    dialog.initOwner(tableFilterResult.getScene().getWindow());
+    dialog.setTitle("Modifica docente");
+    dialog.setHeaderText("Modifica i dati del docente");
 
-        TextField nomeField = new TextField(d.getNome());
-        TextField cognomeField = new TextField(d.getCognome());
-        TextField emailField = new TextField(d.getEmail());
-        emailField.setDisable(true);                       // l'email è l'identificativo: non si modifica
-        TextField dipartimentoField = new TextField(d.getDipartimento());
+    TextField nomeField = new TextField(d.getNome());
+    TextField cognomeField = new TextField(d.getCognome());
+    TextField emailField = new TextField(d.getEmail());
+    emailField.setDisable(true);                       // l'email è l'identificativo: non si modifica
+    TextField dipartimentoField = new TextField(d.getDipartimento());
 
-        GridPane griglia = new GridPane();
-        griglia.setHgap(10);
-        griglia.setVgap(10);
-        griglia.setPadding(new Insets(15));
-        griglia.addRow(0, new Label("Nome"), nomeField);
-        griglia.addRow(1, new Label("Cognome"), cognomeField);
-        griglia.addRow(2, new Label("Email"), emailField);
-        griglia.addRow(3, new Label("Dipartimento"), dipartimentoField);
-        dialog.getDialogPane().setContent(griglia);
+    // --- gestione corsi ---
+    ObservableList<String> corsiLista = FXCollections.observableArrayList();
+    if (d.getCorsiSostenuti() != null) corsiLista.setAll(d.getCorsiSostenuti());
+    ListView<String> corsiView = new ListView<>(corsiLista);
+    corsiView.setPrefHeight(100);
+    corsiView.setEditable(true);
+    corsiView.setCellFactory(TextFieldListCell.forListView());
+    corsiView.setOnMouseClicked(e->{
+    
+        corsiView.edit(corsiView.getSelectionModel().getSelectedIndex());
+        
+    });
+    corsiView.setOnEditCommit(e -> {
+        String nuovo = e.getNewValue() == null ? "" : e.getNewValue();
+        if (!nuovo.isEmpty() && !d.getCorsiSostenuti().contains(nuovo)) {
+            model.getElenco().modificaCorsoDocente(d, nuovo, e.getIndex());
+        }
+        corsiLista.setAll(d.getCorsiSostenuti());
+    });
+    TextField nuovoCorsoField = new TextField();
+    nuovoCorsoField.setPromptText("Nuovo corso");
+    Button aggiungiCorsoBtn = new Button("Aggiungi");
+    Button rimuoviCorsoBtn = new Button("Rimuovi selezionato");
 
-        ButtonType salva = new ButtonType("Salva", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(salva, ButtonType.CANCEL);
+    aggiungiCorsoBtn.disableProperty().bind(nuovoCorsoField.textProperty().isEmpty());
+    rimuoviCorsoBtn.disableProperty().bind(corsiView.getSelectionModel().selectedItemProperty().isNull());
 
-        Node salvaBtn = dialog.getDialogPane().lookupButton(salva);
-        salvaBtn.disableProperty().bind(
-            nomeField.textProperty().isEmpty()
-            .or(cognomeField.textProperty().isEmpty())
-            .or(dipartimentoField.textProperty().isEmpty()));
+    aggiungiCorsoBtn.setOnAction(e -> {
+        model.getElenco().aggiungiCorsoDocente(d, nuovoCorsoField.getText().trim());
+        corsiLista.setAll(d.getCorsiSostenuti());
+        nuovoCorsoField.clear();
+    });
 
-        dialog.showAndWait().ifPresent(risposta -> {
-            if (risposta == salva) {
-                try {
-                    //modifica nel database e in locale
-                    model.getElenco().modificaDocente(d,
-                            nomeField.getText().trim(),
-                            cognomeField.getText().trim(),
-                            dipartimentoField.getText().trim());
-                } catch (DatabaseException ex) {
-                    AlertHelper.mostra("Docente già presente", "Docente già presente", ex.getMessage());
-                }
-                //aggiorna nella lista osservabil
-                tableFilterResult.refresh();
+    rimuoviCorsoBtn.setOnAction(e -> {
+        model.getElenco().rimuoviCorsoDocente(d, corsiView.getSelectionModel().getSelectedItem());
+        corsiLista.setAll(d.getCorsiSostenuti());
+    });
+    // ----------------------
+
+    GridPane griglia = new GridPane();
+    griglia.setHgap(10);
+    griglia.setVgap(10);
+    griglia.setPadding(new Insets(15));
+    griglia.addRow(0, new Label("Nome"), nomeField);
+    griglia.addRow(1, new Label("Cognome"), cognomeField);
+    griglia.addRow(2, new Label("Email"), emailField);
+    griglia.addRow(3, new Label("Dipartimento"), dipartimentoField);
+    griglia.addRow(4, new Label("Corsi sostenuti"),
+            new VBox(5, corsiView, new HBox(5, nuovoCorsoField, aggiungiCorsoBtn), rimuoviCorsoBtn));
+    dialog.getDialogPane().setContent(griglia);
+
+    ButtonType salva = new ButtonType("Salva", ButtonBar.ButtonData.OK_DONE);
+    dialog.getDialogPane().getButtonTypes().addAll(salva, ButtonType.CANCEL);
+
+    Node salvaBtn = dialog.getDialogPane().lookupButton(salva);
+    salvaBtn.disableProperty().bind(
+        nomeField.textProperty().isEmpty()
+        .or(cognomeField.textProperty().isEmpty())
+        .or(dipartimentoField.textProperty().isEmpty()));
+
+    dialog.showAndWait().ifPresent(risposta -> {
+        if (risposta == salva) {
+            try {
+                //modifica nel database e in locale
+                model.getElenco().modificaDocente(d,
+                        nomeField.getText().trim(),
+                        cognomeField.getText().trim(),
+                        dipartimentoField.getText().trim());
+            } catch (DatabaseException ex) {
+                AlertHelper.mostra("Docente già presente", "Docente già presente", ex.getMessage());
             }
+            //aggiorna nella lista osservabil
+            tableFilterResult.refresh();
+        }
     });
 }
     

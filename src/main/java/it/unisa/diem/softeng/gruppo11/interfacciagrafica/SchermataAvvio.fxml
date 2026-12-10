@@ -110,7 +110,10 @@
                   </HBox>
                   <HBox alignment="CENTER_RIGHT" prefHeight="22.0" prefWidth="1000.0">
                      <children>
-                        <ProgressIndicator fx:id="progressIndicator" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="50.0" prefWidth="50.0" visible="false" />
+                        <ProgressIndicator fx:id="progressIndicator" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="50.0" prefWidth="50.0" visible="false">
+                           <HBox.margin>
+                              <Insets bottom="20.0" right="20.0" />
+                           </HBox.margin></ProgressIndicator>
                      </children>
                   </HBox>
                </children>

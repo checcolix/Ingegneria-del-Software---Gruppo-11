@@ -544,7 +544,8 @@ public class PrenotazioneController implements Initializable {
         azioniClm.setCellFactory(col -> new TableCell<Prenotazione, Void>() {
             private final Button modificaBtn = new Button("Modifica");
             private final Button eliminaBtn = new Button("Elimina");
-            private final HBox box = new HBox(8, modificaBtn, eliminaBtn);
+            private final Button infoBtn = new Button("ⓘ");
+            private final HBox box = new HBox(8, infoBtn, modificaBtn, eliminaBtn);
 
             {
                 box.setAlignment(Pos.CENTER);
@@ -569,6 +570,26 @@ public class PrenotazioneController implements Initializable {
                             }
                         }
                     });
+                });
+                
+                infoBtn.setTooltip(new Tooltip("Mostra i dettagli della prenotazione"));
+                infoBtn.setOnAction(e -> {
+                    Prenotazione p = getTableView().getItems().get(getIndex());
+
+                    String docente = p.getDocente() == null ? "-"
+                            : p.getDocente().getNome() + " " + p.getDocente().getCognome()
+                              + " (" + p.getDocente().getEmail() + ")";
+                    String ricorrenza = p.getIdRicorrenza() == null ? "Prenotazione singola" : "Fa parte di una ricorrenza";
+
+                    AlertHelper.mostra(Alert.AlertType.INFORMATION, "Informazioni Prenotazione",
+                            p.getDenominazioneAttivita(),
+                            "Aula: " + p.getAula()
+                            + "\nDocente: " + docente
+                            + "\nTipo attività: " + p.getTipoAttivita()
+                            + "\nInizio: " + p.getDataOraInizio().format(FORMATO)
+                            + "\nFine: " + p.getDataOraFine().format(FORMATO)
+                            + "\nRicorrenza: " + ricorrenza
+                            + "\nOperatore prenotante:\n" + operatorePrenotante.toString());
                 });
             }
 

@@ -194,7 +194,7 @@
                         <TableColumn fx:id="capienzaClm" prefWidth="120.0" text="Capienza" />
                         <TableColumn fx:id="pianoClm" prefWidth="120.0" text="Piano" />
                         <TableColumn fx:id="elettrificataClm" prefWidth="105.0" text="Elettrificata" />
-                        <TableColumn fx:id="azioniClm" prefWidth="160.0" text="Azioni" />
+                        <TableColumn fx:id="azioniClm" prefWidth="215.0" />
                      </columns>
                      <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

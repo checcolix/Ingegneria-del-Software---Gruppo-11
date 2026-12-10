@@ -122,5 +122,12 @@ public class Operatore extends Persona {
         hash = 53 * hash + (email == null ? 0 : email.hashCode());
         return hash;
     }
+
+    @Override
+    public String toString() {
+        return "Nome " + getNome() + " Cognome: "+getCognome()+" Email: "+getEmail();
+    }
+    
+    
    
 }
