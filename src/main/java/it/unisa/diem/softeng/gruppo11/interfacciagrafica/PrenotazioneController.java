@@ -210,7 +210,7 @@ public class PrenotazioneController implements Initializable {
         boolean sceltaTesto = newPrenotazioneScegliCorsi.isSelected(); //
         String denominazioneAttivita = newPrenotazioneDenominazioneAttivita.getText().trim();*/
         
-        
+        configuraResetAula();
         configuraSpinners();
         configuraBindingInserisci();
         initTabella();
@@ -646,42 +646,82 @@ public class PrenotazioneController implements Initializable {
         
     }
     private void resetCampiPrenotazione() {
-    // 1. ComboBox / ChoiceBox
-    newPrenotazioneScegliAula.getSelectionModel().clearSelection(); // oppure .setValue(null)
-    newPrenotazioneScegliDocente.getSelectionModel().clearSelection();
-    newPrenotazioneScegliAttivita.getSelectionModel().clearSelection();
-    newCorsi.getSelectionModel().clearSelection();
+        // 1. ComboBox / ChoiceBox
+        newPrenotazioneScegliAula.getSelectionModel().clearSelection(); // oppure .setValue(null)
+        newPrenotazioneScegliDocente.getSelectionModel().clearSelection();
+        newPrenotazioneScegliAttivita.getSelectionModel().clearSelection();
+        newCorsi.getSelectionModel().clearSelection();
 
-    // 2. Campi di testo e DatePicker
-    newPrenotazioneDenominazioneAttivita.clear();
-    newPrenotazioneData.setValue(null); // oppure LocalDate.now() se preferisci la data odierna
-    newPrenotazioneTermineRicorrenza.setValue(null);
+        // 2. Campi di testo e DatePicker
+        newPrenotazioneDenominazioneAttivita.clear();
+        newPrenotazioneData.setValue(null); // oppure LocalDate.now() se preferisci la data odierna
+        newPrenotazioneTermineRicorrenza.setValue(null);
 
-    // 3. RadioButton / CheckBox principali
-    newPrenotazioneScegliCorsi.setSelected(false); // o imposta quello di default a true
-    newPrenotazioneTestoLibero.setSelected(false);
-    newPrenotazioneSiRicorrenza.setSelected(false);
-    NewPrenotazioneNoRicorrenza.setSelected(true); // imposta "No" come default
+        // 3. RadioButton / CheckBox principali
+        newPrenotazioneScegliCorsi.setSelected(false); // o imposta quello di default a true
+        newPrenotazioneTestoLibero.setSelected(false);
+        newPrenotazioneSiRicorrenza.setSelected(false);
+        NewPrenotazioneNoRicorrenza.setSelected(true); // imposta "No" come default
 
-    // 4. Spinner orario singolo (imposta i valori di default, es. 8:00 - 9:00)
-    newPrenotazioneOraInizioOre.getValueFactory().setValue(8);
-    newPrenotazioneOraInizioMin.getValueFactory().setValue(0);
-    newPrenotazioneOraFineOre.getValueFactory().setValue(9);
-    newPrenotazioneOraFineMin.getValueFactory().setValue(0);
+        // 4. Spinner orario singolo (imposta i valori di default, es. 8:00 - 9:00)
+        newPrenotazioneOraInizioOre.getValueFactory().setValue(8);
+        newPrenotazioneOraInizioMin.getValueFactory().setValue(0);
+        newPrenotazioneOraFineOre.getValueFactory().setValue(9);
+        newPrenotazioneOraFineMin.getValueFactory().setValue(0);
 
-    // 5. Controlli della ricorrenza settimanale
-    List<RadioButton> rbList = Arrays.asList(rbLunedi, rbMartedi, rbMercoledi, rbGiovedi, rbVenerdi, rbSabato, rbDomenica);
-    List<Spinner<Integer>> dalleOre = Arrays.asList(spDalleOreLunedi, spDalleOreMartedi, spDalleOreMercoledi, spDalleOreGiovedi, spDalleOreVenerdi, spDalleOreSabato, spDalleOreDomenica);
-    List<Spinner<Integer>> dalleMin = Arrays.asList(spDalleMinLunedi, spDalleMinMartedi, spDalleMinMercoledi, spDalleMinGiovedi, spDalleMinVenerdi, spDalleMinSabato, spDalleMinDomenica);
-    List<Spinner<Integer>> alleOre = Arrays.asList(spAlleOreLunedi, spAlleOreMartedi, spAlleOreMercoledi, spAlleOreGiovedi, spAlleOreVenerdi, spAlleOreSabato, spAlleOreDomenica);
-    List<Spinner<Integer>> alleMin = Arrays.asList(spAlleMinLunedi, spAlleMinMartedi, spAlleMinMercoledi, spAlleMinGiovedi, spAlleMinVenerdi, spAlleMinSabato, spAlleMinDomenica);
+        // 5. Controlli della ricorrenza settimanale
+        List<RadioButton> rbList = Arrays.asList(rbLunedi, rbMartedi, rbMercoledi, rbGiovedi, rbVenerdi, rbSabato, rbDomenica);
+        List<Spinner<Integer>> dalleOre = Arrays.asList(spDalleOreLunedi, spDalleOreMartedi, spDalleOreMercoledi, spDalleOreGiovedi, spDalleOreVenerdi, spDalleOreSabato, spDalleOreDomenica);
+        List<Spinner<Integer>> dalleMin = Arrays.asList(spDalleMinLunedi, spDalleMinMartedi, spDalleMinMercoledi, spDalleMinGiovedi, spDalleMinVenerdi, spDalleMinSabato, spDalleMinDomenica);
+        List<Spinner<Integer>> alleOre = Arrays.asList(spAlleOreLunedi, spAlleOreMartedi, spAlleOreMercoledi, spAlleOreGiovedi, spAlleOreVenerdi, spAlleOreSabato, spAlleOreDomenica);
+        List<Spinner<Integer>> alleMin = Arrays.asList(spAlleMinLunedi, spAlleMinMartedi, spAlleMinMercoledi, spAlleMinGiovedi, spAlleMinVenerdi, spAlleMinSabato, spAlleMinDomenica);
 
-    for (int i = 0; i < 7; i++) {
-        rbList.get(i).setSelected(false);
-        dalleOre.get(i).getValueFactory().setValue(8);
-        dalleMin.get(i).getValueFactory().setValue(0);
-        alleOre.get(i).getValueFactory().setValue(9);
-        alleMin.get(i).getValueFactory().setValue(0);
+        for (int i = 0; i < 7; i++) {
+            rbList.get(i).setSelected(false);
+            dalleOre.get(i).getValueFactory().setValue(8);
+            dalleMin.get(i).getValueFactory().setValue(0);
+            alleOre.get(i).getValueFactory().setValue(9);
+            alleMin.get(i).getValueFactory().setValue(0);
+        }
     }
-}
+    private void configuraResetAula() {
+        // 1. Per DatePicker e RadioButton basta setOnAction
+        newPrenotazioneData.setOnAction(e -> invalidaSceltaAula());
+        newPrenotazioneTermineRicorrenza.setOnAction(e -> invalidaSceltaAula());
+        newPrenotazioneSiRicorrenza.setOnAction(e -> invalidaSceltaAula());
+        NewPrenotazioneNoRicorrenza.setOnAction(e -> invalidaSceltaAula());
+
+        // 2. Per gli Spinner dell'orario singolo
+        List<Spinner<Integer>> spinnersSingoli = Arrays.asList(
+            newPrenotazioneOraInizioOre, newPrenotazioneOraInizioMin,
+            newPrenotazioneOraFineOre, newPrenotazioneOraFineMin
+        );
+        for (Spinner<Integer> sp : spinnersSingoli) {
+            sp.setOnMouseClicked(e -> invalidaSceltaAula());
+            sp.getEditor().setOnAction(e -> invalidaSceltaAula());
+        }
+
+        // 3. Per tutti i controlli della ricorrenza
+        List<RadioButton> rbList = Arrays.asList(rbLunedi, rbMartedi, rbMercoledi, rbGiovedi, rbVenerdi, rbSabato, rbDomenica);
+        List<Spinner<Integer>> tuttiSpinnersRicorrenza = Arrays.asList(
+            spDalleOreLunedi, spDalleOreMartedi, spDalleOreMercoledi, spDalleOreGiovedi, spDalleOreVenerdi, spDalleOreSabato, spDalleOreDomenica,
+            spDalleMinLunedi, spDalleMinMartedi, spDalleMinMercoledi, spDalleMinGiovedi, spDalleMinVenerdi, spDalleMinSabato, spDalleMinDomenica,
+            spAlleOreLunedi, spAlleOreMartedi, spAlleOreMercoledi, spAlleOreGiovedi, spAlleOreVenerdi, spAlleOreSabato, spAlleOreDomenica,
+            spAlleMinLunedi, spAlleMinMartedi, spAlleMinMercoledi, spAlleMinGiovedi, spAlleMinVenerdi, spAlleMinSabato, spAlleMinDomenica
+        );
+
+        for (RadioButton rb : rbList) {
+            rb.setOnAction(e -> invalidaSceltaAula());
+        }
+        for (Spinner<Integer> sp : tuttiSpinnersRicorrenza) {
+            sp.setOnMouseClicked(e -> invalidaSceltaAula());
+            sp.getEditor().setOnAction(e -> invalidaSceltaAula());
+        }
+    }
+
+    private void invalidaSceltaAula() {
+        if (newPrenotazioneScegliAula.getValue() != null) {
+            newPrenotazioneScegliAula.setValue(null);
+        }
+    }
 }
