@@ -53,6 +53,12 @@ public class DocenteController implements Initializable {
     private TextField filterEmailField;
     @FXML
     private TextField filterDipartimentoField;
+    @FXML
+    private ComboBox<Docente> docentePicker;
+    @FXML
+    private TextField insertNewCorso;
+    @FXML
+    private Button InsertCorsoButton;
 
     /**
      * Initializes the controller class.
@@ -172,8 +178,16 @@ public class DocenteController implements Initializable {
             filterDipartimentoField.clear();
             model.getLista().clear();
         });
+        InsertCorsoButton.disableProperty().bind( Bindings.createBooleanBinding( () -> insertNewCorso.getText().isEmpty() || docentePicker.getValue() == null, insertNewCorso.textProperty(), docentePicker.valueProperty()));
         
+        InsertCorsoButton.setOnAction(e->{
         
+            String corso = insertNewCorso.getText();
+            Docente docente = docentePicker.getValue();
+            model.getElenco().aggiungiCorsoDocente(docente, corso);
+            AlertHelper.mostra(Alert.AlertType.INFORMATION, "Corso aggiunto", "Al docente " + docente.getCognome() + " " + docente.getNome()+ " è stato aggiunto il corso "+ corso , "Il docente ha i seguenti corsi: " + docente.getCorsiSostenuti(), 2);
+            insertNewCorso.clear();
+        });
         
     }
 
@@ -188,6 +202,8 @@ public class DocenteController implements Initializable {
         this.model = model;
         this.prenotazioneModel= prenotazioneModel;
         tableFilterResult.setItems(model.getLista());
+         //imposto il combox dei docenti
+        docentePicker.setItems(model.getLista());
     }
 
     public void lanciaCercaService(String cognome, String email, String dipartimento) {
