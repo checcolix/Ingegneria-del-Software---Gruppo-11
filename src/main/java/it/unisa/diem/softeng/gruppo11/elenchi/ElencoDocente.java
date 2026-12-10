@@ -9,6 +9,8 @@ import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.util.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.apache.commons.lang3.StringUtils;
 /**
  *
@@ -146,6 +148,58 @@ public class ElencoDocente extends Elenco<Docente>{
             d.setCorsiSostenuti(new ArrayList<>());
         }
         d.getCorsiSostenuti().add(corso);
+    }
+    
+    /**
+    * @brief Rimuove un corso dall'elenco dei corsi sostenuti da un docente.
+    *
+    * Se il docente non ha una lista di corsi, il metodo non fa nulla. Se il corso
+    * non è presente nella lista, la lista resta invariata.
+    *
+    * @param d     docente a cui rimuovere il corso
+    * @param corso nome del corso da rimuovere
+    *
+    * @pre d è diverso da null
+    * @post se il corso era presente, non fa più parte dei corsi sostenuti da d
+    * @post se il corso non era presente, i corsi di d restano invariati
+    *
+    * @throws NullPointerException se d è null
+    */
+    public void rimuoviCorsoDocente(Docente d, String corso){
+        if(d==null){
+            throw new NullPointerException("Il docente passato è null");
+        }
+        if (d.getCorsiSostenuti()==null){
+            return;
+        }
+        d.getCorsiSostenuti().remove(corso);
+    }
+    
+    /**
+    * @brief Sostituisce un corso sostenuto da un docente con un nuovo nome.
+    *
+    * Il corso nella posizione indicata viene rimpiazzato da quello nuovo, poi
+    * il docente aggiornato viene salvato nel repository. In caso di errore del
+    * database l'eccezione viene registrata nel log e non viene propagata.
+    *
+    * @param d     docente a cui modificare il corso
+    * @param corso nuovo nome del corso che prende il posto del vecchio
+    * @param index posizione, nella lista dei corsi del docente, del corso da sostituire
+    *
+    * @pre d è diverso da null ed esiste nell'elenco
+    * @pre corso è diverso da null
+    * @pre 0 <= index < d.getCorsiSostenuti().size()
+    * @post il corso in posizione index è stato sostituito da corso
+    * @post la dimensione della lista dei corsi del docente è invariata
+    */
+    public void modificaCorsoDocente(Docente d, String corso, int index){
+        List<String> listaCorsi = d.getCorsiSostenuti();
+            try {
+                listaCorsi.set(index, corso);
+                repository.aggiorna(d);
+            } catch (DatabaseException ex) {
+                Logger.getLogger(ElencoDocente.class.getName()).log(Level.SEVERE, null, ex);
+            }
     }
     
     
