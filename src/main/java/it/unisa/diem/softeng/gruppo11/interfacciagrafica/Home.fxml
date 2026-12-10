@@ -21,7 +21,7 @@
             <Image url="@unisa_1920x1080_v2.png" />
          </image>
       </ImageView> 
-      <VBox StackPane.alignment="CENTER">
+      <VBox alignment="TOP_CENTER" StackPane.alignment="CENTER">
          <children>
             <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" prefHeight="100.0" style="-fx-background-color: #1A6CC6;">
                <children>
@@ -70,7 +70,7 @@
                   </HBox>
                </children>
             </HBox>
-               <TabPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" style="-fx-padding: 0 0 0 0;" tabClosingPolicy="UNAVAILABLE" tabMinHeight="35.0" tabMinWidth="371.0" VBox.vgrow="ALWAYS">
+               <TabPane fx:id="tabPane" style="-fx-padding: 0 0 0 0;" tabClosingPolicy="UNAVAILABLE" tabMaxHeight="1000.0" tabMaxWidth="1000.0" tabMinHeight="35.0" tabMinWidth="400.0" VBox.vgrow="ALWAYS">
                 <tabs>
                 <Tab fx:id="auleTab" text="Aule">
                   <content>
