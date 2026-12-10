@@ -85,14 +85,14 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
                  ResultSet rs = stmt.executeQuery()) {
  
                 while (rs.next()) {
-                    String aulaCodice = rs.getString("aula_codice");
-                    List<Aula> auleTrovate = this.aulaRepo.scaricaConFiltro(new String[]{"codice"}, new String[]{aulaCodice});
-                    Aula aula = auleTrovate.isEmpty() ? new Aula("0","Aula cancellata:"+aulaCodice,"",-1,-1,false,false) : auleTrovate.get(0);
+                    String aula_codice = rs.getString("aula_codice");
+                    List<Aula> auleTrovate = this.aulaRepo.scaricaConFiltro(new String[]{"codice"}, new String[]{aula_codice});
+                    Aula aula = auleTrovate.isEmpty() ? new Aula("0","Aula cancellata:"+aula_codice,"",-1,-1,false,false) : auleTrovate.get(0);
 
-                    String docenteEmail = rs.getString("docente_email");
-                    List<Docente> docentiTrovati = this.docenteRepo.scaricaConFiltro(new String[]{"email"}, new String[]{docenteEmail});
+                    String docente_email = rs.getString("docente_email");
+                    List<Docente> docentiTrovati = this.docenteRepo.scaricaConFiltro(new String[]{"email"}, new String[]{docente_email});
                     //nel caso in cui il docente sia stato elimina, viene restituito un placeholder
-                    Docente docente = docentiTrovati.isEmpty() ? new Docente("eliminato","eliminato",docenteEmail,"---",null) : docentiTrovati.get(0);
+                    Docente docente = docentiTrovati.isEmpty() ? new Docente("eliminato","eliminato",docente_email,"---",null) : docentiTrovati.get(0);
                     
 
                     Prenotazione p = new Prenotazione(
@@ -199,12 +199,25 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
     @Override
     public List<Prenotazione> scaricaConFiltro(String[] filtro, String[] valore) throws DatabaseException {
         List<Prenotazione> prenotazioni = new ArrayList<>();
-        String sql = "SELECT * FROM prenotazioni WHERE 1=1";
+        StringBuilder sql = new StringBuilder("SELECT * FROM prenotazioni WHERE 1=1");
+        List<Object> parametri = new ArrayList<>();
 
         if (filtro != null && valore != null) {
             for (int i = 0; i < filtro.length; i++) {
-                if (filtro[i] != null && valore[i] != null) {
-                    sql += " AND " + filtro[i] + " ILIKE '" + valore[i].replace("'", "''") + "%'";
+                if (filtro[i] != null && valore[i] != null && !valore[i].trim().isEmpty()) {
+                    String campo = filtro[i].trim();
+                    String val = valore[i].trim();
+
+                    if (campo.equals("data_ora_inizio")) {
+                        sql.append(" AND data_ora_inizio >= ?");
+                        parametri.add(Timestamp.valueOf(LocalDateTime.parse(val)));
+                    } else if (campo.equals("data_ora_fine")) {
+                        sql.append(" AND data_ora_fine <= ?");
+                        parametri.add(Timestamp.valueOf(LocalDateTime.parse(val)));
+                    } else {
+                        sql.append(" AND ").append(campo).append(" ILIKE ?");
+                        parametri.add(val + "%");
+                    }
                 }
             }
         }
@@ -212,33 +225,34 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
         try {
             Connection conn = this.database.getConnection();
 
-            try (PreparedStatement stmt = conn.prepareStatement(sql);
-                 ResultSet rs = stmt.executeQuery()) {
+            try (PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
+                for (int i = 0; i < parametri.size(); i++) {
+                    stmt.setObject(i + 1, parametri.get(i));
+                }
 
-                while (rs.next()) {
-                    // Recupera l'oggetto Aula associato tramite aula_codice
-                    String aulaCodice = rs.getString("aula_codice");
-                    List<Aula> auleTrovate = this.aulaRepo.scaricaConFiltro(new String[]{"codice"}, new String[]{aulaCodice});
-                    Aula aula = auleTrovate.isEmpty() ? null : auleTrovate.get(0);
+                try (ResultSet rs = stmt.executeQuery()) {
+                    while (rs.next()) {
+                        String aulaCodice = rs.getString("aula_codice");
+                        List<Aula> auleTrovate = this.aulaRepo.scaricaConFiltro(new String[]{"codice"}, new String[]{aulaCodice});
+                        Aula aula = auleTrovate.isEmpty() ? null : auleTrovate.get(0);
 
-                    // Recupera l'oggetto Docente associato tramite docente_email
-                    String docenteEmail = rs.getString("docente_email");
-                    List<Docente> docentiTrovati = this.docenteRepo.scaricaConFiltro(
-                        new String[]{"email"}, new String[]{docenteEmail});
-                    Docente docente = docentiTrovati.isEmpty() ? null : docentiTrovati.get(0);
+                        String docenteEmail = rs.getString("docente_email");
+                        List<Docente> docentiTrovati = this.docenteRepo.scaricaConFiltro(new String[]{"email"}, new String[]{docenteEmail});
+                        Docente docente = docentiTrovati.isEmpty() ? null : docentiTrovati.get(0);
 
-                    Prenotazione prenotazione = new Prenotazione(
-                        rs.getString("id"),
-                        aula,
-                        docente,
-                        TipoAttivita.valueOf(rs.getString("tipo_attivita")),
-                        rs.getString("denominazione_attivita"),
-                        rs.getTimestamp("data_ora_inizio").toLocalDateTime(),
-                        rs.getTimestamp("data_ora_fine").toLocalDateTime(),
-                        rs.getString("token_operatore"),
-                        rs.getString("id_ricorrenza")
-                    );
-                    prenotazioni.add(prenotazione);
+                        Prenotazione prenotazione = new Prenotazione(
+                            rs.getString("id"),
+                            aula,
+                            docente,
+                            TipoAttivita.valueOf(rs.getString("tipo_attivita")),
+                            rs.getString("denominazione_attivita"),
+                            rs.getTimestamp("data_ora_inizio").toLocalDateTime(),
+                            rs.getTimestamp("data_ora_fine").toLocalDateTime(),
+                            rs.getString("token_operatore"),
+                            rs.getString("id_ricorrenza")
+                        );
+                        prenotazioni.add(prenotazione);
+                    }
                 }
             }
         } catch (SQLException e) {

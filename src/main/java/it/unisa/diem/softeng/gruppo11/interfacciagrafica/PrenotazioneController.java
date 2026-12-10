@@ -9,16 +9,19 @@ import it.unisa.diem.softeng.gruppo11.eccezioni.*;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.net.URL;
+import java.sql.Time;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javafx.beans.Observable;
 import javafx.beans.binding.*;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -36,6 +39,7 @@ public class PrenotazioneController implements Initializable {
     private DocenteModel docenteModel;
     private AulaModel aulaModel;
     private PrenotazioneModel model;
+    private Operatore operatorePrenotante;
 
     @FXML
     private DatePicker cercaDataDisponibili;
@@ -171,10 +175,8 @@ public class PrenotazioneController implements Initializable {
     private TableColumn<Prenotazione, Void> azioniClm;
     @FXML
     private VBox boxFasciaOrariaSingola;
-    @FXML
-    private TableColumn<?, ?> dataInizioClm;
-    @FXML
-    private TableColumn<?, ?> dataFineClm;
+    @FXML private TableColumn<Prenotazione, LocalDateTime> dataInizioClm;
+    @FXML private TableColumn<Prenotazione, LocalDateTime> dataFineClm;
     @FXML
     private Button resetSearchButton;
     @FXML
@@ -182,15 +184,23 @@ public class PrenotazioneController implements Initializable {
     @FXML
     private TextField filterAulaSearch;
     @FXML
-    private Spinner<?> filterOraInizioOre;
+    private Spinner<Integer> filterOraInizioOre;
     @FXML
-    private Spinner<?> filterOraInizioMin;
+    private Spinner<Integer> filterOraInizioMin;
     @FXML
-    private Spinner<?> filterOraFineOre;
+    private Spinner<Integer> filterOraFineOre;
     @FXML
-    private Spinner<?> filterOraFineMin;
+    private Spinner<Integer> filterOraFineMin;
     @FXML
     private ComboBox<String> newCorsi;
+    @FXML
+    private TextField filterPrenotazioneScegliDocente;
+    @FXML
+    private TextField filterPrenotazioneDenominazioneAttivita;
+    @FXML
+    private DatePicker filterDataSelector;
+    private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -201,44 +211,157 @@ public class PrenotazioneController implements Initializable {
         boolean sceltaTesto = newPrenotazioneScegliCorsi.isSelected(); //
         String denominazioneAttivita = newPrenotazioneDenominazioneAttivita.getText().trim();*/
         
-        
+        configuraResetAula();
         configuraSpinners();
         configuraBindingInserisci();
         initTabella();
+        configuraDatePickers();
+        /**
+         * mostrano una casella vuota non selezionabile nel ComboBox con dicitura indicata come stringa passata come secondo parametro
+         */     
+        configuraComboBoxVuoto(newPrenotazioneScegliAula, "Non ci sono aule disponibili");
+        configuraComboBoxVuoto(newCorsi, "Il docente non ha corsi");
         
         newPrenotazioneScegliDocente.setOnAction(e -> {
             Docente docente = newPrenotazioneScegliDocente.getValue();
             newCorsi.setValue(null);
 
-            if (docente != null && docente.getCorsiSostenuti() != null) {
-                List<String> corsi = docente.getCorsiSostenuti();
-                System.out.println("Corsi trovati per " + docente + ": " + corsi.size());
-                newCorsi.setItems(FXCollections.observableArrayList(corsi));
+            if (docente != null && docente.getCorsiSostenuti() != null && !docente.getCorsiSostenuti().isEmpty()) {
+                newCorsi.setItems(FXCollections.observableArrayList(docente.getCorsiSostenuti()));
             } else {
-                System.out.println("Docente nullo o lista corsi null");
-                newCorsi.setItems(FXCollections.observableArrayList());
+                newCorsi.setItems(FXCollections.observableArrayList(Collections.singletonList(null)));
             }
         });
+        cercaButton.setOnAction(e->{
+            LocalDate data = filterDataSelector.getValue();
+
+            LocalDateTime dataOraInizioParsed = (data == null) ? null
+                    : LocalDateTime.of(data, LocalTime.of(filterOraInizioOre.getValue(), filterOraInizioMin.getValue()));
+            LocalDateTime dataOraFineParsed = (data == null) ? null
+                    : LocalDateTime.of(data, LocalTime.of(filterOraFineOre.getValue(), filterOraFineMin.getValue()));
+
+            lanciaCercaService(
+                    filterAulaSearch.getText(),
+                    filterPrenotazioneScegliDocente.getText(),
+                    filterPrenotazioneDenominazioneAttivita.getText(),
+                    null,                                              // tipoAttivita: nel filtro non c'è un campo
+                    
+                    dataOraInizioParsed,
+                    dataOraFineParsed,
+                    model, docenteModel, aulaModel,
+                    null); 
+        });
         newPrenotazioneInserisci.setOnAction(e -> {
-    
+            Aula aula = newPrenotazioneScegliAula.getValue();
+            Docente docente = newPrenotazioneScegliDocente.getValue();
+            TipoAttivita attivita = newPrenotazioneScegliAttivita.getValue();
+            String denominazioneAttivita = null;
+            if (newPrenotazioneScegliCorsi.isSelected()) denominazioneAttivita = newCorsi.getValue();
+            if (newPrenotazioneTestoLibero.isSelected()) denominazioneAttivita = newPrenotazioneDenominazioneAttivita.getText();
+            LocalDate data = newPrenotazioneData.getValue();
+            LocalDateTime dataInizio = LocalDateTime.of(data,
+                    LocalTime.of(newPrenotazioneOraInizioOre.getValue(), newPrenotazioneOraInizioMin.getValue()));
+            LocalDateTime dataFine = LocalDateTime.of(data,
+                    LocalTime.of(newPrenotazioneOraFineOre.getValue(), newPrenotazioneOraFineMin.getValue()));
+
+            boolean ricorrenza = newPrenotazioneSiRicorrenza.isSelected();
+            LocalDate dataFineRicorrenza = newPrenotazioneTermineRicorrenza.getValue();
+
+            boolean inserimentoRiuscito = false; // Flag per resettare solo se non ci sono errori DB
+
+            if (ricorrenza) {
+                Map<DayOfWeek, List<LocalTime>> orariRicorrenzaMap = new HashMap<>();
+                List<RadioButton> rbList = Arrays.asList(rbLunedi, rbMartedi, rbMercoledi, rbGiovedi, rbVenerdi, rbSabato, rbDomenica);
+                List<Spinner<Integer>> dalleOre = Arrays.asList(spDalleOreLunedi, spDalleOreMartedi, spDalleOreMercoledi, spDalleOreGiovedi, spDalleOreVenerdi, spDalleOreSabato, spDalleOreDomenica);
+                List<Spinner<Integer>> dalleMin = Arrays.asList(spDalleMinLunedi, spDalleMinMartedi, spDalleMinMercoledi, spDalleMinGiovedi, spDalleMinVenerdi, spDalleMinSabato, spDalleMinDomenica);
+                List<Spinner<Integer>> alleOre = Arrays.asList(spAlleOreLunedi, spAlleOreMartedi, spAlleOreMercoledi, spAlleOreGiovedi, spAlleOreVenerdi, spAlleOreSabato, spAlleOreDomenica);
+                List<Spinner<Integer>> alleMin = Arrays.asList(spAlleMinLunedi, spAlleMinMartedi, spAlleMinMercoledi, spAlleMinGiovedi, spAlleMinVenerdi, spAlleMinSabato, spAlleMinDomenica);
+
+                for (int i = 0; i < 7; i++) {
+                    if (rbList.get(i).isSelected()) {
+                        orariRicorrenzaMap.put(DayOfWeek.of(i + 1), Arrays.asList(
+                                LocalTime.of(dalleOre.get(i).getValue(), dalleMin.get(i).getValue()),
+                                LocalTime.of(alleOre.get(i).getValue(), alleMin.get(i).getValue())));
+                    }
+                }
+
+                String idRicorrenza = UUID.randomUUID().toString();
+                try {
+                    for (Map.Entry<DayOfWeek, List<LocalTime>> en : orariRicorrenzaMap.entrySet()) {
+                        LocalTime oraInizio = en.getValue().get(0);
+                        LocalTime oraFine = en.getValue().get(1);
+                        LocalDate corrente = data.with(TemporalAdjusters.nextOrSame(en.getKey()));
+
+                        while (!corrente.isAfter(dataFineRicorrenza)) {
+                            Prenotazione p = new Prenotazione(UUID.randomUUID().toString(), aula, docente, attivita, denominazioneAttivita, LocalDateTime.of(corrente, oraInizio), LocalDateTime.of(corrente, oraFine), operatorePrenotante.getTokenAccount(), idRicorrenza);
+                            model.aggiungi(p);
+                            corrente = corrente.plusWeeks(1);
+                        }
+                    }
+                    inserimentoRiuscito = true;
+                } catch (DatabaseException ex) {
+                    Logger.getLogger(PrenotazioneController.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            } else {
+                try {
+                    model.aggiungi(new Prenotazione(UUID.randomUUID().toString(), aula, docente, attivita, denominazioneAttivita, dataInizio, dataFine, operatorePrenotante.getTokenAccount(), null));
+                    inserimentoRiuscito = true;
+                } catch (DatabaseException ex) {
+                    Logger.getLogger(PrenotazioneController.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+
+            // Reset dei campi solo se l'operazione sul DB è andata a buon fine
+            if (inserimentoRiuscito) {
+                resetCampiPrenotazione();
+            }
         });
         
+        //DA VEDERE PER LE OSSERVABLE LIST
         newPrenotazioneScegliAula.setOnShowing(e -> {
-
             LocalDate dataInizio = newPrenotazioneData.getValue();
-            LocalDate dataFine= newPrenotazioneTermineRicorrenza.isDisable()?null:newPrenotazioneTermineRicorrenza.getValue();
-            List<LocalDateTime[]> intervalli= calcolaIntervalliPrenotazione(dataInizio,dataFine);
-            List<Aula> libereRicorrenza;
+            LocalDate dataFine = newPrenotazioneTermineRicorrenza.isDisable() ? null : newPrenotazioneTermineRicorrenza.getValue();
+            List<LocalDateTime[]> intervalli = calcolaIntervalliPrenotazione(dataInizio, dataFine);
             try {
-                libereRicorrenza=model.getElenco().getAuleLibere(intervalli);
-                newPrenotazioneScegliAula.setItems(FXCollections.observableArrayList(libereRicorrenza));
+                List<Aula> libereRicorrenza = model.getElenco().getAuleLibere(intervalli);
+                if (libereRicorrenza.isEmpty()) {
+                    newPrenotazioneScegliAula.setItems(FXCollections.observableArrayList(Collections.singletonList(null)));
+                } else {
+                    newPrenotazioneScegliAula.setItems(FXCollections.observableArrayList(libereRicorrenza));
+                }
             } catch (DatabaseException ex) {
                 Logger.getLogger(PrenotazioneController.class.getName()).log(Level.SEVERE, null, ex);
             }
         });
             
     }
-
+    
+    
+    /**
+    * @brief Crea una cella di tabella che mostra una data e ora in formato leggibile.
+    *
+    * La cella riceve un valore LocalDateTime e lo visualizza come testo secondo
+    * il formato FORMATO (ad esempio "10/12/2026 09:30"), senza la "T" che separa
+    * data e ora nella rappresentazione ISO-8601. Il valore sottostante resta un
+    * LocalDateTime, quindi l'ordinamento della colonna rimane cronologico.
+    *
+    * @pre  FORMATO è un DateTimeFormatter non null.
+    * @post La cella restituita mostra la data formattata, oppure nessun testo
+    *       se la riga è vuota o il valore è null.
+    * @return una nuova TableCell<Prenotazione, LocalDateTime> da assegnare alla
+    *         colonna tramite setCellFactory.
+    */
+    private TableCell<Prenotazione, LocalDateTime> cellaData() {
+        return new TableCell<Prenotazione, LocalDateTime>() {
+            @Override
+            protected void updateItem(LocalDateTime data, boolean empty) {
+                super.updateItem(data, empty);
+                setText(empty || data == null ? null : data.format(FORMATO));
+            }
+        };
+    }
+    
+    
     /**
      * Restituisce la lista di intervalli [inizio, fine] sia per prenotazione singola che ricorrente.
      * Utile sia quando clicchi su Inserisci, sia quando apri la ComboBox delle aule disponibili.
@@ -293,11 +416,7 @@ public class PrenotazioneController implements Initializable {
         }
     }
 
-    public static List<LocalDateTime[]> generaIntervalliRicorrenti(
-            LocalDate dataInizio,
-            LocalDate dataFine,
-            int passoSettimane,
-            Map<DayOfWeek, LocalTime[]> orariPerGiorno) {
+    public static List<LocalDateTime[]> generaIntervalliRicorrenti(LocalDate dataInizio,LocalDate dataFine,int passoSettimane,Map<DayOfWeek, LocalTime[]> orariPerGiorno) {
 
         List<LocalDateTime[]> intervalli = new ArrayList<>();
 
@@ -322,7 +441,7 @@ public class PrenotazioneController implements Initializable {
 
         return intervalli;
     }
-
+    
     /**
      * @brief Abilita "Inserisci Prenotazione" solo quando i dati sono completi e coerenti.
      *        Termine ricorrenza e giorni contano solo se la ricorrenza è "Sì".
@@ -365,20 +484,20 @@ public class PrenotazioneController implements Initializable {
         newPrenotazioneScegliCorsi.disableProperty().bind(newPrenotazioneScegliDocente.valueProperty().isNull());
         
         newPrenotazioneDenominazioneAttivita.disableProperty().bind(newPrenotazioneScegliCorsi.selectedProperty());
-                
+        
+        BooleanBinding denominazioneMancante = Bindings.when(newPrenotazioneScegliCorsi.selectedProperty())
+                .then(newCorsi.valueProperty().isNull())
+                .otherwise(newPrenotazioneDenominazioneAttivita.textProperty().isEmpty());
+        
         newPrenotazioneInserisci.disableProperty().bind(
                 newPrenotazioneScegliAula.valueProperty().isNull()
                 .or(newPrenotazioneScegliDocente.valueProperty().isNull())
                 .or(newPrenotazioneScegliAttivita.valueProperty().isNull())
-                .or(newPrenotazioneDenominazioneAttivita.textProperty().isEmpty())
+                .or(denominazioneMancante)
                 .or(newPrenotazioneData.valueProperty().isNull())
                 .or(orarioNonValido)
                 .or(ricorrenzaIncompleta));
-
-        BooleanBinding denominazioneMancante = Bindings.when(newPrenotazioneScegliCorsi.selectedProperty())
-                .then(newCorsi.valueProperty().isNull())
-                .otherwise(newPrenotazioneDenominazioneAttivita.textProperty().isEmpty());
-
+        
         BooleanBinding datiBaseIncompleti = newPrenotazioneScegliDocente.valueProperty().isNull()
                 .or(newPrenotazioneScegliAttivita.valueProperty().isNull())
                 .or(denominazioneMancante)
@@ -393,6 +512,8 @@ public class PrenotazioneController implements Initializable {
     private void initTabella() {
         dataInizioClm.setCellValueFactory(new PropertyValueFactory<>("DataOraInizio"));
         dataFineClm.setCellValueFactory(new PropertyValueFactory<>("DataOraFine"));
+        dataInizioClm.setCellFactory(col -> cellaData());
+        dataFineClm.setCellFactory(col -> cellaData());
         aulaClm.setCellValueFactory(new PropertyValueFactory<>("Aula"));
         docenteClm.setCellValueFactory(new PropertyValueFactory<>("docente"));
         attivitaClm.setCellValueFactory(new PropertyValueFactory<>("tipoAttivita"));
@@ -439,13 +560,14 @@ public class PrenotazioneController implements Initializable {
         throw new UnsupportedOperationException("Da implementare");
     }
 
-    public void initModel(PrenotazioneModel model, AulaModel aulaModel, DocenteModel docenteModel) {
+    public void initModel(PrenotazioneModel model, AulaModel aulaModel, DocenteModel docenteModel, Operatore operatore) {
         if (this.model != null) {
             throw new IllegalStateException("Model già inizializzato");
         }
         this.model = model;
         this.aulaModel = aulaModel;
         this.docenteModel = docenteModel;
+        this.operatorePrenotante=operatore;
         tabellaPrenotazioni.setItems(model.getLista());
         if (docenteModel.getLista().isEmpty()) {
             new DocenteCercaService(docenteModel, "", "", "").start();
@@ -479,7 +601,7 @@ public class PrenotazioneController implements Initializable {
         }
     }
 
-    public void lanciaCercaService(String aulaCodice, String docenteMail, TipoAttivita tipoAttivita, String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, PrenotazioneModel model, DocenteModel docenteModel, AulaModel aulaModel, String idRicorrenza ) {
+    public void lanciaCercaService(String aulaCodice, String docenteMail, String tipoAttivita, String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, PrenotazioneModel model, DocenteModel docenteModel, AulaModel aulaModel, String idRicorrenza ) {
         /** Interrompe l'eventuale ricerca precedente ancora 
              * in corso per evitare sovrapposizioni e duplicati nella tabella
         */
@@ -497,5 +619,183 @@ public class PrenotazioneController implements Initializable {
         ///mentre il thread scarica, mostro lo stato sullo schermo in basso usando il costrutto when
         avvisiDisplay.textProperty().bind(Bindings.when(serviceAttivo.runningProperty()).then(serviceAttivo.messageProperty()).otherwise("Elenco disponibile"));
         
+        
+    resetSearchButton.setOnAction(e->{
+    
+        
+        
+        if (serviceAttivo != null) serviceAttivo.cancel();
+            filterAulaSearch.clear();
+            filterPrenotazioneDenominazioneAttivita.clear();
+            filterPrenotazioneScegliDocente.clear();
+            filterDataSelector.setValue(null);
+            filterOraInizioOre.getValueFactory().setValue(8);
+            filterOraInizioMin.getValueFactory().setValue(0);
+            filterOraFineOre.getValueFactory().setValue(18);
+            filterOraFineMin.getValueFactory().setValue(0);
+            model.getLista().clear();    
+                
+    });
+    
+    cercaButton.textProperty().bind(Bindings
+        .when(filterAulaSearch.textProperty().isEmpty()
+                .and(filterPrenotazioneScegliDocente.textProperty().isEmpty())
+                .and(filterPrenotazioneDenominazioneAttivita.textProperty().isEmpty())
+                .and(filterDataSelector.valueProperty().isNull()))
+        .then("Scarica elenco completo")
+        .otherwise("Cerca"));
+    
+    
+        
     }
+    private void resetCampiPrenotazione() {
+        
+        newPrenotazioneScegliAula.getSelectionModel().clearSelection(); 
+        newPrenotazioneScegliDocente.getSelectionModel().clearSelection();
+        newPrenotazioneScegliAttivita.getSelectionModel().clearSelection();
+        newCorsi.getSelectionModel().clearSelection();
+
+       
+        newPrenotazioneDenominazioneAttivita.clear();
+        newPrenotazioneData.setValue(LocalDate.now()); 
+        newPrenotazioneTermineRicorrenza.setValue(null);
+
+        
+        newPrenotazioneScegliCorsi.setSelected(false); 
+        newPrenotazioneTestoLibero.setSelected(false);
+        newPrenotazioneSiRicorrenza.setSelected(false);
+        NewPrenotazioneNoRicorrenza.setSelected(true); 
+
+        
+        newPrenotazioneOraInizioOre.getValueFactory().setValue(8);
+        newPrenotazioneOraInizioMin.getValueFactory().setValue(0);
+        newPrenotazioneOraFineOre.getValueFactory().setValue(9);
+        newPrenotazioneOraFineMin.getValueFactory().setValue(0);
+
+       
+        List<RadioButton> rbList = Arrays.asList(rbLunedi, rbMartedi, rbMercoledi, rbGiovedi, rbVenerdi, rbSabato, rbDomenica);
+        List<Spinner<Integer>> dalleOre = Arrays.asList(spDalleOreLunedi, spDalleOreMartedi, spDalleOreMercoledi, spDalleOreGiovedi, spDalleOreVenerdi, spDalleOreSabato, spDalleOreDomenica);
+        List<Spinner<Integer>> dalleMin = Arrays.asList(spDalleMinLunedi, spDalleMinMartedi, spDalleMinMercoledi, spDalleMinGiovedi, spDalleMinVenerdi, spDalleMinSabato, spDalleMinDomenica);
+        List<Spinner<Integer>> alleOre = Arrays.asList(spAlleOreLunedi, spAlleOreMartedi, spAlleOreMercoledi, spAlleOreGiovedi, spAlleOreVenerdi, spAlleOreSabato, spAlleOreDomenica);
+        List<Spinner<Integer>> alleMin = Arrays.asList(spAlleMinLunedi, spAlleMinMartedi, spAlleMinMercoledi, spAlleMinGiovedi, spAlleMinVenerdi, spAlleMinSabato, spAlleMinDomenica);
+
+        for (int i = 0; i < 7; i++) {
+            rbList.get(i).setSelected(false);
+            dalleOre.get(i).getValueFactory().setValue(8);
+            dalleMin.get(i).getValueFactory().setValue(0);
+            alleOre.get(i).getValueFactory().setValue(9);
+            alleMin.get(i).getValueFactory().setValue(0);
+        }
+    }
+    private void configuraResetAula() {
+
+        newPrenotazioneData.setOnAction(e -> invalidaSceltaAula());
+        newPrenotazioneTermineRicorrenza.setOnAction(e -> invalidaSceltaAula());
+        newPrenotazioneSiRicorrenza.setOnAction(e -> invalidaSceltaAula());
+        NewPrenotazioneNoRicorrenza.setOnAction(e -> invalidaSceltaAula());
+
+       
+        List<Spinner<Integer>> spinnersSingoli = Arrays.asList(
+            newPrenotazioneOraInizioOre, newPrenotazioneOraInizioMin,
+            newPrenotazioneOraFineOre, newPrenotazioneOraFineMin
+        );
+        for (Spinner<Integer> sp : spinnersSingoli) {
+            sp.setOnMouseClicked(e -> invalidaSceltaAula());
+            sp.getEditor().setOnAction(e -> invalidaSceltaAula());
+        }
+
+       
+        List<RadioButton> rbList = Arrays.asList(rbLunedi, rbMartedi, rbMercoledi, rbGiovedi, rbVenerdi, rbSabato, rbDomenica);
+        List<Spinner<Integer>> tuttiSpinnersRicorrenza = Arrays.asList(
+            spDalleOreLunedi, spDalleOreMartedi, spDalleOreMercoledi, spDalleOreGiovedi, spDalleOreVenerdi, spDalleOreSabato, spDalleOreDomenica,
+            spDalleMinLunedi, spDalleMinMartedi, spDalleMinMercoledi, spDalleMinGiovedi, spDalleMinVenerdi, spDalleMinSabato, spDalleMinDomenica,
+            spAlleOreLunedi, spAlleOreMartedi, spAlleOreMercoledi, spAlleOreGiovedi, spAlleOreVenerdi, spAlleOreSabato, spAlleOreDomenica,
+            spAlleMinLunedi, spAlleMinMartedi, spAlleMinMercoledi, spAlleMinGiovedi, spAlleMinVenerdi, spAlleMinSabato, spAlleMinDomenica
+        );
+
+        for (RadioButton rb : rbList) {
+            rb.setOnAction(e -> invalidaSceltaAula());
+        }
+        for (Spinner<Integer> sp : tuttiSpinnersRicorrenza) {
+            sp.setOnMouseClicked(e -> invalidaSceltaAula());
+            sp.getEditor().setOnAction(e -> invalidaSceltaAula());
+        }
+    }
+
+    private void invalidaSceltaAula() {
+        if (newPrenotazioneScegliAula.getValue() != null) {
+            newPrenotazioneScegliAula.setValue(null);
+        }
+    }
+    
+    /**
+    * @brief Configura i selettori di data disabilitando l'input manuale e bloccando la selezione di date passate o non coerenti.
+    * @post i campi newPrenotazioneData e newPrenotazioneTermineRicorrenza non sono modificabili manualmente;
+    *       su newPrenotazioneData sono disabilitate le date precedenti a quella odierna;
+    *       su newPrenotazioneTermineRicorrenza sono disabilitate le date precedenti alla data di inizio selezionata (o a quella odierna se assente).
+    */
+   private void configuraDatePickers() {
+       LocalDate oggi = LocalDate.now();
+
+       newPrenotazioneData.setEditable(false);
+       newPrenotazioneTermineRicorrenza.setEditable(false);
+
+       newPrenotazioneData.setDayCellFactory(picker -> new DateCell() {
+           @Override
+           public void updateItem(LocalDate date, boolean empty) {
+               super.updateItem(date, empty);
+               if (date != null && date.isBefore(oggi)) {
+                   setDisable(true);
+                   setStyle("-fx-background-color: #eeeeee;");
+               }
+           }
+       });
+
+       newPrenotazioneTermineRicorrenza.setDayCellFactory(picker -> new DateCell() {
+           @Override
+           public void updateItem(LocalDate date, boolean empty) {
+               super.updateItem(date, empty);
+               LocalDate inizio = newPrenotazioneData.getValue();
+               LocalDate soglia = (inizio != null) ? inizio : oggi;
+
+               if (date != null && date.isBefore(soglia)) {
+                   setDisable(true);
+                   setStyle("-fx-background-color: #eeeeee;");
+               }
+           }
+       });
+   }
+    /**
+     * @brief Configura un ComboBox per mostrare una voce disabilitata personalizzata quando contiene un elemento nullo.
+     * @param[in] comboBox          il ComboBox da configurare
+     * @param[in] messaggioVuoto    il testo da mostrare come voce non selezionabile quando l'elemento è null
+     * @post le celle del menu a tendina del comboBox visualizzano messaggioVuoto in stile disabilitato se l'elemento è null,
+     *       altrimenti mostrano la rappresentazione testuale dell'elemento selezionabile.
+     */
+    private <T> void configuraComboBoxVuoto(ComboBox<T> comboBox, String messaggioVuoto) {
+        // Definisce come deve essere creata e disegnata ogni singola riga (cella) del menu a tendina del ComboBox
+        comboBox.setCellFactory(listView -> new ListCell<T>() {
+
+            // Metodo chiamato automaticamente da JavaFX ogni volta che una riga della lista deve essere aggiornata o ridisegnata
+            @Override
+            protected void updateItem(T item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) { //se non ha alcun elemento al proprio interno
+                    setText(null);
+                    setDisable(false);
+                } else if (item == null) { //se il ComboBox contiene un solo elemento nella lista che è null
+                    setText(messaggioVuoto);
+                    setDisable(true);
+                    setStyle("-fx-text-fill: gray; -fx-font-style: italic;");
+                } else { // Altrimenti mostra il contenuto normalmente, riabilitando la cella e resettandone lo stile
+                    setText(item.toString());
+                    setDisable(false);
+                    setStyle("");
+                }
+            }
+        });
+    }
+  
+
+   
 }

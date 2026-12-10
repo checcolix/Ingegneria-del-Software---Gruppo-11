@@ -8,6 +8,7 @@ package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import javafx.application.Platform;
 import javafx.concurrent.Service;
@@ -21,16 +22,16 @@ import org.apache.commons.lang3.StringUtils;
 public class PrenotazioneCercaService extends Service<String>{
     private String aulaCodice;
     private String docenteMail;
-    private TipoAttivita tipoAttivita;
+    private String tipoAttivita;
     private String denominazione;
     private LocalDateTime dataOraInizio;
     private LocalDateTime dataOraFine;
     private PrenotazioneModel model;
-    private DocenteModel docenteModel; 
+    private DocenteModel docenteModel;
     private AulaModel aulaModel;
     private String idRicorrenza;
 
-    public PrenotazioneCercaService(String aulaCodice, String docenteMail, TipoAttivita tipoAttivita, String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, PrenotazioneModel model, DocenteModel docenteModel, AulaModel aulaModel, String idRicorrenza ) {
+    public PrenotazioneCercaService(String aulaCodice, String docenteMail, String tipoAttivita, String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, PrenotazioneModel model, DocenteModel docenteModel, AulaModel aulaModel, String idRicorrenza ) {
         this.aulaCodice = aulaCodice;
         this.docenteMail = docenteMail;
         this.tipoAttivita = tipoAttivita;
@@ -42,9 +43,9 @@ public class PrenotazioneCercaService extends Service<String>{
         this.aulaModel=aulaModel;
         this.idRicorrenza=idRicorrenza;
     }
-    
-    
-    
+
+
+
     @Override
     protected Task<String> createTask() {
         return new Task<String>(){
@@ -62,11 +63,19 @@ public class PrenotazioneCercaService extends Service<String>{
                     //Campi vuoti -> scarica tutto
                     risultati = model.getElenco().getElementiTutti();
                 } else {
-                    //Svuoto la lista osservabile
                     Platform.runLater(() -> {
                         if (!isCancelled()) model.getLista().clear();
                     });
-                    risultati = model.getElenco().cerca(aulaModel.getElenco().cerca(null, aulaCodice, null, null).get(0), docenteModel.getElenco().cerca(null, docenteMail, null).get(0), tipoAttivita, denominazione, dataOraInizio, dataOraFine,idRicorrenza);
+
+                    risultati = model.getElenco().cerca(
+                            aulaCodice,
+                            docenteMail,
+                            tipoAttivita,
+                            denominazione,
+                            dataOraInizio,
+                            dataOraFine,
+                            idRicorrenza
+                    );
                 }
                 //animazione
                 int n = risultati.size();
