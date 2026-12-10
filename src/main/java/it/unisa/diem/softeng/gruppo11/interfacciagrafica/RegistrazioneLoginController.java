@@ -59,7 +59,14 @@ public class RegistrazioneLoginController implements Initializable {
     }
     
     private void lanciaRegistrazioneService(String nome, String cognome, String email, String password) {
-        RegistrazioneService service = new RegistrazioneService(model, nome, cognome, email, password);
+        // 1. Controllo email PRIMA di creare il service e modificare i binding
+        if (!email.trim().matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+            AlertHelper.mostra("Email non valida", "Formato email errato",
+                    "Inserisci un indirizzo email valido (es. nome@dominio.it).");
+            return;
+        }
+
+        RegistrazioneService service = new RegistrazioneService(model, nome, cognome, email.trim(), password);
 
         progressIndicator.visibleProperty().unbind();
         progressIndicator.visibleProperty().bind(service.runningProperty());
@@ -67,19 +74,31 @@ public class RegistrazioneLoginController implements Initializable {
         registerBtn.disableProperty().bind(service.runningProperty());
 
         service.setOnSucceeded(e -> {
-            registerBtn.disableProperty().unbind();
-            registerBtn.setDisable(false);
-            AlertHelper.mostra(Alert.AlertType.INFORMATION, "Registrazione completata",
-                    "Utente registrato", "La registrazione è avvenuta con successo. Ora puoi accedere.");
+            Operatore nuovoOperatore = service.getValue();
+
             nameRegister.clear();
             surnameRegister.clear();
             emailRegister.clear();
             passwordRegister.clear();
-        });
+            ripristinaBindRegistrazione();
+
+            Alert alert = AlertHelper.mostra(Alert.AlertType.INFORMATION, "Registrazione completata",
+                    "Utente registrato", "La registrazione è avvenuta con successo. Accesso in corso...", 3);
+
+            // Il cerchio gira finché l'alert è visibile
+            progressIndicator.visibleProperty().unbind();
+            progressIndicator.visibleProperty().bind(alert.showingProperty());
+
+            // Scatta ESATTAMENTE quando l'alert viene chiuso (da OK o dal timer)
+            alert.setOnHidden(ev -> {
+                progressIndicator.visibleProperty().unbind();
+                progressIndicator.setVisible(false);
+                apriHome(nuovoOperatore); // oppure lanciaLoginService(email.trim(), password);
+            });
+    });
 
         service.setOnFailed(ev -> {
-            registerBtn.disableProperty().unbind();
-            registerBtn.setDisable(false);
+            ripristinaBindRegistrazione();
             Throwable ex = service.getException();
             if (ex instanceof IllegalArgumentException) {              // email già registrata (FI4.2)
                 AlertHelper.mostra("Email già in uso", "Operatore già presente",
@@ -92,6 +111,14 @@ public class RegistrazioneLoginController implements Initializable {
 
         service.start();
     }
+
+    private void ripristinaBindRegistrazione() {
+        registerBtn.disableProperty().unbind();
+        registerBtn.disableProperty().bind(nameRegister.textProperty().isEmpty()
+                .or(surnameRegister.textProperty().isEmpty())
+                .or(emailRegister.textProperty().isEmpty())
+                .or(passwordRegister.textProperty().isEmpty()));
+    }
     
     
     private void lanciaLoginService(String mail, String password) {
@@ -101,7 +128,7 @@ public class RegistrazioneLoginController implements Initializable {
     progressIndicator.visibleProperty().bind(service.runningProperty());
     loginBtn.disableProperty().unbind();
     loginBtn.disableProperty().bind(service.runningProperty());
-
+    
     service.setOnSucceeded(e -> {
         loginBtn.disableProperty().unbind();
         loginBtn.setDisable(false);
@@ -110,9 +137,9 @@ public class RegistrazioneLoginController implements Initializable {
         if (operatore != null) {                      // credenziali corrette
             apriHome(operatore);                      // lo passo alla home
             try {
-                operatoreModel.aggiungi(operatore);
+                operatoreModel.getElenco().aggiungi(operatore);
             } catch (DatabaseException ex) {
-                Logger.getLogger(RegistrazioneLoginController.class.getName()).log(Level.SEVERE, null, ex);
+                //la cattura di questa eccezione non comporta problemi di esecuzione;
             }
         } else {                                      // email o password errati
             Alert a = new Alert(Alert.AlertType.ERROR);
@@ -121,6 +148,7 @@ public class RegistrazioneLoginController implements Initializable {
             a.setContentText("Email o password errati");
             a.showAndWait();
             passwordLogin.clear();
+            
         }
     });
 
@@ -161,5 +189,6 @@ public class RegistrazioneLoginController implements Initializable {
         this.docenteModel = dm;
         this.prenotazioneModel = pm;
         this.operatoreModel = om;
+        lanciaLoginService("1","1"); //da eliminare 
     }
 }

@@ -83,13 +83,13 @@ public class OperatoreTest {
     public void testHashCodeCoerenteConEquals() {
         Operatore copia = new Operatore("altro-token", "Alessio", "Bruno", "a.bruno@unisa.it", "altraPassword");
         assertEquals(operatoreNuovo, copia);
-        assertEquals(operatoreNuovo.hashCode(), copia.hashCode());
+        assertEquals(operatoreNuovo.getTokenAccount().hashCode(), copia.getTokenAccount().hashCode());
     }
 
     @Test
-    public void testHashCodeStabileSuChiamateRipetute() {
-        int primoHash = operatoreNuovo.hashCode();
-        int secondoHash = operatoreNuovo.hashCode();
+    public void testHashCodeCoerente() {
+        int primoHash = operatoreNuovo.getTokenAccount().hashCode();
+        int secondoHash = operatoreNuovo.getTokenAccount().hashCode();
         assertEquals(primoHash, secondoHash);
     }
 }

@@ -82,15 +82,17 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
             Connection connection = Database.getInstance().getConnection();
             try (PreparedStatement stmt = connection.prepareStatement(sql);
                  ResultSet rs = stmt.executeQuery()) {
-
+ 
                 while (rs.next()) {
                     String aulaCodice = rs.getString("aula_codice");
                     List<Aula> auleTrovate = this.aulaRepo.scaricaConFiltro(new String[]{"codice"}, new String[]{aulaCodice});
-                    Aula aula = auleTrovate.isEmpty() ? null : auleTrovate.get(0);
+                    Aula aula = auleTrovate.isEmpty() ? new Aula("0","Aula cancellata:"+aulaCodice,"",-1,-1,false,false) : auleTrovate.get(0);
 
                     String docenteEmail = rs.getString("docente_email");
                     List<Docente> docentiTrovati = this.docenteRepo.scaricaConFiltro(new String[]{"email"}, new String[]{docenteEmail});
-                    Docente docente = docentiTrovati.isEmpty() ? null : docentiTrovati.get(0);
+                    //nel caso in cui il docente sia stato elimina, viene restituito un placeholder
+                    Docente docente = docentiTrovati.isEmpty() ? new Docente("eliminato","eliminato",docenteEmail,"---",null) : docentiTrovati.get(0);
+                    
 
                     Prenotazione p = new Prenotazione(
                         rs.getString("id"),
@@ -105,7 +107,8 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
                         */
                         rs.getTimestamp("data_ora_inizio").toLocalDateTime(),
                         rs.getTimestamp("data_ora_fine").toLocalDateTime(),
-                        rs.getString("token_operatore")
+                        rs.getString("token_operatore"),
+                        rs.getString("id_ricorrenza")
                     );
                     prenotazioni.add(p);
                 }
@@ -129,8 +132,8 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
      */
     @Override
     public void salva(Prenotazione elemento) throws DatabaseException {
-        String sql = "INSERT INTO prenotazioni (id, aula_codice, docente_email, tipo_attivita, denominazione_attivita, data_ora_inizio, data_ora_fine, token_operatore) "
-                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO prenotazioni (id, aula_codice, docente_email, tipo_attivita, denominazione_attivita, data_ora_inizio, data_ora_fine, token_operatore,id_ricorrenza) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?,?)";
         try {
             Connection connection = this.database.getConnection();
             try (PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -141,7 +144,8 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
                 stmt.setString(5, elemento.getDenominazioneAttivita());
                 stmt.setTimestamp(6, Timestamp.valueOf(elemento.getDataOraInizio()));
                 stmt.setTimestamp(7, Timestamp.valueOf(elemento.getDataOraFine()));
-                stmt.setString(8, elemento.getTokenOperatore());
+                stmt.setTimestamp(8, Timestamp.valueOf(elemento.getDataOraFine()));
+                stmt.setString(9, elemento.getTokenOperatore());
 
                 stmt.executeUpdate();
             }
@@ -230,7 +234,8 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
                         rs.getString("denominazione_attivita"),
                         rs.getTimestamp("data_ora_inizio").toLocalDateTime(),
                         rs.getTimestamp("data_ora_fine").toLocalDateTime(),
-                        rs.getString("token_operatore")
+                        rs.getString("token_operatore"),
+                        rs.getString("id_ricorrenza")
                     );
                     prenotazioni.add(prenotazione);
                 }
@@ -257,7 +262,7 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
     @Override
     public void aggiorna(Prenotazione elemento) throws DatabaseException {
         String sql = "UPDATE prenotazioni SET aula_codice = ?, docente_email = ?, tipo_attivita = ?, " +
-                     "denominazione_attivita = ?, data_ora_inizio = ?, data_ora_fine = ?, token_operatore = ? " +
+                     "denominazione_attivita = ?, data_ora_inizio = ?, data_ora_fine = ?, token_operatore = ?, id_ricorrenza = ?" + 
                      "WHERE id = ?";
 
         try (Connection connection = database.getConnection();
@@ -269,7 +274,8 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
             stmt.setTimestamp(5, Timestamp.valueOf(elemento.getDataOraInizio()));
             stmt.setTimestamp(6, Timestamp.valueOf(elemento.getDataOraFine()));
             stmt.setString(7, elemento.getTokenOperatore());
-            stmt.setString(8, elemento.getId());
+            stmt.setString(8, elemento.getTokenOperatore());
+            stmt.setString(9, elemento.getId());
 
             int righeModificate = stmt.executeUpdate();
             if (righeModificate == 0) {
