@@ -375,9 +375,13 @@ public class PrenotazioneController implements Initializable {
                 .or(orarioNonValido)
                 .or(ricorrenzaIncompleta));
 
+        BooleanBinding denominazioneMancante = Bindings.when(newPrenotazioneScegliCorsi.selectedProperty())
+                .then(newCorsi.valueProperty().isNull())
+                .otherwise(newPrenotazioneDenominazioneAttivita.textProperty().isEmpty());
+
         BooleanBinding datiBaseIncompleti = newPrenotazioneScegliDocente.valueProperty().isNull()
                 .or(newPrenotazioneScegliAttivita.valueProperty().isNull())
-                .or(newPrenotazioneDenominazioneAttivita.textProperty().isEmpty())
+                .or(denominazioneMancante)
                 .or(newPrenotazioneData.valueProperty().isNull())
                 .or(orarioNonValido);
 
