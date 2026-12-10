@@ -565,7 +565,7 @@ public class PrenotazioneController implements Initializable {
                             + "\nInizio: " + p.getDataOraInizio().format(FORMATO)
                             + "\nFine: " + p.getDataOraFine().format(FORMATO)
                             + "\nRicorrenza: " + ricorrenza
-                            + "\nOperatore prenotante" + operatorePrenotante.toString());
+                            + "\nOperatore prenotante:\n" + operatorePrenotante.toString());
                 });
             }
 
