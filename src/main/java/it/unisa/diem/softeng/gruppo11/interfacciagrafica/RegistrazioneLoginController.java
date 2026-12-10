@@ -33,10 +33,10 @@ public class RegistrazioneLoginController implements Initializable {
     @FXML private TextField emailRegister;
     @FXML private TextField passwordRegister;
     @FXML private Button registerBtn;
-    private AulaModel aulaModel;
-    private DocenteModel docenteModel;
-    private OperatoreModel operatoreModel;
-    private PrenotazioneModel prenotazioneModel;
+    @FXML private AulaModel aulaModel;
+    @FXML private DocenteModel docenteModel;
+    @FXML private OperatoreModel operatoreModel;
+    @FXML private PrenotazioneModel prenotazioneModel;
     @FXML
     private ProgressIndicator progressIndicator;
 
@@ -162,21 +162,22 @@ public class RegistrazioneLoginController implements Initializable {
     service.start();
     }
     
-    private void apriHome(Operatore op){
-        try {
+   private void apriHome(Operatore op) {
+    try {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("Home.fxml"));
         Parent root = loader.load();
         HomeController homeController = loader.getController();
-        homeController.initModel(aulaModel, docenteModel, prenotazioneModel,model,op);
+        homeController.initModel(aulaModel, docenteModel, prenotazioneModel, model, op);
 
-        stage.setMaximized(true);         // Apre la finestra in modalità fullscreen
-        stage.getScene().setRoot(root); // mantiene dimensioni
+        Stage stage = (Stage) loginBtn.getScene().getWindow();
+        stage.getScene().setRoot(root);
+        stage.setMaximized(true);
         stage.setTitle("Home");
     } catch (IOException ex) {
-            ex.printStackTrace();
-            new Alert(Alert.AlertType.ERROR, "Impossibile aprire la Home").showAndWait();
-        }
+        ex.printStackTrace();
+        new Alert(Alert.AlertType.ERROR, "Impossibile aprire la Home").showAndWait();
     }
+}
     
     /**
      * @brief Associa il Model degli operatori al controller
