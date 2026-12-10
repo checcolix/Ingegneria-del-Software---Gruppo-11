@@ -90,7 +90,7 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
                     Aula aula = auleTrovate.isEmpty() ? new Aula("0","Aula cancellata:"+aula_codice,"",-1,-1,false,false) : auleTrovate.get(0);
 
                     String docente_email = rs.getString("docente_email");
-                    List<Docente> docentiTrovati = this.docenteRepo.scaricaConFiltro(new String[]{"email"}, new String[]{docente_email});
+                    List<Docente> docentiTrovati = this.docenteRepo.scaricaConFiltro(new String[]{"email"}, new String[]{docente_email},null);
                     //nel caso in cui il docente sia stato elimina, viene restituito un placeholder
                     Docente docente = docentiTrovati.isEmpty() ? new Docente("eliminato","eliminato",docente_email,"---",null) : docentiTrovati.get(0);
                     
@@ -145,8 +145,8 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
                 stmt.setString(5, elemento.getDenominazioneAttivita());
                 stmt.setTimestamp(6, Timestamp.valueOf(elemento.getDataOraInizio()));
                 stmt.setTimestamp(7, Timestamp.valueOf(elemento.getDataOraFine()));
-                stmt.setTimestamp(8, Timestamp.valueOf(elemento.getDataOraFine()));
-                stmt.setString(9, elemento.getTokenOperatore());
+                stmt.setString(8, elemento.getTokenOperatore());
+                stmt.setString(9, elemento.getIdRicorrenza());
 
                 stmt.executeUpdate();
             }
@@ -277,19 +277,19 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
     @Override
     public void aggiorna(Prenotazione elemento) throws DatabaseException {
         String sql = "UPDATE prenotazioni SET aula_codice = ?, docente_email = ?, tipo_attivita = ?, " +
-                     "denominazione_attivita = ?, data_ora_inizio = ?, data_ora_fine = ?, token_operatore = ?, id_ricorrenza = ?" + 
+                     "denominazione_attivita = ?, data_ora_inizio = ?, data_ora_fine = ?, token_operatore = ?, id_ricorrenza = ? " + 
                      "WHERE id = ?";
 
         try (Connection connection = database.getConnection();
              PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, elemento.getAula().getCodice());
             stmt.setString(2, elemento.getDocente().getEmail());
-            stmt.setString(3,  elemento.getTipoAttivita().name());
+            stmt.setString(3, elemento.getTipoAttivita().name());
             stmt.setString(4, elemento.getDenominazioneAttivita());
             stmt.setTimestamp(5, Timestamp.valueOf(elemento.getDataOraInizio()));
             stmt.setTimestamp(6, Timestamp.valueOf(elemento.getDataOraFine()));
             stmt.setString(7, elemento.getTokenOperatore());
-            stmt.setString(8, elemento.getTokenOperatore());
+            stmt.setString(8, elemento.getIdRicorrenza());
             stmt.setString(9, elemento.getId());
 
             int righeModificate = stmt.executeUpdate();

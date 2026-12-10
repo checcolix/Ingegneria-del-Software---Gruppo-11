@@ -48,7 +48,7 @@ public class ElencoDocente extends Elenco<Docente>{
      */
     @Override
     public void aggiungi(Docente elemento) throws DatabaseException {
-        if(super.elementi.putIfAbsent(elemento.getEmail(), elemento) == null){
+        if(super.elementi.putIfAbsent(elemento.getEmail(), elemento) == null && elemento.getEliminato()==false){
             repository.salva(elemento);
         }
     }
@@ -62,6 +62,7 @@ public class ElencoDocente extends Elenco<Docente>{
     @Override
     public void elimina(Docente elemento) throws DatabaseException {
         super.elementi.remove(elemento.getEmail());
+        elemento.setEliminato();
         repository.elimina(elemento);
     }
     
@@ -91,7 +92,7 @@ public class ElencoDocente extends Elenco<Docente>{
         List<Docente> filtrati = super.repository.scaricaConFiltro(filtri, valori);
         return filtrati;
    }
-    
+       
     
     
     /**

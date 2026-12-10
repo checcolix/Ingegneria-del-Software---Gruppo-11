@@ -38,6 +38,7 @@ public class Docente extends Persona{
     private String dipartimento;
     private List<String> corsiSostenuti;
     private String emailDocente;
+    private Boolean eliminato;
     
 /**
  * @brief Costruttore della classe Docente.
@@ -56,6 +57,7 @@ public class Docente extends Persona{
         super(nome, cognome, email);
         this.dipartimento = dipartimento;
         this.corsiSostenuti = corsiSostenuti;
+        this.eliminato=false;
     }
  
 //    --------Getter & Setter---------
@@ -69,6 +71,12 @@ public class Docente extends Persona{
     
     public List<String> getCorsiSostenuti(){
         return corsiSostenuti;
+    }
+    public Boolean getEliminato(){
+        return this.eliminato;
+    }
+    public void setEliminato(){
+        this.eliminato=true;
     }
     
     public void setCorsiSostenuti(ArrayList<String> corsiSostenuti){
