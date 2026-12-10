@@ -194,21 +194,29 @@ public class PrenotazioneController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        //SE DOVESSE SERVIRE A QUALCUNO
+        /*Docente docente = newPrenotazioneScegliDocente.getValue();
+        TipoAttivita attivitaSelezionata = newPrenotazioneScegliAttivita.getValue();
+        String tipoAttivita = (attivitaSelezionata != null) ? attivitaSelezionata.name() : null;
+        boolean sceltaTesto = newPrenotazioneScegliCorsi.isSelected(); //
+        String denominazioneAttivita = newPrenotazioneDenominazioneAttivita.getText().trim();*/
+        
+        
         configuraSpinners();
         configuraBindingInserisci();
         initTabella();
         
-        
+        newCorsi.setOnShowing(e -> {
+            Docente docente = newPrenotazioneScegliDocente.getValue();
+            List<String> corsi = docente.getCorsiSostenuti(); // usa il tipo corretto al posto di String se è una classe Corso
+            newCorsi.setItems(corsi != null ? FXCollections.observableArrayList(corsi) : FXCollections.observableArrayList());
+        });
         newPrenotazioneInserisci.setOnAction(e -> {
     
         });
         
         newPrenotazioneScegliAula.setOnShowing(e -> {
-            Docente docente = newPrenotazioneScegliDocente.getValue();
-            TipoAttivita attivitaSelezionata = newPrenotazioneScegliAttivita.getValue();
-            String tipoAttivita = (attivitaSelezionata != null) ? attivitaSelezionata.name() : null;
-            boolean sceltaTesto = newPrenotazioneScegliCorsi.isSelected(); //
-            String denominazioneAttivita = newPrenotazioneDenominazioneAttivita.getText().trim();
+
             LocalDate dataInizio = newPrenotazioneData.getValue();
             LocalDate dataFine= newPrenotazioneTermineRicorrenza.isDisable()?null:newPrenotazioneTermineRicorrenza.getValue();
             List<LocalDateTime[]> intervalli= calcolaIntervalliPrenotazione(dataInizio,dataFine);
@@ -221,20 +229,6 @@ public class PrenotazioneController implements Initializable {
             }
         });
             
-        /*
-        newPrenotazioneInserisci.setOnAction(e -> {
-            
-            try {
-                libereRicorrenza = 
-                
-                // Qui hai già 'intervalli' pronto per chiamare il tuo metodo di inserimento nel model/service
-            } catch (DatabaseException ex) {
-                AlertHelper.mostra("Errore nella ricerca aule libere", "Errore nella ricerca aule libere", ex.getMessage());
-            }
-        
-            
-            
-        });*/
     }
 
     /**
@@ -360,6 +354,10 @@ public class PrenotazioneController implements Initializable {
         
         newPrenotazioneTermineRicorrenza.disableProperty().bind(NewPrenotazioneNoRicorrenza.selectedProperty());
         
+        newPrenotazioneScegliCorsi.disableProperty().bind(newPrenotazioneScegliDocente.valueProperty().isNull());
+        
+        newPrenotazioneDenominazioneAttivita.disableProperty().bind(newPrenotazioneScegliCorsi.selectedProperty());
+                
         newPrenotazioneInserisci.disableProperty().bind(
                 newPrenotazioneScegliAula.valueProperty().isNull()
                 .or(newPrenotazioneScegliDocente.valueProperty().isNull())
