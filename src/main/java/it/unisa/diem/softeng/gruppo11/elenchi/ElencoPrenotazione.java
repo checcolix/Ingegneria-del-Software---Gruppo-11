@@ -165,10 +165,7 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
     * @return true se la prenotazione esiste nell'elenco ed è stata modificata,
     *         false se non esiste oppure se i nuovi dati violano i vincoli
     */
-   public boolean modificaPrenotazione(Prenotazione p, Aula newAula, Docente newDocente,
-           TipoAttivita newTipoAttivita, String newDenominazioneAttivita,
-           LocalDateTime newDataOraInizio, LocalDateTime newDataOraFine,
-           String tokenOperatoreModificante) throws DatabaseException{
+   public boolean modificaPrenotazione(Prenotazione p, Aula newAula, Docente newDocente,TipoAttivita newTipoAttivita, String newDenominazioneAttivita,LocalDateTime newDataOraInizio, LocalDateTime newDataOraFine,String tokenOperatoreModificante) throws DatabaseException{
        if(p == null || !super.elementi.containsKey(p.getId())){
            return false;
        }
