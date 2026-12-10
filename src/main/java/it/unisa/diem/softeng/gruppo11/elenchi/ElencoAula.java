@@ -148,7 +148,7 @@ public class ElencoAula extends Elenco<Aula> {
            return false;
        }
        
-       if(newCapienza <=0 && newCapienza != null){
+       if(newCapienza != null && newCapienza <= 0){
            return false;
        }
        

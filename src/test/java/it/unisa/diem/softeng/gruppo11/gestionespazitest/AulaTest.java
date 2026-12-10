@@ -97,7 +97,8 @@ public class AulaTest {
 
     @Test
     public void testEqualsConAuleDiverse() {
-        assertNotEquals(aulaNuova, aulaRicostruita);
+        Aula altraAula = new Aula("9zz", "Aula 2", "F4", 25, 200, false, true);
+        assertNotEquals(aulaNuova, altraAula);
     }
 
     @Test
