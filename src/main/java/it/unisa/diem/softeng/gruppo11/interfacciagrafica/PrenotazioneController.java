@@ -203,6 +203,7 @@ public class PrenotazioneController implements Initializable {
     private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     @FXML
     private Label TermineRicorrenzaLabel;
+    @FXML
     private Label RipetizioneLabel;
 
 
