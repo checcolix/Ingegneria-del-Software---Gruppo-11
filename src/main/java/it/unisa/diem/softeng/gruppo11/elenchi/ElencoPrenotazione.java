@@ -133,6 +133,14 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
         return getElementi();
     }
     
+    
+    public List<Aula> getAuleLibere(List<LocalDateTime[]> occorrenze) throws DatabaseException {
+        if (super.repository instanceof PrenotazioneRepository) {
+            return ((PrenotazioneRepository) super.repository).trovaAuleDisponibili(occorrenze);
+        }
+        return null;
+    }
+    
     /**
     * @brief Modifica i dati di una prenotazione presente nell'elenco.
     *

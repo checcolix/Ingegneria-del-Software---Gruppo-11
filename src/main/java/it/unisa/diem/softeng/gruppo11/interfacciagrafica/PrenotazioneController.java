@@ -6,8 +6,7 @@
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
 import it.unisa.diem.softeng.gruppo11.eccezioni.*;
-import it.unisa.diem.softeng.gruppo11.gestionespazi.Prenotazione;
-import it.unisa.diem.softeng.gruppo11.gestionespazi.TipoAttivita;
+import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.net.URL;
 import java.time.DayOfWeek;
@@ -16,8 +15,11 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javafx.beans.Observable;
 import javafx.beans.binding.*;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.*;
@@ -50,7 +52,7 @@ public class PrenotazioneController implements Initializable {
     @FXML
     private Spinner<Integer> cercaOraFineDisponibileMin;
     @FXML
-    private ComboBox<?> newPrenotazioneScegliAula;
+    private ComboBox<Aula> newPrenotazioneScegliAula;
     @FXML
     private ComboBox<Docente> newPrenotazioneScegliDocente;
     @FXML
@@ -80,7 +82,7 @@ public class PrenotazioneController implements Initializable {
     @FXML
     private DatePicker newPrenotazioneTermineRicorrenza;
     @FXML
-    private ComboBox<String> newPrenotazioneScegliAttivita;
+    private ComboBox<TipoAttivita> newPrenotazioneScegliAttivita;
     @FXML
     private MenuButton giornoRicorrenzaSelector;
     @FXML
@@ -195,27 +197,51 @@ public class PrenotazioneController implements Initializable {
         configuraSpinners();
         configuraBindingInserisci();
         initTabella();
-
+        
+        
         newPrenotazioneInserisci.setOnAction(e -> {
+    
+        });
+        
+        newPrenotazioneScegliAula.setOnShowing(e -> {
             Docente docente = newPrenotazioneScegliDocente.getValue();
-            String tipoAttività = newPrenotazioneScegliAttivita.getValue().trim();
+            TipoAttivita attivitaSelezionata = newPrenotazioneScegliAttivita.getValue();
+            String tipoAttivita = (attivitaSelezionata != null) ? attivitaSelezionata.name() : null;
             boolean sceltaTesto = newPrenotazioneScegliCorsi.isSelected(); //
             String denominazioneAttivita = newPrenotazioneDenominazioneAttivita.getText().trim();
             LocalDate dataInizio = newPrenotazioneData.getValue();
-
-            // intervallo[0] -> data e ora di inizio (LocalDateTime)
-            // intervallo[1] -> data e ora di fine (LocalDateTime)
-            List<LocalDateTime[]> intervalli = calcolaIntervalliPrenotazione(dataInizio);
-
-            // Qui hai già 'intervalli' pronto per chiamare il tuo metodo di inserimento nel model/service
+            LocalDate dataFine= newPrenotazioneTermineRicorrenza.isDisable()?null:newPrenotazioneTermineRicorrenza.getValue();
+            List<LocalDateTime[]> intervalli= calcolaIntervalliPrenotazione(dataInizio,dataFine);
+            List<Aula> libereRicorrenza;
+            try {
+                libereRicorrenza=model.getElenco().getAuleLibere(intervalli);
+                newPrenotazioneScegliAula.setItems(FXCollections.observableArrayList(libereRicorrenza));
+            } catch (DatabaseException ex) {
+                Logger.getLogger(PrenotazioneController.class.getName()).log(Level.SEVERE, null, ex);
+            }
         });
+            
+        /*
+        newPrenotazioneInserisci.setOnAction(e -> {
+            
+            try {
+                libereRicorrenza = 
+                
+                // Qui hai già 'intervalli' pronto per chiamare il tuo metodo di inserimento nel model/service
+            } catch (DatabaseException ex) {
+                AlertHelper.mostra("Errore nella ricerca aule libere", "Errore nella ricerca aule libere", ex.getMessage());
+            }
+        
+            
+            
+        });*/
     }
 
     /**
      * Restituisce la lista di intervalli [inizio, fine] sia per prenotazione singola che ricorrente.
      * Utile sia quando clicchi su Inserisci, sia quando apri la ComboBox delle aule disponibili.
      */
-    private List<LocalDateTime[]> calcolaIntervalliPrenotazione(LocalDate dataInizio) {
+    private List<LocalDateTime[]> calcolaIntervalliPrenotazione(LocalDate dataInizio, LocalDate dataFine) {
         List<LocalDateTime[]> intervalli = new ArrayList<>();
 
         if (NewPrenotazioneNoRicorrenza.isSelected()) {
@@ -233,7 +259,6 @@ public class PrenotazioneController implements Initializable {
                 LocalDateTime.of(dataInizio, fine)
             });
         } else {
-            LocalDate dataFine = newPrenotazioneTermineRicorrenza.getValue();
             Map<DayOfWeek, LocalTime[]> orariPerGiorno = raccogliOrariRicorrenza();
             intervalli = generaIntervalliRicorrenti(dataInizio, dataFine, 1, orariPerGiorno);
         }
@@ -315,7 +340,7 @@ public class PrenotazioneController implements Initializable {
             }
             return true;
         }, selezioni);
-
+        
         // l'ora di inizio deve precedere quella di fine
         BooleanBinding orarioNonValido = Bindings.createBooleanBinding(() -> {
                     LocalTime inizio = LocalTime.of(newPrenotazioneOraInizioOre.getValue(), newPrenotazioneOraInizioMin.getValue());
@@ -332,6 +357,8 @@ public class PrenotazioneController implements Initializable {
         boxFasciaOrariaSingola.disableProperty().bind(newPrenotazioneSiRicorrenza.selectedProperty());
         
         newCorsi.disableProperty().bind(newPrenotazioneTestoLibero.selectedProperty());
+        
+        newPrenotazioneTermineRicorrenza.disableProperty().bind(NewPrenotazioneNoRicorrenza.selectedProperty());
         
         newPrenotazioneInserisci.disableProperty().bind(
                 newPrenotazioneScegliAula.valueProperty().isNull()
@@ -414,6 +441,7 @@ public class PrenotazioneController implements Initializable {
             new DocenteCercaService(docenteModel, "", "", "").start();
         }
         newPrenotazioneScegliDocente.setItems(docenteModel.getLista());
+        newPrenotazioneScegliAttivita.setItems(FXCollections.observableArrayList(TipoAttivita.values()));
     }
 
     private void configuraSpinners() {
