@@ -61,14 +61,14 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
      * @post gli elementi trovati vengono inseriti anche nell'elenco su cui è invocato il metodo
      * @return le prenotazioni trovate, ordinate per data e ora; lista vuota se nessuna
      */
-    public List<Prenotazione> cerca(Aula aula, Docente docente, TipoAttivita tipoAttivita,
+    public List<Prenotazione> cerca(String aulaCodice, String docenteEmail, String tipoAttivita,
             String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, String id_ricorrenza) throws DatabaseException{
         
         String[] filtri = {"aula_codice", "docente_email", "tipo_attivita","denominazione_attivita","data_ora_inizio","data_ora_fine","id_ricorrenza"};
         String[] valori = {
-            aula != null ? aula.getCodice() : null, 
-            docente != null ? docente.getEmail() : null, 
-            tipoAttivita != null ? tipoAttivita.name() : null,
+            aulaCodice,
+            docenteEmail,
+            tipoAttivita != null ? tipoAttivita : null,
             denominazione,
             dataOraInizio != null ? dataOraInizio.toString() : null,
             dataOraFine != null ? dataOraFine.toString() : null,
@@ -78,7 +78,6 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
         return filtrati;
       
     }
-    
     
     /**
      * @brief Aggiunge una prenotazione all'elenco di RunTime e alla repository.
