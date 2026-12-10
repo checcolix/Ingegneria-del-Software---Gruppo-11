@@ -21,6 +21,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import javafx.beans.Observable;
 import javafx.beans.binding.*;
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -200,6 +201,9 @@ public class PrenotazioneController implements Initializable {
     @FXML
     private DatePicker filterDataSelector;
     private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    @FXML
+    private Label TermineRicorrenzaLabel;
+    private Label RipetizioneLabel;
 
 
     @Override
@@ -512,6 +516,20 @@ public class PrenotazioneController implements Initializable {
         // con ricorrenza "No" menu giorni e termine sono disattivati
         giornoRicorrenzaSelector.disableProperty().bind(newPrenotazioneSiRicorrenza.selectedProperty().not());
         newPrenotazioneScegliAula.disableProperty().bind(datiBaseIncompleti.or(ricorrenzaIncompleta));
+        
+        BooleanProperty isRicorrente = newPrenotazioneSiRicorrenza.selectedProperty();
+
+        RipetizioneLabel.visibleProperty().bind(isRicorrente);
+        RipetizioneLabel.managedProperty().bind(isRicorrente);
+
+        giornoRicorrenzaSelector.visibleProperty().bind(isRicorrente);
+        giornoRicorrenzaSelector.managedProperty().bind(isRicorrente);
+
+        newPrenotazioneTermineRicorrenza.visibleProperty().bind(isRicorrente);
+        newPrenotazioneTermineRicorrenza.managedProperty().bind(isRicorrente);
+
+        TermineRicorrenzaLabel.visibleProperty().bind(isRicorrente);
+        TermineRicorrenzaLabel.managedProperty().bind(isRicorrente);
     }
 
     private void initTabella() {
