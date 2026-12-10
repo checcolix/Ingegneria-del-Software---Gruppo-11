@@ -28,6 +28,7 @@ public class DocenteController implements Initializable {
     */
     private DocenteCercaService serviceAttivo; 
     private DocenteModel model;
+    private PrenotazioneModel prenotazioneModel;
     @FXML private TextField createDocenteNomeField;
     @FXML private TextField createDocenteCognomeField;
     @FXML private TextField createDocenteEmailField;
@@ -180,11 +181,12 @@ public class DocenteController implements Initializable {
      * @brief Associa il Model al controller e collega la tabella alla lista osservabile
      * @pre il metodo non è già stato invocato
      */
-    public void initModel(DocenteModel model) {
+    public void initModel(DocenteModel model,PrenotazioneModel prenotazioneModel) {
         if (this.model != null) {
             throw new IllegalStateException("Model già inizializzato");
         }
         this.model = model;
+        this.prenotazioneModel= prenotazioneModel;
         tableFilterResult.setItems(model.getLista());
     }
 

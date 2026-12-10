@@ -52,6 +52,7 @@ public class PrenotazioneCercaService extends Service<String>{
             @Override
             //sarebbe la run del thread
             protected String call() throws Exception {
+                updateMessage("Connessione al database");
                 List<Prenotazione> risultati;
                 if (StringUtils.isBlank(aulaCodice) && StringUtils.isBlank(docenteMail)
                         && tipoAttivita==null && StringUtils.isBlank(denominazione)
