@@ -266,7 +266,7 @@ public class AulaController implements Initializable {
         });
         
         createAulaCapienzaField.setTextFormatter(new TextFormatter<>(c -> c.getControlNewText().matches("([1-9]\\d*)?") ? c : null)); //SOLO cifre da 1 a 9
-            
+        createAulaPianoField.setTextFormatter(new TextFormatter<>(c -> c.getControlNewText().matches("([1-9]\\d*)?") ? c : null));
         
         
     }   
