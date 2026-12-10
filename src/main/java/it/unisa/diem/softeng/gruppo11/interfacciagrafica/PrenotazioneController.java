@@ -9,6 +9,7 @@ import it.unisa.diem.softeng.gruppo11.eccezioni.*;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.net.URL;
+import java.sql.Time;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -37,6 +38,7 @@ public class PrenotazioneController implements Initializable {
     private DocenteModel docenteModel;
     private AulaModel aulaModel;
     private PrenotazioneModel model;
+    private Operatore operatorePrenotante;
 
     @FXML
     private DatePicker cercaDataDisponibili;
@@ -227,7 +229,64 @@ public class PrenotazioneController implements Initializable {
             }
         });
         newPrenotazioneInserisci.setOnAction(e -> {
-    
+            Aula aula = newPrenotazioneScegliAula.getValue();
+            Docente docente = newPrenotazioneScegliDocente.getValue();
+            TipoAttivita attivita = newPrenotazioneScegliAttivita.getValue();
+            String denominazioneAttivita = null;
+            if(newPrenotazioneScegliCorsi.isSelected()) denominazioneAttivita = newCorsi.getValue();
+            if(newPrenotazioneTestoLibero.isSelected()) denominazioneAttivita = newPrenotazioneDenominazioneAttivita.getText();
+            LocalDate data = newPrenotazioneData.getValue();
+            LocalDateTime dataInizio = LocalDateTime.of(data,
+                    LocalTime.of(newPrenotazioneOraInizioOre.getValue(), newPrenotazioneOraInizioMin.getValue()));
+            LocalDateTime dataFine = LocalDateTime.of(data,
+                    LocalTime.of(newPrenotazioneOraFineOre.getValue(), newPrenotazioneOraFineMin.getValue()));
+            boolean ricorrenza = newPrenotazioneSiRicorrenza.isSelected();
+            if(NewPrenotazioneNoRicorrenza.isSelected()) ricorrenza = false;
+            if(newPrenotazioneSiRicorrenza.isSelected()) ricorrenza = true;
+            LocalDate dataFineRicorrenza = newPrenotazioneTermineRicorrenza.getValue();
+            
+            Map<DayOfWeek, List<LocalTime>> orariRicorrenzaMap = new HashMap<>();
+            if (ricorrenza) {
+                List<RadioButton> rbList = Arrays.asList(rbLunedi, rbMartedi, rbMercoledi, rbGiovedi, rbVenerdi, rbSabato, rbDomenica);
+                List<Spinner<Integer>> dalleOre = Arrays.asList(spDalleOreLunedi, spDalleOreMartedi, spDalleOreMercoledi, spDalleOreGiovedi, spDalleOreVenerdi, spDalleOreSabato, spDalleOreDomenica);
+                List<Spinner<Integer>> dalleMin = Arrays.asList(spDalleMinLunedi, spDalleMinMartedi, spDalleMinMercoledi, spDalleMinGiovedi, spDalleMinVenerdi, spDalleMinSabato, spDalleMinDomenica);
+                List<Spinner<Integer>> alleOre = Arrays.asList(spAlleOreLunedi, spAlleOreMartedi, spAlleOreMercoledi, spAlleOreGiovedi, spAlleOreVenerdi, spAlleOreSabato, spAlleOreDomenica);
+                List<Spinner<Integer>> alleMin = Arrays.asList(spAlleMinLunedi, spAlleMinMartedi, spAlleMinMercoledi, spAlleMinGiovedi, spAlleMinVenerdi, spAlleMinSabato, spAlleMinDomenica);
+
+                for (int i = 0; i < 7; i++) {
+                    if (rbList.get(i).isSelected()) {
+                        orariRicorrenzaMap.put(DayOfWeek.of(i + 1), Arrays.asList( LocalTime.of(dalleOre.get(i).getValue(), dalleMin.get(i).getValue()), LocalTime.of(alleOre.get(i).getValue(), alleMin.get(i).getValue())));
+                    }
+                }
+                // _> inserimento ripetuto stesso idRicorrenza
+                String idRicorrenza = UUID.randomUUID().toString();
+                try {
+                    //Adesso riscorro la mappa e scorro giorno per giorno e effettuo gli inserimenti ripetuti
+                    for (Map.Entry<DayOfWeek, List<LocalTime>> en : orariRicorrenzaMap.entrySet()) {
+                        LocalTime oraInizio = en.getValue().get(0);
+                        LocalTime oraFine = en.getValue().get(1);
+
+                        // prima occorrenza di quel giorno a partire dalla data scelta
+                        LocalDate corrente = data.with(TemporalAdjusters.nextOrSame(en.getKey()));
+
+                        while (!corrente.isAfter(dataFineRicorrenza)) {
+                            Prenotazione p = new Prenotazione(UUID.randomUUID().toString(),aula,docente,attivita,denominazioneAttivita,LocalDateTime.of(corrente, oraInizio),LocalDateTime.of(corrente, oraFine),operatorePrenotante.getTokenAccount(),idRicorrenza);
+                            model.aggiungi(p);
+                            corrente = corrente.plusWeeks(1);
+                        }
+                    }
+                } catch (DatabaseException ex) {
+                    Logger.getLogger(PrenotazioneController.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                
+            }else{
+                try {
+                    model.aggiungi(new Prenotazione(UUID.randomUUID().toString(),aula,docente,attivita,denominazioneAttivita,dataInizio,dataFine,operatorePrenotante.getTokenAccount(),null));
+                } catch (DatabaseException ex) {
+                    Logger.getLogger(PrenotazioneController.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            
         });
         
         newPrenotazioneScegliAula.setOnShowing(e -> {
@@ -355,7 +414,7 @@ public class PrenotazioneController implements Initializable {
 
         return intervalli;
     }
-
+    
     /**
      * @brief Abilita "Inserisci Prenotazione" solo quando i dati sono completi e coerenti.
      *        Termine ricorrenza e giorni contano solo se la ricorrenza è "Sì".
@@ -398,20 +457,20 @@ public class PrenotazioneController implements Initializable {
         newPrenotazioneScegliCorsi.disableProperty().bind(newPrenotazioneScegliDocente.valueProperty().isNull());
         
         newPrenotazioneDenominazioneAttivita.disableProperty().bind(newPrenotazioneScegliCorsi.selectedProperty());
-                
+        
+        BooleanBinding denominazioneMancante = Bindings.when(newPrenotazioneScegliCorsi.selectedProperty())
+                .then(newCorsi.valueProperty().isNull())
+                .otherwise(newPrenotazioneDenominazioneAttivita.textProperty().isEmpty());
+        
         newPrenotazioneInserisci.disableProperty().bind(
                 newPrenotazioneScegliAula.valueProperty().isNull()
                 .or(newPrenotazioneScegliDocente.valueProperty().isNull())
                 .or(newPrenotazioneScegliAttivita.valueProperty().isNull())
-                .or(newPrenotazioneDenominazioneAttivita.textProperty().isEmpty())
+                .or(denominazioneMancante)
                 .or(newPrenotazioneData.valueProperty().isNull())
                 .or(orarioNonValido)
                 .or(ricorrenzaIncompleta));
-
-        BooleanBinding denominazioneMancante = Bindings.when(newPrenotazioneScegliCorsi.selectedProperty())
-                .then(newCorsi.valueProperty().isNull())
-                .otherwise(newPrenotazioneDenominazioneAttivita.textProperty().isEmpty());
-
+        
         BooleanBinding datiBaseIncompleti = newPrenotazioneScegliDocente.valueProperty().isNull()
                 .or(newPrenotazioneScegliAttivita.valueProperty().isNull())
                 .or(denominazioneMancante)
@@ -474,13 +533,14 @@ public class PrenotazioneController implements Initializable {
         throw new UnsupportedOperationException("Da implementare");
     }
 
-    public void initModel(PrenotazioneModel model, AulaModel aulaModel, DocenteModel docenteModel) {
+    public void initModel(PrenotazioneModel model, AulaModel aulaModel, DocenteModel docenteModel, Operatore operatore) {
         if (this.model != null) {
             throw new IllegalStateException("Model già inizializzato");
         }
         this.model = model;
         this.aulaModel = aulaModel;
         this.docenteModel = docenteModel;
+        this.operatorePrenotante=operatore;
         tabellaPrenotazioni.setItems(model.getLista());
         if (docenteModel.getLista().isEmpty()) {
             new DocenteCercaService(docenteModel, "", "", "").start();
