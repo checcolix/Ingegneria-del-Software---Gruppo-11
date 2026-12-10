@@ -64,11 +64,11 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
     public List<Prenotazione> cerca(Aula aula, Docente docente, TipoAttivita tipoAttivita,
             String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, String id_ricorrenza) throws DatabaseException{
         
-        String[] filtri = {"aula", "docente", "tipoAttivita","denominazione","dataOraInizio","dataOraFine","id_ricorrenza"};
+        String[] filtri = {"aula_codice", "docente_email", "tipo_attivita","denominazione_attivita","data_ora_inizio","data_ora_fine","id_ricorrenza"};
         String[] valori = {
             aula != null ? aula.getCodice() : null, 
             docente != null ? docente.getEmail() : null, 
-            tipoAttivita != null ? tipoAttivita.toString() : null,
+            tipoAttivita != null ? tipoAttivita.name() : null,
             denominazione,
             dataOraInizio != null ? dataOraInizio.toString() : null,
             dataOraFine != null ? dataOraFine.toString() : null,

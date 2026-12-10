@@ -8,6 +8,7 @@ package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import javafx.application.Platform;
 import javafx.concurrent.Service;
@@ -26,7 +27,7 @@ public class PrenotazioneCercaService extends Service<String>{
     private LocalDateTime dataOraInizio;
     private LocalDateTime dataOraFine;
     private PrenotazioneModel model;
-    private DocenteModel docenteModel; 
+    private DocenteModel docenteModel;
     private AulaModel aulaModel;
     private String idRicorrenza;
 
@@ -42,9 +43,9 @@ public class PrenotazioneCercaService extends Service<String>{
         this.aulaModel=aulaModel;
         this.idRicorrenza=idRicorrenza;
     }
-    
-    
-    
+
+
+
     @Override
     protected Task<String> createTask() {
         return new Task<String>(){
@@ -52,21 +53,37 @@ public class PrenotazioneCercaService extends Service<String>{
             //sarebbe la run del thread
             protected String call() throws Exception {
                 List<Prenotazione> risultati;
+
+                //Svuoto la lista osservabile
+                Platform.runLater(() -> {
+                    if (!isCancelled()) model.getLista().clear();
+                });
+
                 if (StringUtils.isBlank(aulaCodice) && StringUtils.isBlank(docenteMail)
                         && tipoAttivita==null && StringUtils.isBlank(denominazione)
-                        && dataOraInizio == null && dataOraFine == null) {
-                    //Svuoto la lista osservabile
-                    Platform.runLater(() -> {
-                        if (!isCancelled()){ model.getLista().clear();}
-                    });
+                        && dataOraInizio == null && dataOraFine == null
+                        && StringUtils.isBlank(idRicorrenza)) {
                     //Campi vuoti -> scarica tutto
                     risultati = model.getElenco().getElementiTutti();
                 } else {
-                    //Svuoto la lista osservabile
-                    Platform.runLater(() -> {
-                        if (!isCancelled()) model.getLista().clear();
-                    });
-                    risultati = model.getElenco().cerca(aulaModel.getElenco().cerca(null, aulaCodice, null, null).get(0), docenteModel.getElenco().cerca(null, docenteMail, null).get(0), tipoAttivita, denominazione, dataOraInizio, dataOraFine,idRicorrenza);
+                    Aula aula = null;
+                    Docente docente = null;
+                    boolean nessunRisultato = false;
+
+                    //Cerco l'aula solo se è stato scritto un codice
+                    if (!StringUtils.isBlank(aulaCodice)) {
+                        List<Aula> aule = aulaModel.getElenco().cerca(null, aulaCodice, null, null);
+                        if (aule.isEmpty()) nessunRisultato = true; else aula = aule.get(0);
+                    }
+                    //Cerco il docente solo se è stata scritta una mail
+                    if (!StringUtils.isBlank(docenteMail)) {
+                        List<Docente> docenti = docenteModel.getElenco().cerca(null, docenteMail, null);
+                        if (docenti.isEmpty()) nessunRisultato = true; else docente = docenti.get(0);
+                    }
+
+                    risultati = nessunRisultato
+                            ? new ArrayList<Prenotazione>()
+                            : model.getElenco().cerca(aula, docente, tipoAttivita, denominazione, dataOraInizio, dataOraFine, idRicorrenza);
                 }
                 //animazione
                 int n = risultati.size();

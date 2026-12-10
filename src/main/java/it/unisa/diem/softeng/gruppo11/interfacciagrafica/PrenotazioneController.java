@@ -13,6 +13,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 import java.util.logging.Level;
@@ -171,10 +172,8 @@ public class PrenotazioneController implements Initializable {
     private TableColumn<Prenotazione, Void> azioniClm;
     @FXML
     private VBox boxFasciaOrariaSingola;
-    @FXML
-    private TableColumn<?, ?> dataInizioClm;
-    @FXML
-    private TableColumn<?, ?> dataFineClm;
+    @FXML private TableColumn<Prenotazione, LocalDateTime> dataInizioClm;
+    @FXML private TableColumn<Prenotazione, LocalDateTime> dataFineClm;
     @FXML
     private Button resetSearchButton;
     @FXML
@@ -182,15 +181,23 @@ public class PrenotazioneController implements Initializable {
     @FXML
     private TextField filterAulaSearch;
     @FXML
-    private Spinner<?> filterOraInizioOre;
+    private Spinner<Integer> filterOraInizioOre;
     @FXML
-    private Spinner<?> filterOraInizioMin;
+    private Spinner<Integer> filterOraInizioMin;
     @FXML
-    private Spinner<?> filterOraFineOre;
+    private Spinner<Integer> filterOraFineOre;
     @FXML
-    private Spinner<?> filterOraFineMin;
+    private Spinner<Integer> filterOraFineMin;
     @FXML
     private ComboBox<String> newCorsi;
+    @FXML
+    private TextField filterPrenotazioneScegliDocente;
+    @FXML
+    private TextField filterPrenotazioneDenominazioneAttivita;
+    @FXML
+    private DatePicker filterDataSelector;
+    private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -238,7 +245,33 @@ public class PrenotazioneController implements Initializable {
         });
             
     }
-
+    
+    
+    /**
+    * @brief Crea una cella di tabella che mostra una data e ora in formato leggibile.
+    *
+    * La cella riceve un valore LocalDateTime e lo visualizza come testo secondo
+    * il formato FORMATO (ad esempio "10/12/2026 09:30"), senza la "T" che separa
+    * data e ora nella rappresentazione ISO-8601. Il valore sottostante resta un
+    * LocalDateTime, quindi l'ordinamento della colonna rimane cronologico.
+    *
+    * @pre  FORMATO è un DateTimeFormatter non null.
+    * @post La cella restituita mostra la data formattata, oppure nessun testo
+    *       se la riga è vuota o il valore è null.
+    * @return una nuova TableCell<Prenotazione, LocalDateTime> da assegnare alla
+    *         colonna tramite setCellFactory.
+    */
+    private TableCell<Prenotazione, LocalDateTime> cellaData() {
+        return new TableCell<Prenotazione, LocalDateTime>() {
+            @Override
+            protected void updateItem(LocalDateTime data, boolean empty) {
+                super.updateItem(data, empty);
+                setText(empty || data == null ? null : data.format(FORMATO));
+            }
+        };
+    }
+    
+    
     /**
      * Restituisce la lista di intervalli [inizio, fine] sia per prenotazione singola che ricorrente.
      * Utile sia quando clicchi su Inserisci, sia quando apri la ComboBox delle aule disponibili.
@@ -393,6 +426,8 @@ public class PrenotazioneController implements Initializable {
     private void initTabella() {
         dataInizioClm.setCellValueFactory(new PropertyValueFactory<>("DataOraInizio"));
         dataFineClm.setCellValueFactory(new PropertyValueFactory<>("DataOraFine"));
+        dataInizioClm.setCellFactory(col -> cellaData());
+        dataFineClm.setCellFactory(col -> cellaData());
         aulaClm.setCellValueFactory(new PropertyValueFactory<>("Aula"));
         docenteClm.setCellValueFactory(new PropertyValueFactory<>("docente"));
         attivitaClm.setCellValueFactory(new PropertyValueFactory<>("tipoAttivita"));
@@ -496,6 +531,51 @@ public class PrenotazioneController implements Initializable {
         serviceAttivo.start();
         ///mentre il thread scarica, mostro lo stato sullo schermo in basso usando il costrutto when
         avvisiDisplay.textProperty().bind(Bindings.when(serviceAttivo.runningProperty()).then(serviceAttivo.messageProperty()).otherwise("Elenco disponibile"));
+        
+        
+    resetSearchButton.setOnAction(e->{
+    
+        
+        
+        if (serviceAttivo != null) serviceAttivo.cancel();
+            filterAulaSearch.clear();
+            filterPrenotazioneDenominazioneAttivita.clear();
+            filterPrenotazioneScegliDocente.clear();
+            filterDataSelector.getEditor().clear();
+            filterOraInizioOre.getValueFactory().setValue(8);
+            filterOraInizioMin.getValueFactory().setValue(0);
+            filterOraFineOre.getValueFactory().setValue(18);
+            filterOraFineMin.getValueFactory().setValue(0);
+            model.getLista().clear();    
+                
+    });
+    
+    cercaButton.textProperty().bind(Bindings
+        .when(filterAulaSearch.textProperty().isEmpty()
+                .and(filterPrenotazioneScegliDocente.textProperty().isEmpty())
+                .and(filterPrenotazioneDenominazioneAttivita.textProperty().isEmpty())
+                .and(filterDataSelector.valueProperty().isNull()))
+        .then("Scarica elenco completo")
+        .otherwise("Cerca"));
+    
+    cercaButton.setOnAction(e->{
+        LocalDate data = filterDataSelector.getValue();
+
+        LocalDateTime dataOraInizioParsed = (data == null) ? null
+                : LocalDateTime.of(data, LocalTime.of(filterOraInizioOre.getValue(), filterOraInizioMin.getValue()));
+        LocalDateTime dataOraFineParsed = (data == null) ? null
+                : LocalDateTime.of(data, LocalTime.of(filterOraFineOre.getValue(), filterOraFineMin.getValue()));
+
+        lanciaCercaService(
+                filterAulaSearch.getText(),
+                filterPrenotazioneScegliDocente.getText(),
+                null,                                              // tipoAttivita: nel filtro non c'è un campo
+                filterPrenotazioneDenominazioneAttivita.getText(),
+                dataOraInizioParsed,
+                dataOraFineParsed,
+                model, docenteModel, aulaModel,
+                null); 
+    });
         
     }
 }

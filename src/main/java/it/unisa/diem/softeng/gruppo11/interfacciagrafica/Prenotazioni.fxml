@@ -21,7 +21,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<HBox spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
+<HBox spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
                          <padding>
                             <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                          </padding>
@@ -379,7 +379,7 @@
                                <children>
             <HBox prefHeight="59.0" prefWidth="932.0">
                <children>
-                                        <VBox prefHeight="67.0" prefWidth="165.0" spacing="2.0">
+                                        <VBox prefHeight="59.0" prefWidth="289.0" spacing="2.0">
                                            <children>
                                               <Label text="Elenco Prenotazioni" textFill="#1A1A1A">
                                                  <font>
@@ -393,20 +393,20 @@
                                               </Label>
                                            </children>
                                         </VBox>
-                  <Region prefHeight="59.0" prefWidth="589.0" />
-                  <HBox alignment="CENTER" prefHeight="45.0" prefWidth="200.0">
+                  <Region prefHeight="59.0" prefWidth="459.0" />
+                  <HBox alignment="CENTER_RIGHT" prefHeight="59.0" prefWidth="294.0">
                      <children>
                                               <Button fx:id="resetSearchButton" alignment="CENTER_RIGHT" mnemonicParsing="false" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Reset" textFill="WHITE">
                            <font>
                               <Font name="Segoe UI Bold" size="13.0" />
                            </font>
                         </Button>
-                        <Button fx:id="cercaButton" alignment="CENTER_RIGHT" mnemonicParsing="false" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Cerca" textFill="WHITE">
+                        <Button fx:id="cercaButton" alignment="CENTER_RIGHT" mnemonicParsing="false" prefWidth="52.0" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Cerca" textFill="WHITE" HBox.hgrow="ALWAYS">
                            <font>
                               <Font name="Segoe UI Bold" size="13.0" />
                            </font>
                            <HBox.margin>
-                              <Insets left="10.0" />
+                              <Insets left="10.0" right="20.0" />
                            </HBox.margin>
                         </Button>
                      </children>
@@ -415,15 +415,20 @@
             </HBox>
                                   <HBox spacing="10.0">
                                      <children>
-                                        <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                        <VBox prefHeight="75.0" prefWidth="194.0" spacing="3.0" HBox.hgrow="ALWAYS">
                                            <children>
                                               <Label text="Aula" />
                                               <TextField fx:id="filterAulaSearch" promptText="Aula" />
                                            </children>
                                         </VBox>
-                                        <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                        <VBox prefHeight="29.0" prefWidth="423.0" spacing="10.0" HBox.hgrow="ALWAYS">
    <children>
-      <Label text="Fascia Oraria" />
+                        <HBox prefHeight="0.0" prefWidth="423.0" spacing="20.0">
+                           <children>
+                              <Label text="Data" />
+                              <DatePicker fx:id="filterDataSelector" />
+                           </children>
+                        </HBox>
                         <HBox prefHeight="3.0" prefWidth="423.0">
                            <children>
             <HBox alignment="CENTER_LEFT" prefHeight="26.0" prefWidth="203.0" spacing="5.0">
@@ -449,13 +454,13 @@
                                         <VBox spacing="3.0" HBox.hgrow="ALWAYS">
                                            <children>
                                               <Label text="Docente" />
-                                              <TextField promptText="Docente" />
+                                              <TextField fx:id="filterPrenotazioneScegliDocente" promptText="Inserisci email" />
                                            </children>
                                         </VBox>
                                         <VBox spacing="3.0" HBox.hgrow="ALWAYS">
                                            <children>
                                               <Label text="Attività" />
-                                              <TextField promptText="Attività" />
+                                              <TextField fx:id="filterPrenotazioneDenominazioneAttivita" promptText="Attività" />
                                            </children>
                                         </VBox>
                                      </children>
