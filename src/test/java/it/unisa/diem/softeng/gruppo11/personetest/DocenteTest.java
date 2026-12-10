@@ -26,7 +26,7 @@ public class DocenteTest {
     @Test
     public void testCostruttoreEGetter() {
         assertEquals("Paolo", docente.getNome());
-        assertEquals("Bianchi", docente.getCognome());
+        assertEquals("Bruno", docente.getCognome());
         assertEquals("p.bruno@unisa.it", docente.getEmail());
         assertEquals("DIEM", docente.getDipartimento());
         assertNotNull(docente.getCorsiSostenuti());
@@ -88,6 +88,6 @@ public class DocenteTest {
             docente.setEmail("nuova.email@unisa.it");
         });
         // Verifica che l'email originale non sia stata alterata
-        assertEquals("p.bianchi@unisa.it", docente.getEmail());
+        assertEquals("p.bruno@unisa.it", docente.getEmail());
     }
 }
