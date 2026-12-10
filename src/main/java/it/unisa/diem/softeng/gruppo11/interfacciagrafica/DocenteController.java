@@ -72,14 +72,30 @@ public class DocenteController implements Initializable {
         emailClm.setCellValueFactory(new PropertyValueFactory<>("email"));
         dipartimentoClm.setCellValueFactory(new PropertyValueFactory<>("dipartimento"));
         //----------//
-        azioniClm.setCellFactory(col -> new TableCell<Docente, Void>() {   // con Java 8 il diamond <> non è ammesso qui
+        azioniClm.setCellFactory(col -> new TableCell<Docente, Void>() {
             private final Button modificaBtn = new Button("Modifica");
             private final Button eliminaBtn = new Button("Elimina");
-            private final HBox box = new HBox(8, modificaBtn, eliminaBtn);
+            private final Button infoBtn = new Button("ⓘ");
+            private final HBox box = new HBox(8, infoBtn, modificaBtn, eliminaBtn);
 
             {   // inizializzatore: eseguito una volta per cella
+                infoBtn.setTooltip(new Tooltip("Mostra i dati e i corsi del docente"));
                 box.setAlignment(Pos.CENTER);
                 modificaBtn.setOnAction(e -> apriDialogModifica(getTableView().getItems().get(getIndex())));
+                
+                infoBtn.setOnAction(e -> {
+                    Docente d = getTableView().getItems().get(getIndex());
+
+                    List<String> elencoCorsi = d.getCorsiSostenuti();
+                    String corsi = (elencoCorsi == null || elencoCorsi.isEmpty()) ? "Nessun corso" : String.join(", ", elencoCorsi);
+
+                    AlertHelper.mostra(Alert.AlertType.INFORMATION, "Informazioni Docente",
+                            d.getNome() + " " + d.getCognome(),
+                            "Email: " + d.getEmail()
+                            + "\nDipartimento: " + d.getDipartimento()
+                            + "\nCorsi: " + corsi);
+                });
+                
                 eliminaBtn.setOnAction(e -> {
                     ///Ottiene il docente selezionato
                     Docente d = getTableView().getItems().get(getIndex());
