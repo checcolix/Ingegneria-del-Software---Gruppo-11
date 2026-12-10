@@ -206,10 +206,18 @@ public class PrenotazioneController implements Initializable {
         configuraBindingInserisci();
         initTabella();
         
-        newCorsi.setOnShowing(e -> {
+        newPrenotazioneScegliDocente.setOnAction(e -> {
             Docente docente = newPrenotazioneScegliDocente.getValue();
-            List<String> corsi = docente.getCorsiSostenuti(); // usa il tipo corretto al posto di String se è una classe Corso
-            newCorsi.setItems(corsi != null ? FXCollections.observableArrayList(corsi) : FXCollections.observableArrayList());
+            newCorsi.setValue(null);
+
+            if (docente != null && docente.getCorsiSostenuti() != null) {
+                List<String> corsi = docente.getCorsiSostenuti();
+                System.out.println("Corsi trovati per " + docente + ": " + corsi.size());
+                newCorsi.setItems(FXCollections.observableArrayList(corsi));
+            } else {
+                System.out.println("Docente nullo o lista corsi null");
+                newCorsi.setItems(FXCollections.observableArrayList());
+            }
         });
         newPrenotazioneInserisci.setOnAction(e -> {
     

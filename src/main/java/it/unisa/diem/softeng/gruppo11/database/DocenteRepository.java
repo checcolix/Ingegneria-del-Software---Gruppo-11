@@ -82,6 +82,7 @@ public class DocenteRepository implements Repository<Docente>{
 
                 // 3. Converte l'array in List e popola il nuovo ArrayList
                 ArrayList<String> corsiSostenuti = new ArrayList<>(Arrays.asList(arrayCorsi));
+                
                 Docente d = new Docente(
                     rs.getString("nome"),
                     rs.getString("cognome"),

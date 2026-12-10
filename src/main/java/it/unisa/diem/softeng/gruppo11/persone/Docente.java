@@ -55,7 +55,7 @@ public class Docente extends Persona{
     public Docente(String nome, String cognome, String email, String dipartimento, ArrayList corsiSostenuti){
         super(nome, cognome, email);
         this.dipartimento = dipartimento;
-        this.corsiSostenuti = new ArrayList<>();
+        this.corsiSostenuti = corsiSostenuti;
     }
  
 //    --------Getter & Setter---------
