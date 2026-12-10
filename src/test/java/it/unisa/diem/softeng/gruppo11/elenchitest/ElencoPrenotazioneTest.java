@@ -76,20 +76,27 @@ public class ElencoPrenotazioneTest {
     }
 
     @Test
+    public void testGetAuleLibereConRepositoryNonPrenotazioneRepository() throws DatabaseException {
+        List<LocalDateTime[]> occorrenze = new ArrayList<>();
+        occorrenze.add(new LocalDateTime[]{inizio, fine});
+        assertNull(elenco.getAuleLibere(occorrenze));
+    }
+
+    @Test
     public void testCercaInoltraFiltri() throws DatabaseException {
         repo.risultatoFiltro = Collections.singletonList(pren1);
-        TipoAttivita tipo = TipoAttivita.values()[0];
+        String tipoStr = TipoAttivita.values()[0].toString();
 
-        List<Prenotazione> trovate = elenco.cerca(aula1, docente1, tipo, "IS", inizio, fine, "RIC-1");
+        List<Prenotazione> trovate = elenco.cerca("A1", "p.bruno@unisa.it", tipoStr, "IS", inizio, fine, "RIC-1");
 
         assertEquals(1, trovate.size());
         assertEquals("P1", trovate.get(0).getId());
         assertArrayEquals(
-                new String[]{"aula", "docente", "tipoAttivita", "denominazione", "dataOraInizio", "dataOraFine", "id_ricorrenza"},
+                new String[]{"aula_codice", "docente_email", "tipo_attivita", "denominazione_attivita", "data_ora_inizio", "data_ora_fine", "id_ricorrenza"},
                 repo.ultimiFiltri
         );
         assertArrayEquals(
-                new String[]{"A1", "p.bruno@unisa.it", tipo.toString(), "IS", inizio.toString(), fine.toString(), "RIC-1"},
+                new String[]{"A1", "p.bruno@unisa.it", tipoStr, "IS", inizio.toString(), fine.toString(), "RIC-1"},
                 repo.ultimiValori
         );
     }
@@ -134,6 +141,24 @@ public class ElencoPrenotazioneTest {
                 inizio.plusMinutes(30), fine.plusMinutes(30), "TOK-2", "RIC-3"
         );
         repo.archivio.put(conflittoAula.getId(), conflittoAula);
+
+        assertFalse(elenco.modificaPrenotazione(
+                pren1, aula1, docente1, TipoAttivita.values()[0], "IS", inizio, fine, "TOK-MOD"
+        ));
+        assertEquals(0, repo.aggiornati.size());
+    }
+
+    @Test
+    public void testModificaPrenotazioneRifiutaSovrapposizioneDocente() throws DatabaseException {
+        elenco.aggiungi(pren1);
+        repo.archivio.put(pren1.getId(), pren1);
+
+        // Stesso docente1 su aula2 in fascia sovrapposta -> false
+        Prenotazione conflittoDocente = new Prenotazione(
+                "P-DOC", aula2, docente1, TipoAttivita.values()[0], "Altra Lezione",
+                inizio.plusMinutes(15), fine.plusMinutes(15), "TOK-2", "RIC-4"
+        );
+        repo.archivio.put(conflittoDocente.getId(), conflittoDocente);
 
         assertFalse(elenco.modificaPrenotazione(
                 pren1, aula1, docente1, TipoAttivita.values()[0], "IS", inizio, fine, "TOK-MOD"
@@ -190,23 +215,5 @@ public class ElencoPrenotazioneTest {
             this.ultimiValori = valori;
             return risultatoFiltro;
         }
-    }
-    
-    @Test
-    public void testModificaPrenotazioneRifiutaSovrapposizioneDocente() throws DatabaseException {
-        elenco.aggiungi(pren1);
-        repo.archivio.put(pren1.getId(), pren1);
-
-        // Stesso docente1 su aula2 in fascia sovrapposta -> false
-        Prenotazione conflittoDocente = new Prenotazione(
-                "P-DOC", aula2, docente1, TipoAttivita.values()[0], "Altra Lezione",
-                inizio.plusMinutes(15), fine.plusMinutes(15), "TOK-2", "RIC-4"
-        );
-        repo.archivio.put(conflittoDocente.getId(), conflittoDocente);
-
-        assertFalse(elenco.modificaPrenotazione(
-                pren1, aula1, docente1, TipoAttivita.values()[0], "IS", inizio, fine, "TOK-MOD"
-        ));
-        assertEquals(0, repo.aggiornati.size());
     }
 }
