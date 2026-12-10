@@ -142,7 +142,7 @@
                                                        <children>
                                     <HBox alignment="CENTER_LEFT" prefHeight="0.0" prefWidth="218.0">
                                        <children>
-                                                                <RadioButton fx:id="newPrenotazioneScegliCorsi" mnemonicParsing="false" selected="true" text="Scegli tra i corsi">
+                                                                <RadioButton fx:id="newPrenotazioneScegliCorsi" mnemonicParsing="false" text="Scegli tra i corsi">
                                              <toggleGroup>
                                                                         <ToggleGroup fx:id="denominazione" />
                                              </toggleGroup>
@@ -154,7 +154,7 @@
                                           </ComboBox>
                                        </children>
                                     </HBox>
-                                                          <RadioButton fx:id="newPrenotazioneTestoLibero" mnemonicParsing="false" text="Testo libero" toggleGroup="$denominazione" />
+                                                          <RadioButton fx:id="newPrenotazioneTestoLibero" mnemonicParsing="false" selected="true" text="Testo libero" toggleGroup="$denominazione" />
                                                           <TextField fx:id="newPrenotazioneDenominazioneAttivita" promptText="Denominazione Attività" />
                                                        </children>
                                                     </VBox>
