@@ -62,7 +62,7 @@
                                                     </VBox>
                                                  </children>
                                               </HBox>
-                                              <HBox spacing="10.0">
+                                              <HBox alignment="CENTER" spacing="10.0">
                                                  <children>
                                                     <VBox spacing="3.0" HBox.hgrow="ALWAYS">
                                                        <children>
@@ -88,6 +88,11 @@
                                                           </HBox>
                                                        </children>
                                                     </VBox>
+                              <Button fx:id="cercaAuleDisponibiliBtn" alignment="CENTER" contentDisplay="BOTTOM" mnemonicParsing="false" prefHeight="30.0" prefWidth="54.0" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Cerca" textFill="WHITE">
+                                 <font>
+                                    <Font name="Segoe UI Bold" size="13.0" />
+                                 </font>
+                              </Button>
                                                  </children>
                                               </HBox>
                                            </children>

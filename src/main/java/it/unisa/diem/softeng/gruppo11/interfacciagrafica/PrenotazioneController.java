@@ -24,6 +24,7 @@ import javafx.beans.binding.*;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.*;
@@ -41,7 +42,9 @@ public class PrenotazioneController implements Initializable {
     private AulaModel aulaModel;
     private PrenotazioneModel model;
     private Operatore operatorePrenotante;
-
+    
+    @FXML
+    private Button cercaAuleDisponibiliBtn;
     @FXML
     private DatePicker cercaDataDisponibili;
     @FXML
@@ -261,6 +264,55 @@ public class PrenotazioneController implements Initializable {
             model, docenteModel, aulaModel,
             null);
         });
+        
+        cercaAuleDisponibiliBtn.setOnAction(e->{
+            List<Aula> auleLibere = null;
+            LocalDate data = cercaDataDisponibili.getValue();
+            LocalDateTime dataInizio = LocalDateTime.of(data, LocalTime.of(cercaOraInizioDisponibileOre.getValue(),cercaOraInizioDisponibileMin.getValue()));
+            LocalDateTime dataFine = LocalDateTime.of(data, LocalTime.of(cercaOraFineDisponibileOre.getValue(),cercaOraFineDisponibileMin.getValue()));
+            List<LocalDateTime[]> intervallo = new ArrayList();
+            intervallo.add(new LocalDateTime[]{dataInizio,dataFine});
+            try {
+                auleLibere = model.getElenco().getAuleLibere(intervallo);
+            } catch (DatabaseException ex) {
+                Logger.getLogger(PrenotazioneController.class.getName()).log(Level.SEVERE, null, ex);
+            }
+            
+            TableView<Aula> tabellaAule = new TableView<>();
+            tabellaAule.setItems(FXCollections.observableArrayList(auleLibere));
+            tabellaAule.setPlaceholder(new Label("Nessuna aula disponibile"));
+
+            TableColumn<Aula, String> nomeClm = new TableColumn<>("Nome");
+            nomeClm.setCellValueFactory(new PropertyValueFactory<>("nome"));
+            TableColumn<Aula, String> codiceClm = new TableColumn<>("Codice");
+            codiceClm.setCellValueFactory(new PropertyValueFactory<>("codice"));
+            TableColumn<Aula, String> edificioClm = new TableColumn<>("Edificio");
+            edificioClm.setCellValueFactory(new PropertyValueFactory<>("edificio"));
+            TableColumn<Aula, Integer> pianoClm = new TableColumn<>("Piano");
+            pianoClm.setCellValueFactory(new PropertyValueFactory<>("piano"));
+            TableColumn<Aula, Integer> capienzaClm = new TableColumn<>("Capienza");
+            capienzaClm.setCellValueFactory(new PropertyValueFactory<>("capienza"));
+            TableColumn<Aula, String> elettrificataClm = new TableColumn<>("Elettrificata");
+            elettrificataClm.setCellValueFactory(r ->
+                    new javafx.beans.property.SimpleStringProperty(r.getValue().isElettrificata() ? "Sì" : "No"));
+
+            tabellaAule.getColumns().addAll(nomeClm, codiceClm, edificioClm, pianoClm, capienzaClm, elettrificataClm);
+            tabellaAule.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+
+            HBox hb = new HBox(tabellaAule);
+            HBox.setHgrow(tabellaAule, Priority.ALWAYS);
+            hb.setPrefSize(600, 300);
+
+            Dialog<ButtonType> dialog = new Dialog<>();
+            dialog.initOwner(cercaAuleDisponibiliBtn.getScene().getWindow());
+            dialog.setTitle("Aule disponibili");
+            dialog.setHeaderText("Aule libere il " + data.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                    + " dalle " + dataInizio.toLocalTime() + " alle " + dataFine.toLocalTime());
+            dialog.getDialogPane().setContent(hb);
+            dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+            dialog.showAndWait();
+        });
+        
         newPrenotazioneInserisci.setOnAction(e -> {
             Aula aula = newPrenotazioneScegliAula.getValue();
             Docente docente = newPrenotazioneScegliDocente.getValue();
