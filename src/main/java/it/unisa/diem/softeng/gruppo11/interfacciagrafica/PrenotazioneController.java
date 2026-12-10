@@ -252,20 +252,21 @@ public class PrenotazioneController implements Initializable {
             Docente docente = newPrenotazioneScegliDocente.getValue();
             TipoAttivita attivita = newPrenotazioneScegliAttivita.getValue();
             String denominazioneAttivita = null;
-            if(newPrenotazioneScegliCorsi.isSelected()) denominazioneAttivita = newCorsi.getValue();
-            if(newPrenotazioneTestoLibero.isSelected()) denominazioneAttivita = newPrenotazioneDenominazioneAttivita.getText();
+            if (newPrenotazioneScegliCorsi.isSelected()) denominazioneAttivita = newCorsi.getValue();
+            if (newPrenotazioneTestoLibero.isSelected()) denominazioneAttivita = newPrenotazioneDenominazioneAttivita.getText();
             LocalDate data = newPrenotazioneData.getValue();
             LocalDateTime dataInizio = LocalDateTime.of(data,
                     LocalTime.of(newPrenotazioneOraInizioOre.getValue(), newPrenotazioneOraInizioMin.getValue()));
             LocalDateTime dataFine = LocalDateTime.of(data,
                     LocalTime.of(newPrenotazioneOraFineOre.getValue(), newPrenotazioneOraFineMin.getValue()));
+
             boolean ricorrenza = newPrenotazioneSiRicorrenza.isSelected();
-            if(NewPrenotazioneNoRicorrenza.isSelected()) ricorrenza = false;
-            if(newPrenotazioneSiRicorrenza.isSelected()) ricorrenza = true;
             LocalDate dataFineRicorrenza = newPrenotazioneTermineRicorrenza.getValue();
-            
-            Map<DayOfWeek, List<LocalTime>> orariRicorrenzaMap = new HashMap<>();
+
+            boolean inserimentoRiuscito = false; // Flag per resettare solo se non ci sono errori DB
+
             if (ricorrenza) {
+                Map<DayOfWeek, List<LocalTime>> orariRicorrenzaMap = new HashMap<>();
                 List<RadioButton> rbList = Arrays.asList(rbLunedi, rbMartedi, rbMercoledi, rbGiovedi, rbVenerdi, rbSabato, rbDomenica);
                 List<Spinner<Integer>> dalleOre = Arrays.asList(spDalleOreLunedi, spDalleOreMartedi, spDalleOreMercoledi, spDalleOreGiovedi, spDalleOreVenerdi, spDalleOreSabato, spDalleOreDomenica);
                 List<Spinner<Integer>> dalleMin = Arrays.asList(spDalleMinLunedi, spDalleMinMartedi, spDalleMinMercoledi, spDalleMinGiovedi, spDalleMinVenerdi, spDalleMinSabato, spDalleMinDomenica);
@@ -274,38 +275,42 @@ public class PrenotazioneController implements Initializable {
 
                 for (int i = 0; i < 7; i++) {
                     if (rbList.get(i).isSelected()) {
-                        orariRicorrenzaMap.put(DayOfWeek.of(i + 1), Arrays.asList( LocalTime.of(dalleOre.get(i).getValue(), dalleMin.get(i).getValue()), LocalTime.of(alleOre.get(i).getValue(), alleMin.get(i).getValue())));
+                        orariRicorrenzaMap.put(DayOfWeek.of(i + 1), Arrays.asList(
+                                LocalTime.of(dalleOre.get(i).getValue(), dalleMin.get(i).getValue()),
+                                LocalTime.of(alleOre.get(i).getValue(), alleMin.get(i).getValue())));
                     }
                 }
-                // _> inserimento ripetuto stesso idRicorrenza
+
                 String idRicorrenza = UUID.randomUUID().toString();
                 try {
-                    //Adesso riscorro la mappa e scorro giorno per giorno e effettuo gli inserimenti ripetuti
                     for (Map.Entry<DayOfWeek, List<LocalTime>> en : orariRicorrenzaMap.entrySet()) {
                         LocalTime oraInizio = en.getValue().get(0);
                         LocalTime oraFine = en.getValue().get(1);
-
-                        // prima occorrenza di quel giorno a partire dalla data scelta
                         LocalDate corrente = data.with(TemporalAdjusters.nextOrSame(en.getKey()));
 
                         while (!corrente.isAfter(dataFineRicorrenza)) {
-                            Prenotazione p = new Prenotazione(UUID.randomUUID().toString(),aula,docente,attivita,denominazioneAttivita,LocalDateTime.of(corrente, oraInizio),LocalDateTime.of(corrente, oraFine),operatorePrenotante.getTokenAccount(),idRicorrenza);
+                            Prenotazione p = new Prenotazione(UUID.randomUUID().toString(), aula, docente, attivita, denominazioneAttivita, LocalDateTime.of(corrente, oraInizio), LocalDateTime.of(corrente, oraFine), operatorePrenotante.getTokenAccount(), idRicorrenza);
                             model.aggiungi(p);
                             corrente = corrente.plusWeeks(1);
                         }
                     }
+                    inserimentoRiuscito = true;
                 } catch (DatabaseException ex) {
                     Logger.getLogger(PrenotazioneController.class.getName()).log(Level.SEVERE, null, ex);
                 }
-                
-            }else{
+            } else {
                 try {
-                    model.aggiungi(new Prenotazione(UUID.randomUUID().toString(),aula,docente,attivita,denominazioneAttivita,dataInizio,dataFine,operatorePrenotante.getTokenAccount(),null));
+                    model.aggiungi(new Prenotazione(UUID.randomUUID().toString(), aula, docente, attivita, denominazioneAttivita, dataInizio, dataFine, operatorePrenotante.getTokenAccount(), null));
+                    inserimentoRiuscito = true;
                 } catch (DatabaseException ex) {
                     Logger.getLogger(PrenotazioneController.class.getName()).log(Level.SEVERE, null, ex);
                 }
             }
-            
+
+            // Reset dei campi solo se l'operazione sul DB è andata a buon fine
+            if (inserimentoRiuscito) {
+                resetCampiPrenotazione();
+            }
         });
         
         newPrenotazioneScegliAula.setOnShowing(e -> {
@@ -640,4 +645,43 @@ public class PrenotazioneController implements Initializable {
     
         
     }
+    private void resetCampiPrenotazione() {
+    // 1. ComboBox / ChoiceBox
+    newPrenotazioneScegliAula.getSelectionModel().clearSelection(); // oppure .setValue(null)
+    newPrenotazioneScegliDocente.getSelectionModel().clearSelection();
+    newPrenotazioneScegliAttivita.getSelectionModel().clearSelection();
+    newCorsi.getSelectionModel().clearSelection();
+
+    // 2. Campi di testo e DatePicker
+    newPrenotazioneDenominazioneAttivita.clear();
+    newPrenotazioneData.setValue(null); // oppure LocalDate.now() se preferisci la data odierna
+    newPrenotazioneTermineRicorrenza.setValue(null);
+
+    // 3. RadioButton / CheckBox principali
+    newPrenotazioneScegliCorsi.setSelected(false); // o imposta quello di default a true
+    newPrenotazioneTestoLibero.setSelected(false);
+    newPrenotazioneSiRicorrenza.setSelected(false);
+    NewPrenotazioneNoRicorrenza.setSelected(true); // imposta "No" come default
+
+    // 4. Spinner orario singolo (imposta i valori di default, es. 8:00 - 9:00)
+    newPrenotazioneOraInizioOre.getValueFactory().setValue(8);
+    newPrenotazioneOraInizioMin.getValueFactory().setValue(0);
+    newPrenotazioneOraFineOre.getValueFactory().setValue(9);
+    newPrenotazioneOraFineMin.getValueFactory().setValue(0);
+
+    // 5. Controlli della ricorrenza settimanale
+    List<RadioButton> rbList = Arrays.asList(rbLunedi, rbMartedi, rbMercoledi, rbGiovedi, rbVenerdi, rbSabato, rbDomenica);
+    List<Spinner<Integer>> dalleOre = Arrays.asList(spDalleOreLunedi, spDalleOreMartedi, spDalleOreMercoledi, spDalleOreGiovedi, spDalleOreVenerdi, spDalleOreSabato, spDalleOreDomenica);
+    List<Spinner<Integer>> dalleMin = Arrays.asList(spDalleMinLunedi, spDalleMinMartedi, spDalleMinMercoledi, spDalleMinGiovedi, spDalleMinVenerdi, spDalleMinSabato, spDalleMinDomenica);
+    List<Spinner<Integer>> alleOre = Arrays.asList(spAlleOreLunedi, spAlleOreMartedi, spAlleOreMercoledi, spAlleOreGiovedi, spAlleOreVenerdi, spAlleOreSabato, spAlleOreDomenica);
+    List<Spinner<Integer>> alleMin = Arrays.asList(spAlleMinLunedi, spAlleMinMartedi, spAlleMinMercoledi, spAlleMinGiovedi, spAlleMinVenerdi, spAlleMinSabato, spAlleMinDomenica);
+
+    for (int i = 0; i < 7; i++) {
+        rbList.get(i).setSelected(false);
+        dalleOre.get(i).getValueFactory().setValue(8);
+        dalleMin.get(i).getValueFactory().setValue(0);
+        alleOre.get(i).getValueFactory().setValue(9);
+        alleMin.get(i).getValueFactory().setValue(0);
+    }
+}
 }
