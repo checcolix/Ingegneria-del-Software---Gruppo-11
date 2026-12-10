@@ -393,16 +393,16 @@
                                               </Label>
                                            </children>
                                         </VBox>
-                  <Region prefHeight="59.0" prefWidth="459.0" />
-                  <HBox alignment="CENTER_RIGHT" prefHeight="59.0" prefWidth="294.0">
+                  <Region HBox.hgrow="ALWAYS" prefHeight="59.0" />
+                  <HBox alignment="CENTER" prefHeight="59.0" minWidth="-Infinity">
                      <children>
-                                              <Button fx:id="resetSearchButton" alignment="CENTER_RIGHT" mnemonicParsing="false" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Reset" textFill="WHITE">
+                                              <Button fx:id="resetSearchButton" alignment="CENTER_RIGHT" mnemonicParsing="false" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Reset" textAlignment="CENTER" textFill="WHITE">
                            <font>
                               <Font name="Segoe UI Bold" size="13.0" />
                            </font>
                         </Button>
-                        <Button fx:id="cercaButton" alignment="CENTER_RIGHT" mnemonicParsing="false" prefWidth="52.0" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Cerca" textFill="WHITE" HBox.hgrow="ALWAYS">
-                           <font>
+                            <Button fx:id="cercaButton" alignment="CENTER_RIGHT" contentDisplay="CENTER" minWidth="-Infinity" mnemonicParsing="false" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Cerca" textAlignment="CENTER" textFill="WHITE">
+                        <font>
                               <Font name="Segoe UI Bold" size="13.0" />
                            </font>
                            <HBox.margin>

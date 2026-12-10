@@ -541,7 +541,7 @@ public class PrenotazioneController implements Initializable {
             filterAulaSearch.clear();
             filterPrenotazioneDenominazioneAttivita.clear();
             filterPrenotazioneScegliDocente.clear();
-            filterDataSelector.getEditor().clear();
+            filterDataSelector.setValue(null);
             filterOraInizioOre.getValueFactory().setValue(8);
             filterOraInizioMin.getValueFactory().setValue(0);
             filterOraFineOre.getValueFactory().setValue(18);
