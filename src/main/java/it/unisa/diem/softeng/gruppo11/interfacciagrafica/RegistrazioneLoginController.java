@@ -169,7 +169,7 @@ public class RegistrazioneLoginController implements Initializable {
         HomeController homeController = loader.getController();
         homeController.initModel(aulaModel, docenteModel, prenotazioneModel,model,op);
 
-        Stage stage = (Stage) loginBtn.getScene().getWindow();
+        stage.setMaximized(true);         // Apre la finestra in modalità fullscreen
         stage.getScene().setRoot(root); // mantiene dimensioni
         stage.setTitle("Home");
     } catch (IOException ex) {
