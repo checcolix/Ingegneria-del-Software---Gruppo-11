@@ -25,6 +25,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TextField;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -55,6 +56,8 @@ public class HomeController implements Initializable{
     
     @FXML private Label orarioCorrente;
     private Timeline orologio;
+    @FXML
+    private ImageView iconaOperatore;
     
     
     /**
@@ -100,6 +103,10 @@ public class HomeController implements Initializable{
         });
         
         logoutButton.setOnAction(a -> logout());
+        
+        iconaOperatore.setOnMouseClicked(e->{
+            AlertHelper.mostra(Alert.AlertType.INFORMATION, "Informazioni Operatore", "Nome: " + operatoreSessione.getNome() + "\nCognome: " + operatoreSessione.getCognome(), "Email: " + operatoreSessione.getEmail());        
+        });
     }
     
     private void logout() {
