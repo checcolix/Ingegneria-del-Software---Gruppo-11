@@ -21,7 +21,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<HBox spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
+<HBox spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
                          <padding>
                             <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                          </padding>
@@ -417,7 +417,7 @@
                                      <children>
                                         <VBox prefHeight="75.0" prefWidth="194.0" spacing="3.0" HBox.hgrow="ALWAYS">
                                            <children>
-                                              <Label text="Aula" />
+                                              <Label text="Codice Aula" />
                                               <TextField fx:id="filterAulaSearch" promptText="Aula" />
                                            </children>
                                         </VBox>
@@ -453,7 +453,7 @@
 </VBox>
                                         <VBox spacing="3.0" HBox.hgrow="ALWAYS">
                                            <children>
-                                              <Label text="Docente" />
+                                              <Label text="Email Docente" />
                                               <TextField fx:id="filterPrenotazioneScegliDocente" promptText="Inserisci email" />
                                            </children>
                                         </VBox>

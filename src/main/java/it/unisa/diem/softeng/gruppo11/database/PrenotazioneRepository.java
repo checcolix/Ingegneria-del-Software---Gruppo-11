@@ -204,19 +204,20 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
 
         if (filtro != null && valore != null) {
             for (int i = 0; i < filtro.length; i++) {
-                if (filtro[i] == null || valore[i] == null || valore[i].isEmpty()) continue;
+                if (filtro[i] != null && valore[i] != null && !valore[i].trim().isEmpty()) {
+                    String campo = filtro[i].trim();
+                    String val = valore[i].trim();
 
-                if (filtro[i].equals("dataDa")) {            // prenotazioni che finiscono dopo questo istante
-                    sql.append(" AND data_ora_fine > ?");
-                    parametri.add(Timestamp.valueOf(LocalDateTime.parse(valore[i])));
-                } else if (filtro[i].equals("dataA")) {      // prenotazioni che iniziano prima di questo istante
-                    sql.append(" AND data_ora_inizio < ?");
-                    parametri.add(Timestamp.valueOf(LocalDateTime.parse(valore[i])));
-                } else {
-                    // camelCase -> snake_case (aulaCodice -> aula_codice) e confronto come testo
-                    String colonna = filtro[i].replaceAll("([A-Z])", "_$1").toLowerCase();
-                    sql.append(" AND ").append(colonna).append("::text ILIKE ?");
-                    parametri.add("%" + valore[i] + "%");
+                    if (campo.equals("data_ora_inizio")) {
+                        sql.append(" AND data_ora_inizio >= ?");
+                        parametri.add(Timestamp.valueOf(LocalDateTime.parse(val)));
+                    } else if (campo.equals("data_ora_fine")) {
+                        sql.append(" AND data_ora_fine <= ?");
+                        parametri.add(Timestamp.valueOf(LocalDateTime.parse(val)));
+                    } else {
+                        sql.append(" AND ").append(campo).append(" ILIKE ?");
+                        parametri.add(val + "%");
+                    }
                 }
             }
         }
@@ -231,15 +232,12 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
 
                 try (ResultSet rs = stmt.executeQuery()) {
                     while (rs.next()) {
-                        // Recupera l'oggetto Aula associato tramite aula_codice
-                        String aula_codice = rs.getString("aula_codice");
-                        List<Aula> auleTrovate = this.aulaRepo.scaricaConFiltro(new String[]{"codice"}, new String[]{aula_codice});
+                        String aulaCodice = rs.getString("aula_codice");
+                        List<Aula> auleTrovate = this.aulaRepo.scaricaConFiltro(new String[]{"codice"}, new String[]{aulaCodice});
                         Aula aula = auleTrovate.isEmpty() ? null : auleTrovate.get(0);
 
-                        // Recupera l'oggetto Docente associato tramite docente_email
-                        String docente_email = rs.getString("docente_email");
-                        List<Docente> docentiTrovati = this.docenteRepo.scaricaConFiltro(
-                            new String[]{"email"}, new String[]{docente_email});
+                        String docenteEmail = rs.getString("docente_email");
+                        List<Docente> docentiTrovati = this.docenteRepo.scaricaConFiltro(new String[]{"email"}, new String[]{docenteEmail});
                         Docente docente = docentiTrovati.isEmpty() ? null : docentiTrovati.get(0);
 
                         Prenotazione prenotazione = new Prenotazione(

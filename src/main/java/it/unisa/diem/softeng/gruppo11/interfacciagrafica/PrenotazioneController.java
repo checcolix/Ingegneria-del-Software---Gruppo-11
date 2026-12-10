@@ -228,6 +228,25 @@ public class PrenotazioneController implements Initializable {
                 newCorsi.setItems(FXCollections.observableArrayList());
             }
         });
+        cercaButton.setOnAction(e->{
+            LocalDate data = filterDataSelector.getValue();
+
+            LocalDateTime dataOraInizioParsed = (data == null) ? null
+                    : LocalDateTime.of(data, LocalTime.of(filterOraInizioOre.getValue(), filterOraInizioMin.getValue()));
+            LocalDateTime dataOraFineParsed = (data == null) ? null
+                    : LocalDateTime.of(data, LocalTime.of(filterOraFineOre.getValue(), filterOraFineMin.getValue()));
+
+            lanciaCercaService(
+                    filterAulaSearch.getText(),
+                    filterPrenotazioneScegliDocente.getText(),
+                    filterPrenotazioneDenominazioneAttivita.getText(),
+                    null,                                              // tipoAttivita: nel filtro non c'è un campo
+                    
+                    dataOraInizioParsed,
+                    dataOraFineParsed,
+                    model, docenteModel, aulaModel,
+                    null); 
+        });
         newPrenotazioneInserisci.setOnAction(e -> {
             Aula aula = newPrenotazioneScegliAula.getValue();
             Docente docente = newPrenotazioneScegliDocente.getValue();
@@ -574,7 +593,7 @@ public class PrenotazioneController implements Initializable {
         }
     }
 
-    public void lanciaCercaService(String aulaCodice, String docenteMail, TipoAttivita tipoAttivita, String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, PrenotazioneModel model, DocenteModel docenteModel, AulaModel aulaModel, String idRicorrenza ) {
+    public void lanciaCercaService(String aulaCodice, String docenteMail, String tipoAttivita, String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, PrenotazioneModel model, DocenteModel docenteModel, AulaModel aulaModel, String idRicorrenza ) {
         /** Interrompe l'eventuale ricerca precedente ancora 
              * in corso per evitare sovrapposizioni e duplicati nella tabella
         */
@@ -618,24 +637,7 @@ public class PrenotazioneController implements Initializable {
         .then("Scarica elenco completo")
         .otherwise("Cerca"));
     
-    cercaButton.setOnAction(e->{
-        LocalDate data = filterDataSelector.getValue();
-
-        LocalDateTime dataOraInizioParsed = (data == null) ? null
-                : LocalDateTime.of(data, LocalTime.of(filterOraInizioOre.getValue(), filterOraInizioMin.getValue()));
-        LocalDateTime dataOraFineParsed = (data == null) ? null
-                : LocalDateTime.of(data, LocalTime.of(filterOraFineOre.getValue(), filterOraFineMin.getValue()));
-
-        lanciaCercaService(
-                filterAulaSearch.getText(),
-                filterPrenotazioneScegliDocente.getText(),
-                null,                                              // tipoAttivita: nel filtro non c'è un campo
-                filterPrenotazioneDenominazioneAttivita.getText(),
-                dataOraInizioParsed,
-                dataOraFineParsed,
-                model, docenteModel, aulaModel,
-                null); 
-    });
+    
         
     }
 }

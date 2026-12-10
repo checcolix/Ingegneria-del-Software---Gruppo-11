@@ -22,7 +22,7 @@ import org.apache.commons.lang3.StringUtils;
 public class PrenotazioneCercaService extends Service<String>{
     private String aulaCodice;
     private String docenteMail;
-    private TipoAttivita tipoAttivita;
+    private String tipoAttivita;
     private String denominazione;
     private LocalDateTime dataOraInizio;
     private LocalDateTime dataOraFine;
@@ -31,7 +31,7 @@ public class PrenotazioneCercaService extends Service<String>{
     private AulaModel aulaModel;
     private String idRicorrenza;
 
-    public PrenotazioneCercaService(String aulaCodice, String docenteMail, TipoAttivita tipoAttivita, String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, PrenotazioneModel model, DocenteModel docenteModel, AulaModel aulaModel, String idRicorrenza ) {
+    public PrenotazioneCercaService(String aulaCodice, String docenteMail, String tipoAttivita, String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, PrenotazioneModel model, DocenteModel docenteModel, AulaModel aulaModel, String idRicorrenza ) {
         this.aulaCodice = aulaCodice;
         this.docenteMail = docenteMail;
         this.tipoAttivita = tipoAttivita;
@@ -53,37 +53,29 @@ public class PrenotazioneCercaService extends Service<String>{
             //sarebbe la run del thread
             protected String call() throws Exception {
                 List<Prenotazione> risultati;
-
-                //Svuoto la lista osservabile
-                Platform.runLater(() -> {
-                    if (!isCancelled()) model.getLista().clear();
-                });
-
                 if (StringUtils.isBlank(aulaCodice) && StringUtils.isBlank(docenteMail)
                         && tipoAttivita==null && StringUtils.isBlank(denominazione)
-                        && dataOraInizio == null && dataOraFine == null
-                        && StringUtils.isBlank(idRicorrenza)) {
+                        && dataOraInizio == null && dataOraFine == null) {
+                    //Svuoto la lista osservabile
+                    Platform.runLater(() -> {
+                        if (!isCancelled()){ model.getLista().clear();}
+                    });
                     //Campi vuoti -> scarica tutto
                     risultati = model.getElenco().getElementiTutti();
                 } else {
-                    Aula aula = null;
-                    Docente docente = null;
-                    boolean nessunRisultato = false;
+                    Platform.runLater(() -> {
+                        if (!isCancelled()) model.getLista().clear();
+                    });
 
-                    //Cerco l'aula solo se è stato scritto un codice
-                    if (!StringUtils.isBlank(aulaCodice)) {
-                        List<Aula> aule = aulaModel.getElenco().cerca(null, aulaCodice, null, null);
-                        if (aule.isEmpty()) nessunRisultato = true; else aula = aule.get(0);
-                    }
-                    //Cerco il docente solo se è stata scritta una mail
-                    if (!StringUtils.isBlank(docenteMail)) {
-                        List<Docente> docenti = docenteModel.getElenco().cerca(null, docenteMail, null);
-                        if (docenti.isEmpty()) nessunRisultato = true; else docente = docenti.get(0);
-                    }
-
-                    risultati = nessunRisultato
-                            ? new ArrayList<Prenotazione>()
-                            : model.getElenco().cerca(aula, docente, tipoAttivita, denominazione, dataOraInizio, dataOraFine, idRicorrenza);
+                    risultati = model.getElenco().cerca(
+                            aulaCodice,
+                            docenteMail,
+                            tipoAttivita,
+                            denominazione,
+                            dataOraInizio,
+                            dataOraFine,
+                            idRicorrenza
+                    );
                 }
                 //animazione
                 int n = risultati.size();
