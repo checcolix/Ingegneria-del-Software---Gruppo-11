@@ -24,7 +24,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<HBox prefHeight="479.0" prefWidth="1340.0" spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
+<HBox prefHeight="479.0" prefWidth="1340.0" spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
                          <padding>
                             <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                          </padding>
@@ -128,20 +128,20 @@
                                                     <RowConstraints vgrow="SOMETIMES" />
                                                     <RowConstraints vgrow="SOMETIMES" />
                                                     <RowConstraints vgrow="SOMETIMES" />
-                                                    <RowConstraints vgrow="SOMETIMES" />
                               <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                                    <RowConstraints vgrow="SOMETIMES" />
                                                  </rowConstraints>
                                                  <children>
-                                                    <Label text="Aula" />
-                                                    <ComboBox fx:id="newPrenotazioneScegliAula" maxWidth="1.7976931348623157E308" promptText="Scegli l'aula" GridPane.columnIndex="1" />
+                                                    <Label text="Aula" GridPane.rowIndex="8" />
+                                                    <ComboBox fx:id="newPrenotazioneScegliAula" maxWidth="1.7976931348623157E308" promptText="Scegli l'aula" GridPane.columnIndex="1" GridPane.rowIndex="8" />
 
-                                                          <Label text="Docente" GridPane.rowIndex="1" />
-                                                    <ComboBox fx:id="newPrenotazioneScegliDocente" maxWidth="1.7976931348623157E308" promptText="Scegli il docente responsabile" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                                          <Label text="Docente" />
+                                                    <ComboBox fx:id="newPrenotazioneScegliDocente" maxWidth="1.7976931348623157E308" promptText="Scegli il docente responsabile" GridPane.columnIndex="1" />
 
-                                                          <Label text="Tipo Attività" GridPane.rowIndex="2" />
+                                                          <Label text="Tipo Attività" GridPane.rowIndex="1" />
 
-                                                          <Label text="Attività" GridPane.rowIndex="3" GridPane.valignment="TOP" />
-                                                    <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                                                          <Label text="Attività" GridPane.rowIndex="2" GridPane.valignment="TOP" />
+                                                    <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
                                                        <children>
                                     <HBox alignment="CENTER_LEFT" prefHeight="0.0" prefWidth="218.0">
                                        <children>
@@ -162,15 +162,15 @@
                                                        </children>
                                                     </VBox>
 
-                                                          <Label text="Data" GridPane.rowIndex="4" />
-                                                    <HBox alignment="CENTER_LEFT" spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="4">
+                                                          <Label text="Data" GridPane.rowIndex="3" />
+                                                    <HBox alignment="CENTER_LEFT" spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
                                                        <children>
-                                                          <DatePicker fx:id="newPrenotazioneData" prefHeight="31.0" prefWidth="270.0" />
+                                                          <DatePicker fx:id="newPrenotazioneData" prefHeight="31.0" prefWidth="270.0" showWeekNumbers="false" />
                                                        </children>
                                                     </HBox>
 
-                                                  <Label text="Fascia oraria per prenotazione singola" wrapText="true" GridPane.rowIndex="5" GridPane.valignment="TOP" />
-                                                  <VBox fx:id="boxFasciaOrariaSingola" spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="5">
+                                                  <Label text="Fascia oraria per prenotazione singola" wrapText="true" GridPane.rowIndex="4" GridPane.valignment="TOP" />
+                                                  <VBox fx:id="boxFasciaOrariaSingola" spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="4">
                                                      <children>
                                                         <HBox alignment="CENTER_LEFT" spacing="5.0">
                                                            <children>
@@ -191,8 +191,8 @@
                                                      </children>
                                                   </VBox>
 
-                                                          <Label text="Ricorrenza" GridPane.rowIndex="6" />
-                                                    <HBox spacing="12.0" GridPane.columnIndex="1" GridPane.rowIndex="6">
+                                                          <Label text="Ricorrenza" GridPane.rowIndex="5" />
+                                                    <HBox spacing="12.0" GridPane.columnIndex="1" GridPane.rowIndex="5">
                                                        <children>
                                                           <RadioButton fx:id="NewPrenotazioneNoRicorrenza" mnemonicParsing="false" selected="true" text="No">
                                                                <toggleGroup>
@@ -202,11 +202,11 @@
                                                        </children>
                                                     </HBox>
 
-                                                          <Label text="Termine Ricorrenza" GridPane.rowIndex="7" />
-                                                    <DatePicker fx:id="newPrenotazioneTermineRicorrenza" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="7" />
-                              <ComboBox fx:id="newPrenotazioneScegliAttivita" maxWidth="1.7976931348623157E308" promptText="Scegli il tipo di attività" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                              <Label prefHeight="17.0" prefWidth="128.0" text="Ripetizione" GridPane.rowIndex="8" />
-                              <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="8">
+                                                          <Label fx:id="TermineRicorrenzaLabel" text="Termine Ricorrenza" GridPane.rowIndex="6" />
+                                                    <DatePicker fx:id="newPrenotazioneTermineRicorrenza" maxWidth="1.7976931348623157E308" showWeekNumbers="false" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                              <ComboBox fx:id="newPrenotazioneScegliAttivita" maxWidth="1.7976931348623157E308" promptText="Scegli il tipo di attività" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                              <Label fx:id="RipetizioneLabel" prefHeight="17.0" prefWidth="128.0" text="Ripetizione" GridPane.rowIndex="7" />
+                              <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="7">
                                  <children>
                                     <MenuButton fx:id="giornoRicorrenzaSelector" mnemonicParsing="false" text="Scegli giorni della settimana">
   <items>
@@ -416,56 +416,73 @@
                   </HBox>
                </children>
             </HBox>
-                                  <HBox spacing="10.0">
+                                  <HBox alignment="TOP_CENTER" spacing="10.0">
                                      <children>
-                                        <VBox prefHeight="75.0" prefWidth="194.0" spacing="3.0" HBox.hgrow="ALWAYS">
+                                        <VBox alignment="TOP_CENTER" prefHeight="62.0" prefWidth="248.0" spacing="3.0" HBox.hgrow="ALWAYS">
                                            <children>
                                               <Label text="Codice Aula" />
-                                              <TextField fx:id="filterAulaSearch" promptText="Aula" />
+                        <ComboBox fx:id="filterAulaSearch" promptText="Scegli Aula" />
                                            </children>
                                         </VBox>
-                                        <VBox prefHeight="29.0" prefWidth="423.0" spacing="10.0" HBox.hgrow="ALWAYS">
-   <children>
-                        <HBox prefHeight="0.0" prefWidth="423.0" spacing="20.0">
-                           <children>
-                              <Label text="Data" />
-                              <DatePicker fx:id="filterDataSelector" />
-                           </children>
-                        </HBox>
-                        <HBox prefHeight="3.0" prefWidth="423.0">
-                           <children>
-            <HBox alignment="CENTER_LEFT" prefHeight="26.0" prefWidth="203.0" spacing="5.0">
-               <children>
-                  <Label minWidth="38.0" text="Dalle" />
-                  <Spinner fx:id="filterOraInizioOre" editable="true" initialValue="8" max="23" min="0" prefWidth="65.0" />
-                  <Label text=":" />
-                  <Spinner fx:id="filterOraInizioMin" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="71.0" />
-               </children>
-            </HBox>
-            <HBox alignment="CENTER_LEFT" spacing="5.0">
-               <children>
-                  <Label minWidth="38.0" prefHeight="17.0" prefWidth="39.0" text="Alle" />
-                  <Spinner fx:id="filterOraFineOre" editable="true" initialValue="18" max="23" min="0" prefWidth="65.0" />
-                  <Label text=":" />
-                  <Spinner fx:id="filterOraFineMin" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
-               </children>
-            </HBox>
-                           </children>
-                        </HBox>
-   </children>
-</VBox>
-                                        <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                        <VBox alignment="TOP_CENTER" prefHeight="62.0" prefWidth="175.0" spacing="3.0" HBox.hgrow="ALWAYS">
                                            <children>
                                               <Label text="Email Docente" />
-                                              <TextField fx:id="filterPrenotazioneScegliDocente" promptText="Inserisci email" />
+                        <ComboBox fx:id="filterPrenotazioneScegliDocente" prefHeight="16.0" prefWidth="141.0" promptText="Scegli Docente" />
                                            </children>
                                         </VBox>
-                                        <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                        <VBox alignment="TOP_CENTER" spacing="3.0" HBox.hgrow="ALWAYS">
                                            <children>
                                               <Label text="Attività" />
                                               <TextField fx:id="filterPrenotazioneDenominazioneAttivita" promptText="Attività" />
                                            </children>
                                         </VBox>
+                                        <VBox alignment="TOP_CENTER" prefHeight="29.0" prefWidth="423.0" spacing="10.0" HBox.hgrow="ALWAYS">
+   <children>
+                        <HBox alignment="TOP_CENTER">
+                           <children>
+                              <VBox alignment="TOP_CENTER" prefWidth="176.0" spacing="2.0">
+                                 <children>
+                                    <Label text="Data" />
+                                    <DatePicker fx:id="filterDataSelector" showWeekNumbers="false" />
+                                 </children>
+                              </VBox>
+                              <VBox alignment="TOP_CENTER">
+                                 <children>
+                  <HBox alignment="CENTER_LEFT" prefHeight="26.0" prefWidth="203.0" spacing="5.0">
+                     <children>
+                        <Label minWidth="38.0" text="Dalle">
+                                             <HBox.margin>
+                                                <Insets />
+                                             </HBox.margin>
+                                          </Label>
+                        <Spinner fx:id="filterOraInizioOre" editable="true" initialValue="8" max="23" min="0" prefWidth="65.0" />
+                        <Label text=":" />
+                        <Spinner fx:id="filterOraInizioMin" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefHeight="26.0" prefWidth="66.0" />
+                     </children>
+                                       <VBox.margin>
+                                          <Insets bottom="5.0" />
+                                       </VBox.margin>
+                  </HBox>
+                  <HBox alignment="CENTER_LEFT" spacing="5.0">
+                     <children>
+                        <Label minWidth="38.0" prefHeight="17.0" prefWidth="39.0" text="Alle" />
+                        <Spinner fx:id="filterOraFineOre" editable="true" initialValue="18" max="23" min="0" prefWidth="65.0" />
+                        <Label text=":" />
+                        <Spinner fx:id="filterOraFineMin" amountToStepBy="5" editable="true" initialValue="0" max="59" min="0" prefWidth="65.0" />
+                     </children>
+                  </HBox>
+                                 </children>
+                                 <HBox.margin>
+                                    <Insets left="15.0" />
+                                 </HBox.margin>
+                              </VBox>
+                           </children>
+                           <VBox.margin>
+                              <Insets />
+                           </VBox.margin>
+                        </HBox>
+   </children>
+</VBox>
                                      </children>
                                   </HBox>
             <StackPane VBox.vgrow="ALWAYS">

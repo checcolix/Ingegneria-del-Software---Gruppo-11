@@ -182,7 +182,7 @@ public class PrenotazioneController implements Initializable {
     @FXML
     private Button cercaButton;
     @FXML
-    private TextField filterAulaSearch;
+    private ComboBox<Aula> filterAulaSearch;
     @FXML
     private Spinner<Integer> filterOraInizioOre;
     @FXML
@@ -194,7 +194,7 @@ public class PrenotazioneController implements Initializable {
     @FXML
     private ComboBox<String> newCorsi;
     @FXML
-    private TextField filterPrenotazioneScegliDocente;
+    private ComboBox<Docente> filterPrenotazioneScegliDocente;
     @FXML
     private TextField filterPrenotazioneDenominazioneAttivita;
     @FXML
@@ -233,23 +233,28 @@ public class PrenotazioneController implements Initializable {
             }
         });
         cercaButton.setOnAction(e->{
-            LocalDate data = filterDataSelector.getValue();
+           LocalDate data = filterDataSelector.getValue();
 
             LocalDateTime dataOraInizioParsed = (data == null) ? null
                     : LocalDateTime.of(data, LocalTime.of(filterOraInizioOre.getValue(), filterOraInizioMin.getValue()));
             LocalDateTime dataOraFineParsed = (data == null) ? null
                     : LocalDateTime.of(data, LocalTime.of(filterOraFineOre.getValue(), filterOraFineMin.getValue()));
 
+            String codiceAula = (filterAulaSearch.getValue() != null)
+                    ? filterAulaSearch.getValue().getCodice() : null;
+            String emailDocente = (filterPrenotazioneScegliDocente.getValue() != null)
+                    ? filterPrenotazioneScegliDocente.getValue().getEmail() : null;
+            String denominazione = filterPrenotazioneDenominazioneAttivita.getText().trim();
+
             lanciaCercaService(
-                    filterAulaSearch.getText(),
-                    filterPrenotazioneScegliDocente.getText(),
-                    filterPrenotazioneDenominazioneAttivita.getText(),
-                    null,                                              // tipoAttivita: nel filtro non c'è un campo
-                    
-                    dataOraInizioParsed,
-                    dataOraFineParsed,
-                    model, docenteModel, aulaModel,
-                    null); 
+            codiceAula,
+            emailDocente,
+            denominazione.isEmpty() ? null : denominazione,
+            null,                                              
+            dataOraInizioParsed,
+            dataOraFineParsed,
+            model, docenteModel, aulaModel,
+            null);
         });
         newPrenotazioneInserisci.setOnAction(e -> {
             Aula aula = newPrenotazioneScegliAula.getValue();
@@ -569,9 +574,11 @@ public class PrenotazioneController implements Initializable {
         this.docenteModel = docenteModel;
         this.operatorePrenotante=operatore;
         tabellaPrenotazioni.setItems(model.getLista());
+        filterAulaSearch.setItems(aulaModel.getLista());
         if (docenteModel.getLista().isEmpty()) {
             new DocenteCercaService(docenteModel, "", "", "").start();
         }
+        filterPrenotazioneScegliDocente.setItems(docenteModel.getLista());
         newPrenotazioneScegliDocente.setItems(docenteModel.getLista());
         newPrenotazioneScegliAttivita.setItems(FXCollections.observableArrayList(TipoAttivita.values()));
     }
@@ -620,26 +627,22 @@ public class PrenotazioneController implements Initializable {
         avvisiDisplay.textProperty().bind(Bindings.when(serviceAttivo.runningProperty()).then(serviceAttivo.messageProperty()).otherwise("Elenco disponibile"));
         
         
-    resetSearchButton.setOnAction(e->{
-    
-        
-        
+    resetSearchButton.setOnAction(e->{       
         if (serviceAttivo != null) serviceAttivo.cancel();
-            filterAulaSearch.clear();
+            filterAulaSearch.setValue(null);
             filterPrenotazioneDenominazioneAttivita.clear();
-            filterPrenotazioneScegliDocente.clear();
+            filterPrenotazioneScegliDocente.setValue(null);
             filterDataSelector.setValue(null);
             filterOraInizioOre.getValueFactory().setValue(8);
             filterOraInizioMin.getValueFactory().setValue(0);
             filterOraFineOre.getValueFactory().setValue(18);
             filterOraFineMin.getValueFactory().setValue(0);
             model.getLista().clear();    
-                
     });
     
     cercaButton.textProperty().bind(Bindings
-        .when(filterAulaSearch.textProperty().isEmpty()
-                .and(filterPrenotazioneScegliDocente.textProperty().isEmpty())
+        .when(filterAulaSearch.valueProperty().isNull()
+                .and(filterPrenotazioneScegliDocente.valueProperty().isNull())
                 .and(filterPrenotazioneDenominazioneAttivita.textProperty().isEmpty())
                 .and(filterDataSelector.valueProperty().isNull()))
         .then("Scarica elenco completo")
