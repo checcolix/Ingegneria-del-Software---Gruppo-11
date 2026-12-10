@@ -17,6 +17,7 @@ import it.unisa.diem.softeng.gruppo11.eccezioni.*;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.sql.*;
+import java.time.LocalDateTime;
 import java.util.*;
 
 /**
@@ -300,35 +301,49 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
      * @return la lista delle aule libere nell'intervallo richiesto (lista vuota se nessuna è libera)
      * @throws DatabaseException se l'accesso al database fallisce
      */
-    public List<Aula> trovaAuleDisponibili(Prenotazione elemento) throws DatabaseException {
-        String sql = "SELECT * FROM aule a " +               // Prendi tutte le colonne di ogni aula (chiamata 'a')
-             "WHERE NOT EXISTS (" +                  // ...a condizione che NON esista nessuna riga nella sotto-query seguente:
-             "    SELECT 1 FROM prenotazioni p " +   // Cerca tra le prenotazioni (chiamate 'p')
-             "    WHERE p.aula_codice = a.codice " + // 1. riferite proprio a questa specifica aula ('a')
-             "      AND p.data_ora_inizio < ? " +    // 2. che iniziano PRIMA della fine della nostra fascia oraria
-             "      AND p.data_ora_fine > ?" +       // 3. e finiscono DOPO l'inizio della nostra fascia oraria (quindi si sovrappongono!)
-             ")";
+    public List<Aula> trovaAuleDisponibili(List<LocalDateTime[]> occorrenze) throws DatabaseException {
+        if (occorrenze == null || occorrenze.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        StringBuilder condizioniSlot = new StringBuilder();
+        for (int i = 0; i < occorrenze.size(); i++) {
+            if (i > 0) condizioniSlot.append(" OR ");
+            condizioniSlot.append("(p.data_ora_inizio < ? AND p.data_ora_fine > ?)");
+        }
+
+        String sql = "SELECT * FROM aule a " +
+                     "WHERE a.disponibile = true " +
+                     "  AND NOT EXISTS (" +
+                     "      SELECT 1 FROM prenotazioni p " +
+                     "      WHERE p.aula_codice = a.codice " +
+                     "        AND (" + condizioniSlot + ")" +
+                     "  )";
 
         List<Aula> auleLibere = new ArrayList<>();
 
-        try (Connection connection = database.getConnection();
-             PreparedStatement stmt = connection.prepareStatement(sql)) {
+        try {
+            Connection connection = database.getConnection();
+            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+                int paramIndex = 1;
+                for (LocalDateTime[] slot : occorrenze) {
+                    stmt.setTimestamp(paramIndex++, Timestamp.valueOf(slot[1])); // fine
+                    stmt.setTimestamp(paramIndex++, Timestamp.valueOf(slot[0])); // inizio
+                }
 
-            stmt.setTimestamp(1, Timestamp.valueOf(elemento.getDataOraFine()));
-            stmt.setTimestamp(2, Timestamp.valueOf(elemento.getDataOraInizio()));
-
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    Aula aula = new Aula(
-                        rs.getString("codice"),
-                        rs.getString("nome"),
-                        rs.getString("edificio"),
-                        rs.getInt("piano"),
-                        rs.getInt("capienza"),
-                        rs.getBoolean("elettrificata"),
-                        rs.getBoolean("disponibile")
-                    );
-                    auleLibere.add(aula);
+                try (ResultSet rs = stmt.executeQuery()) {
+                    while (rs.next()) {
+                        Aula aula = new Aula(
+                            rs.getString("codice"),
+                            rs.getString("nome"),
+                            rs.getString("edificio"),
+                            rs.getInt("piano"),
+                            rs.getInt("capienza"),
+                            rs.getBoolean("elettrificata"),
+                            rs.getBoolean("disponibile")
+                        );
+                        auleLibere.add(aula);
+                    }
                 }
             }
         } catch (SQLException e) {
