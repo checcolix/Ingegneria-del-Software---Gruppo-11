@@ -734,7 +734,7 @@ public class PrenotazioneController implements Initializable {
     *       su newPrenotazioneData sono disabilitate le date precedenti a quella odierna;
     *       su newPrenotazioneTermineRicorrenza sono disabilitate le date precedenti alla data di inizio selezionata (o a quella odierna se assente).
     */
-   private void configuraDatePickers() {
+    private void configuraDatePickers() {
        LocalDate oggi = LocalDate.now();
 
        newPrenotazioneData.setEditable(false);

@@ -132,6 +132,22 @@ public class ElencoDocente extends Elenco<Docente>{
         return true;
     }
     
+    /**
+     * @brief dato un docente esistente aggiunge il corso ai suoi corsi sostenuti
+     * @pre Docente d è diverso da null ed esiste nell'elenco
+     * @post il corso è aggiunto alla lista dei corsi sostenuti dal docente
+     *
+     */
+    public void aggiungiCorsoDocente(Docente d, String corso){
+        if(d==null){
+            throw new NullPointerException("Il docente passato è null");
+        }
+        if (d.getCorsiSostenuti()==null){
+            d.setCorsiSostenuti(new ArrayList<>());
+        }
+        d.getCorsiSostenuti().add(corso);
+    }
+    
     
     /**
      * @brief popola la lista con TUTTI i docenti memorizzati, mediante l'interfaccia repository

@@ -67,8 +67,8 @@ public class HomeController implements Initializable{
         model = operatoreModel;
         operatoreSessione = operatore;model = operatoreModel;
         operatoreSessione = operatore;
-        docentiController.initModel(docenteModel);
-        auleController.initModel(aulaModel);                 
+        docentiController.initModel(docenteModel, prenotazioneModel);
+        auleController.initModel(aulaModel,prenotazioneModel);                 
         prenotazioniController.initModel(prenotazioneModel, aulaModel, docenteModel,operatoreSessione);
         if (auleTab.isSelected() && auleTab.getUserData() == null) {
             auleController.lanciaCercaService("", "", null,null);

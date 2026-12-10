@@ -31,6 +31,7 @@ import org.apache.commons.lang3.StringUtils;
 public class AulaController implements Initializable {
     private AulaCercaService serviceAttivo; 
     private AulaModel model;
+    private PrenotazioneModel prenotazioneModel;
     @FXML
     private TextField createAulaCodiceField;
     @FXML
@@ -271,11 +272,12 @@ public class AulaController implements Initializable {
         
     }   
     
-    public void initModel(AulaModel model) {
+    public void initModel(AulaModel model, PrenotazioneModel prenotazioneModel) {
         if (this.model != null) {
             throw new IllegalStateException("Model già inizializzato");
         }
         this.model = model;
+        this.prenotazioneModel = prenotazioneModel;
         tableFilterResult.setItems(model.getLista());
     }
     public void lanciaCercaService(String codice, String nome, Integer capienza, Boolean elettrificata) {

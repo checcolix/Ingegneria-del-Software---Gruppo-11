@@ -28,6 +28,7 @@ public class DocenteController implements Initializable {
     */
     private DocenteCercaService serviceAttivo; 
     private DocenteModel model;
+    private PrenotazioneModel prenotazioneModel;
     @FXML private TextField createDocenteNomeField;
     @FXML private TextField createDocenteCognomeField;
     @FXML private TextField createDocenteEmailField;
@@ -52,6 +53,12 @@ public class DocenteController implements Initializable {
     private TextField filterEmailField;
     @FXML
     private TextField filterDipartimentoField;
+    @FXML
+    private ComboBox<Docente> docentePicker;
+    @FXML
+    private TextField insertNewCorso;
+    @FXML
+    private Button InsertCorsoButton;
 
     /**
      * Initializes the controller class.
@@ -171,8 +178,16 @@ public class DocenteController implements Initializable {
             filterDipartimentoField.clear();
             model.getLista().clear();
         });
+        InsertCorsoButton.disableProperty().bind( Bindings.createBooleanBinding( () -> insertNewCorso.getText().isEmpty() || docentePicker.getValue() == null, insertNewCorso.textProperty(), docentePicker.valueProperty()));
         
+        InsertCorsoButton.setOnAction(e->{
         
+            String corso = insertNewCorso.getText();
+            Docente docente = docentePicker.getValue();
+            model.getElenco().aggiungiCorsoDocente(docente, corso);
+            AlertHelper.mostra(Alert.AlertType.INFORMATION, "Corso aggiunto", "Al docente " + docente.getCognome() + " " + docente.getNome()+ " è stato aggiunto il corso "+ corso , "Il docente ha i seguenti corsi: " + docente.getCorsiSostenuti(), 2);
+            insertNewCorso.clear();
+        });
         
     }
 
@@ -180,12 +195,15 @@ public class DocenteController implements Initializable {
      * @brief Associa il Model al controller e collega la tabella alla lista osservabile
      * @pre il metodo non è già stato invocato
      */
-    public void initModel(DocenteModel model) {
+    public void initModel(DocenteModel model,PrenotazioneModel prenotazioneModel) {
         if (this.model != null) {
             throw new IllegalStateException("Model già inizializzato");
         }
         this.model = model;
+        this.prenotazioneModel= prenotazioneModel;
         tableFilterResult.setItems(model.getLista());
+         //imposto il combox dei docenti
+        docentePicker.setItems(model.getLista());
     }
 
     public void lanciaCercaService(String cognome, String email, String dipartimento) {
