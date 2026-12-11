@@ -16,9 +16,13 @@
  */
 package it.unisa.diem.softeng.gruppo11.database;
 
+import java.io.*;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * @brief Gestisce la connessione al database PostgreSQL.
@@ -37,18 +41,19 @@ public class Database {
     /**
      * @brief URL di connessione al database PostgreSQL.
      */
-    private static final String URL = "jdbc:postgresql://ep-blue-surf-bj8irvbl-pooler.c-3.eu-west-2.aws.neon.tech/neondb?sslmode=require";
+    private static String URL;
 
     /**
      * @brief Nome dell'utente PostgreSQL utilizzato per autenticarsi al database.
      */
-    private static final String USER = "app_java";
+    private static  String USER;
 
     /**
      * @brief Password dell'utente PostgreSQL utilizzata per l'autenticazione.
      */
-    private static final String PASSWORD = "ScegliUnaPasswordSicura123!";
+    private static String PASSWORD;
 
+    private static final String fileName = "src/main/java/it/unisa/diem/softeng/gruppo11/database/credenziali.csv";
     /**
      * @brief Unica istanza della classe Database.
      *
@@ -57,7 +62,8 @@ public class Database {
      *
      * @see #getInstance()
      */
-    private static final Database istanza = new Database();
+    private static final Database istanza = new Database(fileName);
+    
 
     /**
      * @brief Riferimento alla connessione JDBC con PostgreSQL.
@@ -93,7 +99,28 @@ public class Database {
      * @see #getInstance()
      * @see #initDatabase()
      */
-    private Database() {
+    
+    
+    /**
+     * Crea l'unica istanza del database
+     * @pre le credenziali sono inserite in un file CSV nello stesso percorso di questa classe
+     * @pre il file csv contiene nell'ordine URL;USER;PASSWORD del database Postgres su piattaforma NEON
+     * @post il database è autenticato sull'url dato con il token dato
+     */
+    private Database(String fileName) {
+        try(Scanner sc = new Scanner(new BufferedInputStream(new FileInputStream(fileName)))){
+            sc.useDelimiter(";");
+            while(sc.hasNext()){
+                URL = sc.next();
+                USER = sc.next();
+                PASSWORD = sc.next();
+                System.out.println(URL);
+                System.out.println(USER);
+                System.out.println(PASSWORD);
+            }
+        }catch (IOException ex) {
+            Logger.getLogger(Database.class.getName()).log(Level.SEVERE, null, ex);
+        }
     }
 
     /**
