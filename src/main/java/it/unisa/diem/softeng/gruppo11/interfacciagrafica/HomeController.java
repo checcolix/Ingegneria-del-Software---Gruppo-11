@@ -1,6 +1,10 @@
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
+import com.password4j.*;
 import com.password4j.Password;
+import com.password4j.Argon2Function;
+import com.password4j.types.Argon2;
+
 import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.persone.Operatore;
 import java.io.IOException;
@@ -195,7 +199,7 @@ public class HomeController implements Initializable{
                 String errore = null;
                 if (!email.matches("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+")) {
                     errore = "Formato email non valido.";
-                } else if (cambioPassword && !Password.check(vecchia, o.getPassword()).withArgon2()) {
+                } else if (cambioPassword && !Password.check(vecchia, o.getPassword()).with(Argon2Function.getInstance(19456, 2, 1, 32, Argon2.ID))) {
                     errore = "La password attuale non è corretta.";
                 } else if (cambioPassword && !nuova1.equals(nuova2)) {
                     errore = "Le due password non coincidono!";
@@ -213,7 +217,7 @@ public class HomeController implements Initializable{
                             nomeField.getText().trim(),
                             cognomeField.getText().trim(),
                             email.toLowerCase(),
-                            cambioPassword ? nuova1 : null);
+                            cambioPassword ? Password.hash(nuova1).addRandomSalt(16).with(Argon2Function.getInstance(19456, 2, 1, 32, Argon2.ID)).getResult() : null);
                 } catch (IllegalArgumentException ex) {      // email già in uso (FI4.8)
                     AlertHelper.mostra("Errore", "Email già in uso", ex.getMessage());
                 } catch (DatabaseException ex) {
