@@ -41,7 +41,7 @@ import javafx.util.Duration;
  *        e inoltra i Model ai controller dei singoli tab
  */
 public class HomeController implements Initializable {
-    
+
     // [MODIFICA] Stessa configurazione Argon2 di LoginService e RegistrazioneService
     private static final Argon2Function ARGON2 =
             Argon2Function.getInstance(19456, 2, 1, 32, Argon2.ID);
@@ -54,18 +54,18 @@ public class HomeController implements Initializable {
     @FXML private Tab docentiTab;
     @FXML private Button modificaAccountButton;
     @FXML private Button logoutButton;
-    
+
     private OperatoreModel model;
     private Operatore operatoreSessione;
-    
+
     private AulaModel aulaModel;
     private DocenteModel docenteModel;
     private PrenotazioneModel prenotazioneModel;
-    
+
     @FXML private Label orarioCorrente;
     private Timeline orologio;
     @FXML private ImageView iconaOperatore;
-    
+
     /**
      * @brief Passa i Model ai controller dei tab, anch'esso possiede il model di aula, docente e prenotazione
      *        per poter rilanciare la finestra di login in caso di logout
@@ -76,11 +76,11 @@ public class HomeController implements Initializable {
         this.prenotazioneModel = prenotazioneModel;
         this.model = operatoreModel;
         this.operatoreSessione = operatore;
-        
+
         docentiController.initModel(docenteModel, prenotazioneModel);
-        auleController.initModel(aulaModel, prenotazioneModel);                 
+        auleController.initModel(aulaModel, prenotazioneModel);
         prenotazioniController.initModel(prenotazioneModel, aulaModel, docenteModel, operatoreSessione);
-        
+
         if (auleTab.isSelected() && auleTab.getUserData() == null) {
             auleController.lanciaCercaService("", "", null, null);
             auleTab.setUserData(true);
@@ -90,33 +90,33 @@ public class HomeController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         initOrologio();
-        
+
         docentiTab.setOnSelectionChanged(e -> {
             if (docentiTab.isSelected() && docentiTab.getUserData() == null) {
                 docentiController.lanciaCercaService("", "", "");
                 docentiTab.setUserData(true);
-            } 
+            }
         });
-        
+
         prenotazioniTab.setOnSelectionChanged(e -> {
             if (prenotazioniTab.isSelected() && prenotazioniTab.getUserData() == null) {
                 prenotazioniController.lanciaCercaService("", "", null, "", null, null, prenotazioneModel, docenteModel, aulaModel, null);
                 prenotazioniTab.setUserData(true);
             }
-            
+
         });
-        
+
         modificaAccountButton.setOnAction(a -> apriDialogModifica(operatoreSessione));
-        
+
         logoutButton.setOnAction(a -> logout());
-        
-        iconaOperatore.setOnMouseClicked(e -> 
-            AlertHelper.mostra(Alert.AlertType.INFORMATION, "Informazioni Operatore", 
-                "Nome: " + operatoreSessione.getNome() + "\nCognome: " + operatoreSessione.getCognome(), 
+
+        iconaOperatore.setOnMouseClicked(e ->
+            AlertHelper.mostra(Alert.AlertType.INFORMATION, "Informazioni Operatore",
+                "Nome: " + operatoreSessione.getNome() + "\nCognome: " + operatoreSessione.getCognome(),
                 "Email: " + operatoreSessione.getEmail())
         );
     }
-    
+
     private void logout() {
         Alert conferma = new Alert(Alert.AlertType.CONFIRMATION, "Vuoi uscire dall'account?",
                 ButtonType.YES, ButtonType.NO);
@@ -141,7 +141,7 @@ public class HomeController implements Initializable {
             }
         });
     }
-    
+
     private void initOrologio() {
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("HH:mm");
         orarioCorrente.setText(LocalTime.now().format(fmt));
@@ -150,7 +150,7 @@ public class HomeController implements Initializable {
         orologio.setCycleCount(Animation.INDEFINITE);
         orologio.play();
     }
-    
+
     private void apriDialogModifica(Operatore o) {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle("Modifica Account");
@@ -202,27 +202,14 @@ public class HomeController implements Initializable {
                 String errore = null;
                 if (!email.matches("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+")) {
                     errore = "Formato email non valido.";
-<<<<<<< HEAD
                 } else if (cambioPassword && !Password.check(vecchia, o.getPassword()).with(Argon2Function.getInstance(19456, 2, 1, 32, Argon2.ID))) {
                     errore = "La password attuale non è corretta.";
                 } else if (cambioPassword && !nuova1.equals(nuova2)) {
                     errore = "Le due password non coincidono!";
                 } else if (cambioPassword && !nuova1.matches("^(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}$")) {
                     errore = "La password deve avere almeno 8 caratteri, una maiuscola, un numero e un carattere speciale.";
-=======
-                } else if (cambioPassword) {
-                    String hashAttuale = o.getPassword();
-                    // [MODIFICA] Usa .with(ARGON2) invece di .withArgon2()
-                    if (hashAttuale == null || !Password.check(vecchia, hashAttuale.trim()).with(ARGON2)) {
-                        errore = "La password attuale non è corretta.";
-                    } else if (!nuova1.equals(nuova2)) {
-                        errore = "Le due password non coincidono!";
-                    } else if (!nuova1.matches("^(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}$")) {
-                        errore = "La password deve avere almeno 8 caratteri, una maiuscola, un numero e un carattere speciale.";
-                    }
->>>>>>> 33f8d33150fb5c28a5db94b54d8c3453727f009f
                 }
-                
+
                 if (errore != null) {
                     AlertHelper.mostra("Errore", "Modifica non valida", errore);
                     return;
@@ -233,6 +220,8 @@ public class HomeController implements Initializable {
                             nomeField.getText().trim(),
                             cognomeField.getText().trim(),
                             email.toLowerCase(),
+                            cambioPassword ? Password.hash(nuova1).addRandomSalt(16).with(Argon2Function.getInstance(19456, 2, 1, 32, Argon2.ID)).getResult() : null);
+                } catch (IllegalArgumentException ex) {      // email già in uso (FI4.8)
                     AlertHelper.mostra("Errore", "Email già in uso", ex.getMessage());
                 } catch (DatabaseException ex) {
                     AlertHelper.mostra("Errore", "Errore nel salvataggio su database", ex.getMessage());
@@ -241,11 +230,3 @@ public class HomeController implements Initializable {
         });
     }
 }
-<<<<<<< HEAD
-                            cambioPassword ? Password.hash(nuova1).addRandomSalt(16).with(Argon2Function.getInstance(19456, 2, 1, 32, Argon2.ID)).getResult() : null);
-                } catch (IllegalArgumentException ex) {      // email già in uso (FI4.8)
-=======
-                            cambioPassword ? nuova1 : null);
-                    AlertHelper.mostra(Alert.AlertType.INFORMATION, "Successo", "Account aggiornato", "I dati dell'account sono stati modificati correttamente.");
-                } catch (IllegalArgumentException ex) {
->>>>>>> 33f8d33150fb5c28a5db94b54d8c3453727f009f

@@ -85,7 +85,7 @@ public class PrenotazioneController implements Initializable {
     private RadioButton NewPrenotazioneNoRicorrenza;
     @FXML
     private ToggleGroup ricorrenza;
-    @FXML
+    @FXML   
     private RadioButton newPrenotazioneSiRicorrenza;
     @FXML
     private DatePicker newPrenotazioneTermineRicorrenza;

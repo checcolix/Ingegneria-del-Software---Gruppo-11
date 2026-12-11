@@ -207,8 +207,7 @@
             <Label minWidth="135.0" prefWidth="135.0" text="Ricorrenza" />
             <HBox spacing="12.0" HBox.hgrow="ALWAYS">
                <children>
-                  <RadioButton fx:id="NewPrenazioneNoRicorrenza" mnemonicParsing="false" selected="true" text="No">
-                     <toggleGroup>
+                        <RadioButton fx:id="NewPrenotazioneNoRicorrenza" mnemonicParsing="false" selected="true" text="No">                     <toggleGroup>
                         <ToggleGroup fx:id="ricorrenza" />
                      </toggleGroup>
                   </RadioButton>
