@@ -190,6 +190,6 @@ public class RegistrazioneLoginController implements Initializable {
         this.docenteModel = dm;
         this.prenotazioneModel = pm;
         this.operatoreModel = om;
-        lanciaLoginService("1","1"); //da eliminare 
+        lanciaLoginService("admin","Admin1234@"); //da eliminare 
     }
 }
