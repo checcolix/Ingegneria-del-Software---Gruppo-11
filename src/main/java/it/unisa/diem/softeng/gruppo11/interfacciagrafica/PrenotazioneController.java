@@ -890,7 +890,6 @@ public class PrenotazioneController implements Initializable {
             }
         });
     }
-  
 
    
 }

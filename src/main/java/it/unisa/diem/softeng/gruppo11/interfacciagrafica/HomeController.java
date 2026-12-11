@@ -97,6 +97,7 @@ public class HomeController implements Initializable{
                 //lo si fa solo al primo avvio per evitare di ripopolare la lista inutilmente ad ogni cambio tab, campo interno generico
                 prenotazioniTab.setUserData(true); // Segna il tab come già caricato
             }
+            //RIMUOVI prenotazioniController.getTabella().refresh();
         });
         modificaAccountButton.setOnAction(a->{
             apriDialogModifica(operatoreSessione);

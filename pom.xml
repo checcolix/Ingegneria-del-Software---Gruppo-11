@@ -54,6 +54,7 @@
                     <include>**/*.fxml</include>
                     <include>**/*.css</include>
                     <include>**/*.png</include>
+                    <include>**/*.csv</include>
                 </includes>
             </resource>
         </resources>
