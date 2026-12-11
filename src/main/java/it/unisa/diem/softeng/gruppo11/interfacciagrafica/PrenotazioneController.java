@@ -315,65 +315,51 @@ public class PrenotazioneController implements Initializable {
             if (newPrenotazioneScegliCorsi.isSelected()) denominazioneAttivita = newCorsi.getValue();
             if (newPrenotazioneTestoLibero.isSelected()) denominazioneAttivita = newPrenotazioneDenominazioneAttivita.getText();
             LocalDate data = newPrenotazioneData.getValue();
-            LocalDateTime dataInizio = LocalDateTime.of(data,
-                    LocalTime.of(newPrenotazioneOraInizioOre.getValue(), newPrenotazioneOraInizioMin.getValue()));
-            LocalDateTime dataFine = LocalDateTime.of(data,
-                    LocalTime.of(newPrenotazioneOraFineOre.getValue(), newPrenotazioneOraFineMin.getValue()));
 
             boolean ricorrenza = newPrenotazioneSiRicorrenza.isSelected();
             LocalDate dataFineRicorrenza = newPrenotazioneTermineRicorrenza.getValue();
 
-            boolean inserimentoRiuscito = false; // Flag per resettare solo se non ci sono errori DB
-
-            if (ricorrenza) {
-                Map<DayOfWeek, List<LocalTime>> orariRicorrenzaMap = new HashMap<>();
-                List<RadioButton> rbList = Arrays.asList(rbLunedi, rbMartedi, rbMercoledi, rbGiovedi, rbVenerdi, rbSabato, rbDomenica);
-                List<Spinner<Integer>> dalleOre = Arrays.asList(spDalleOreLunedi, spDalleOreMartedi, spDalleOreMercoledi, spDalleOreGiovedi, spDalleOreVenerdi, spDalleOreSabato, spDalleOreDomenica);
-                List<Spinner<Integer>> dalleMin = Arrays.asList(spDalleMinLunedi, spDalleMinMartedi, spDalleMinMercoledi, spDalleMinGiovedi, spDalleMinVenerdi, spDalleMinSabato, spDalleMinDomenica);
-                List<Spinner<Integer>> alleOre = Arrays.asList(spAlleOreLunedi, spAlleOreMartedi, spAlleOreMercoledi, spAlleOreGiovedi, spAlleOreVenerdi, spAlleOreSabato, spAlleOreDomenica);
-                List<Spinner<Integer>> alleMin = Arrays.asList(spAlleMinLunedi, spAlleMinMartedi, spAlleMinMercoledi, spAlleMinGiovedi, spAlleMinVenerdi, spAlleMinSabato, spAlleMinDomenica);
-
-                for (int i = 0; i < 7; i++) {
-                    if (rbList.get(i).isSelected()) {
-                        orariRicorrenzaMap.put(DayOfWeek.of(i + 1), Arrays.asList(
-                                LocalTime.of(dalleOre.get(i).getValue(), dalleMin.get(i).getValue()),
-                                LocalTime.of(alleOre.get(i).getValue(), alleMin.get(i).getValue())));
+            // 1. Calcola tutti gli intervalli (singolo o ricorrenti) e verifica se il docente è già impegnato
+            List<LocalDateTime[]> intervalli = calcolaIntervalliPrenotazione(data, dataFineRicorrenza);
+            for (LocalDateTime[] slot : intervalli) {
+                for (Prenotazione esistente : model.getElenco().getElementi()) {
+                    if (Objects.equals(esistente.getDocente(), docente)
+                            && slot[0].isBefore(esistente.getDataOraFine())
+                            && slot[1].isAfter(esistente.getDataOraInizio())) {
+                        AlertHelper.mostra(Alert.AlertType.WARNING,
+                                "Docente non disponibile",
+                                "Conflitto di orario",
+                                "Il docente " + docente + " sta già tenendo un'altra lezione in aula: '"+esistente.getAula()+"',in questa fascia oraria ("
+                                        + slot[0].format(FORMATO) + " - " + slot[1].toLocalTime() + ").",
+                                4);
+                        return; // Interrompe l'inserimento e mantiene intatti tutti i campi del form
                     }
-                }
-
-                String idRicorrenza = UUID.randomUUID().toString();
-                try {
-                    for (Map.Entry<DayOfWeek, List<LocalTime>> en : orariRicorrenzaMap.entrySet()) {
-                        LocalTime oraInizio = en.getValue().get(0);
-                        LocalTime oraFine = en.getValue().get(1);
-                        LocalDate corrente = data.with(TemporalAdjusters.nextOrSame(en.getKey()));
-
-                        while (!corrente.isAfter(dataFineRicorrenza)) {
-                            Prenotazione p = new Prenotazione(UUID.randomUUID().toString(), aula, docente, attivita, denominazioneAttivita, LocalDateTime.of(corrente, oraInizio), LocalDateTime.of(corrente, oraFine), operatorePrenotante.getTokenAccount(), idRicorrenza);
-                            model.aggiungi(p);
-                            corrente = corrente.plusWeeks(1);
-                        }
-                    }
-                    inserimentoRiuscito = true;
-                } catch (DatabaseException ex) {
-                    Logger.getLogger(PrenotazioneController.class.getName()).log(Level.SEVERE, null, ex);
-                }
-            } else {
-                try {
-                    model.aggiungi(new Prenotazione(UUID.randomUUID().toString(), aula, docente, attivita, denominazioneAttivita, dataInizio, dataFine, operatorePrenotante.getTokenAccount(), null));
-                    inserimentoRiuscito = true;
-                } catch (DatabaseException ex) {
-                    Logger.getLogger(PrenotazioneController.class.getName()).log(Level.SEVERE, null, ex);
                 }
             }
 
-            // Reset dei campi solo se l'operazione sul DB è andata a buon fine
-            if (inserimentoRiuscito) {
+            // 2. Inserimento sul DB (avendo già gli intervalli pronti, puoi anche riutilizzarli direttamente!)
+            String idRicorrenza = ricorrenza ? UUID.randomUUID().toString() : null;
+            try {
+                for (LocalDateTime[] slot : intervalli) {
+                    Prenotazione p = new Prenotazione(
+                            UUID.randomUUID().toString(),
+                            aula,
+                            docente,
+                            attivita,
+                            denominazioneAttivita,
+                            slot[0],
+                            slot[1],
+                            operatorePrenotante.getTokenAccount(),
+                            idRicorrenza);
+                    model.aggiungi(p);
+                }
                 resetCampiPrenotazione();
+            } catch (DatabaseException ex) {
+                Logger.getLogger(PrenotazioneController.class.getName()).log(Level.SEVERE, null, ex);
+                AlertHelper.mostra("Errore inserimento", "Impossibile inserire la prenotazione", ex.getMessage());
             }
         });
         
-        //DA VEDERE PER LE OSSERVABLE LIST
         newPrenotazioneScegliAula.setOnShowing(e -> {
             LocalDate dataInizio = newPrenotazioneData.getValue();
             LocalDate dataFine = newPrenotazioneTermineRicorrenza.isDisable() ? null : newPrenotazioneTermineRicorrenza.getValue();
@@ -741,19 +727,8 @@ public class PrenotazioneController implements Initializable {
                 Spinner<?> s = (Spinner<?>) f.get(this);
                 if (s == null || s.getValueFactory() == null) continue;
 
+                s.setEditable(false);
                 s.getValueFactory().setWrapAround(true);
-                int max = f.getName().contains("Ore") ? 23 : 59;
-
-                s.getEditor().setTextFormatter(new TextFormatter<>(c -> {
-                    String t = c.getControlNewText();
-                    return t.isEmpty() || (t.matches("\\d{1,2}") && Integer.parseInt(t) <= max) ? c : null;
-                }));
-
-                s.focusedProperty().addListener((obs, oldVal, focused) -> {
-                    if (!focused && s.getEditor().getText().isEmpty()) {
-                        s.getEditor().setText(String.valueOf(s.getValue()));
-                    }
-                });
             } catch (IllegalAccessException ignored) {}
         }
     }
