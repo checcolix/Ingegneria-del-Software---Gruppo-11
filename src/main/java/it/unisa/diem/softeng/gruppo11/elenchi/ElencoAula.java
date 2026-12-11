@@ -111,7 +111,9 @@ public class ElencoAula extends Elenco<Aula> {
     @Override
     public void elimina(Aula elemento) throws DatabaseException {
         super.elementi.remove(elemento.getCodice());
+        elemento.setDisponibile(false);
         repository.elimina(elemento);
+        
     }
 
     /**
