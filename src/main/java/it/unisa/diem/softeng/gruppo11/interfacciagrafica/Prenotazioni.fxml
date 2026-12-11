@@ -21,7 +21,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<HBox prefHeight="479.0" prefWidth="1340.0" spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
+<HBox prefHeight="479.0" prefWidth="1340.0" spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
                          <padding>
                             <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                          </padding>
@@ -112,12 +112,12 @@
                                               </Label>
                                            </children>
                                         </HBox>
-                                        <VBox spacing="8.0">
+                                        <VBox spacing="8.0" VBox.vgrow="ALWAYS">
                                            <padding>
                                               <Insets bottom="10.0" left="12.0" right="12.0" top="10.0" />
                                            </padding>
                                            <children>
-                                              <VBox spacing="6.0">
+                                              <VBox spacing="10.0">
    <children>
       <!-- Riga 0: Docente -->
       <HBox alignment="CENTER_LEFT" spacing="10.0">
@@ -175,7 +175,7 @@
       </HBox>
 
       <!-- Riga 4: Fascia oraria per prenotazione singola -->
-      <HBox alignment="TOP_LEFT" spacing="10.0">
+      <HBox fx:id="hboxSingola" alignment="TOP_LEFT" spacing="10.0">
          <children>
             <Label minWidth="135.0" prefWidth="135.0" text="Fascia oraria per prenotazione singola" wrapText="true" />
             <VBox fx:id="boxFasciaOrariaSingola" spacing="4.0" HBox.hgrow="ALWAYS">
@@ -218,7 +218,7 @@
       </HBox>
 
       <!-- Riga 6: Termine Ricorrenza -->
-      <HBox alignment="CENTER_LEFT" spacing="10.0">
+      <HBox fx:id="hboxTermineRicorrenza" alignment="CENTER_LEFT" spacing="10.0">
          <children>
             <Label fx:id="TermineRicorrenzaLabel" minWidth="135.0" prefWidth="135.0" text="Termine Ricorrenza" />
             <DatePicker fx:id="newPrenotazioneTermineRicorrenza" maxWidth="1.7976931348623157E308" showWeekNumbers="false" HBox.hgrow="ALWAYS" />
@@ -226,10 +226,10 @@
       </HBox>
 
       <!-- Riga 7: Ripetizione -->
-      <HBox alignment="CENTER_LEFT" spacing="10.0">
-         <children>
-            <Label fx:id="RipetizioneLabel" minWidth="135.0" prefHeight="17.0" prefWidth="135.0" text="Ripetizione" />
-            <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" HBox.hgrow="ALWAYS">
+            <HBox fx:id="hboxRipetizione" alignment="CENTER_LEFT" spacing="10.0">
+               <children>
+                  <Label fx:id="RipetizioneLabel" minWidth="135.0" prefWidth="135.0" text="Ripetizione" />
+                  <HBox alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
                <children>
                   <MenuButton fx:id="giornoRicorrenzaSelector" mnemonicParsing="false" text="Scegli giorni della settimana">
                      <items>
@@ -368,6 +368,7 @@
       </HBox>
    </children>
 </VBox>
+                                            <Region VBox.vgrow="ALWAYS" />
                                               <HBox alignment="CENTER">
                                                  <padding>
                                                     <Insets top="4.0" />

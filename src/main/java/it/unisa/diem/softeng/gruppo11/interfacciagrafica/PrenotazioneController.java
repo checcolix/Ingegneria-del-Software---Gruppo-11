@@ -208,6 +208,10 @@ public class PrenotazioneController implements Initializable {
     private Label TermineRicorrenzaLabel;
     @FXML
     private Label RipetizioneLabel;
+    @FXML
+    private DatePicker filterDataSelector11;
+    @FXML
+    private HBox hboxSingola;
 
 
     @Override
@@ -551,7 +555,11 @@ public class PrenotazioneController implements Initializable {
         newPrenotazioneScegliAula.disableProperty().bind(datiBaseIncompleti.or(ricorrenzaIncompleta));
         
         BooleanProperty isRicorrente = newPrenotazioneSiRicorrenza.selectedProperty();
-
+        BooleanProperty isNoRicorrente = NewPrenotazioneNoRicorrenza.selectedProperty();
+        
+        hboxSingola.visibleProperty().bind(isNoRicorrente);
+        hboxSingola.managedProperty().bind(isNoRicorrente);
+        
         RipetizioneLabel.visibleProperty().bind(isRicorrente);
         RipetizioneLabel.managedProperty().bind(isRicorrente);
 
