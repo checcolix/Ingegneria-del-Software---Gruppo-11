@@ -212,18 +212,12 @@ public class PrenotazioneController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        //SE DOVESSE SERVIRE A QUALCUNO
-        /*Docente docente = newPrenotazioneScegliDocente.getValue();
-        TipoAttivita attivitaSelezionata = newPrenotazioneScegliAttivita.getValue();
-        String tipoAttivita = (attivitaSelezionata != null) ? attivitaSelezionata.name() : null;
-        boolean sceltaTesto = newPrenotazioneScegliCorsi.isSelected(); //
-        String denominazioneAttivita = newPrenotazioneDenominazioneAttivita.getText().trim();*/
-        
         configuraResetAula();
         configuraSpinners();
         configuraBindingInserisci();
         initTabella();
-        configuraDatePickers();
+        configuraDatePickerMinimo(newPrenotazioneData, null);
+        configuraDatePickerMinimo(newPrenotazioneTermineRicorrenza, newPrenotazioneData);
         /**
          * mostrano una casella vuota non selezionabile nel ComboBox con dicitura indicata come stringa passata come secondo parametro
          */     
@@ -602,6 +596,10 @@ public class PrenotazioneController implements Initializable {
 
             {
                 box.setAlignment(Pos.CENTER);
+                modificaBtn.setOnAction(e -> {
+                    Prenotazione p = getTableView().getItems().get(getIndex());
+                    apriDialogModifica(p);
+                });
                 eliminaBtn.setOnAction(e -> {
                     Prenotazione p = getTableView().getItems().get(getIndex());
                     Alert conferma = new Alert(Alert.AlertType.CONFIRMATION);
@@ -612,31 +610,75 @@ public class PrenotazioneController implements Initializable {
 
                     ButtonType elimina = new ButtonType("Elimina", ButtonBar.ButtonData.OK_DONE);
                     ButtonType annulla = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
-                    ButtonType eliminaRicorrente = new ButtonType("Elimina tutta la ricorrenza a partire da:", ButtonBar.ButtonData.OK_DONE);
+                    ButtonType eliminaRicorrente = new ButtonType("Elimina tutta la ricorrenza", ButtonBar.ButtonData.OK_DONE);
                     conferma.getButtonTypes().setAll(elimina, annulla);
-                    if (p.getIdRicorrenza() != null) conferma.getButtonTypes().addAll(eliminaRicorrente);
+
+                    DatePicker dpInizio = new DatePicker();
+                    DatePicker dpFine = new DatePicker();
+
+                    if (p.getIdRicorrenza() != null) {
+                        dpInizio.setPromptText("Opzionale");
+                        dpFine.setPromptText("Opzionale");
+                        dpInizio.setPrefWidth(135);
+                        dpFine.setPrefWidth(135);
+                        configuraDatePickerMinimo(dpInizio, null);
+                        configuraDatePickerMinimo(dpFine, dpInizio);
+                        conferma.getButtonTypes().add(eliminaRicorrente);
+
+                        // Azzera la data di fine se l'utente sposta l'inizio oltre la fine già scelta
+                        dpInizio.setOnAction(ev -> {
+                            if (dpInizio.getValue() != null && dpFine.getValue() != null
+                                    && dpFine.getValue().isBefore(dpInizio.getValue())) {
+                                dpFine.setValue(null);
+                            }
+                        });
+
+                        // Tasto per azzerare le date selezionate, attivo solo se almeno una data è impostata
+                        Button resetDateBtn = new Button("Reset");
+                        resetDateBtn.disableProperty().bind(dpInizio.valueProperty().isNull().and(dpFine.valueProperty().isNull()));
+                        resetDateBtn.setOnAction(ev -> {
+                            dpInizio.setValue(null);
+                            dpFine.setValue(null);
+                        });
+
+                        // Recupera il nodo grafico del ButtonType e impedisce al layout di troncarne il testo
+                        Button btnRic = (Button) conferma.getDialogPane().lookupButton(eliminaRicorrente);
+                        btnRic.setMinWidth(Region.USE_PREF_SIZE);
+                        btnRic.textProperty().bind(Bindings.when(dpInizio.valueProperty().isNotNull().or(dpFine.valueProperty().isNotNull()))
+                                .then("Elimina ricorrenza nell'intervallo")
+                                .otherwise("Elimina tutta la ricorrenza"));
+
+                        HBox rigaDate = new HBox(10, new Label("Dal:"), dpInizio, new Label("Al:"), dpFine, resetDateBtn);
+                        rigaDate.setAlignment(Pos.CENTER_LEFT);
+
+                        conferma.getDialogPane().setContent(new VBox(10,
+                                new Label("L'operazione non può essere annullata.\nSeleziona un intervallo per eliminare solo parte della ricorrenza:"),
+                                rigaDate));
+                        conferma.getDialogPane().setMinWidth(560); // Allarga la finestra per ospitare comodamente i 3 pulsanti
+                    }
 
                     conferma.showAndWait().ifPresent(risposta -> {
-                        if (risposta == elimina) {
-                            try {
+                        try {
+                            if (risposta == elimina) {
                                 model.rimuovi(p);
-                            } catch (DatabaseException ex) {
-                                AlertHelper.mostra("Prenotazione non eliminabile", "Prenotazione non eliminabile", ex.getMessage());
-                            }
-                        }
-                        else if(risposta == eliminaRicorrente){
-                            try {
-                                for(Prenotazione x : model.getElenco().getElementi()){
-                                    if(x.getIdRicorrenza().equals(p.getIdRicorrenza()))
+                            } else if (risposta == eliminaRicorrente) {
+                                // Copia la lista per evitare ConcurrentModificationException durante model.rimuovi(x)
+                                for (Prenotazione x : new ArrayList<>(model.getElenco().getElementi())) {
+                                    LocalDate data = x.getDataOraInizio().toLocalDate();
+                                    boolean inIntervallo = (dpInizio.getValue() == null || !data.isBefore(dpInizio.getValue()))
+                                                        && (dpFine.getValue() == null || !data.isAfter(dpFine.getValue()));
+
+                                    if (Objects.equals(x.getIdRicorrenza(), p.getIdRicorrenza()) && inIntervallo) {
                                         model.rimuovi(x);
-                                }   
-                            } catch (DatabaseException ex) {
-                                AlertHelper.mostra("Prenotazione non eliminabile", "Prenotazione non eliminabile", ex.getMessage());
+                                    }
+                                }
                             }
+                        } catch (DatabaseException ex) {
+                            AlertHelper.mostra("Prenotazione non eliminabile", "Prenotazione non eliminabile", ex.getMessage());
                         }
                     });
                 });
-                
+
                 infoBtn.setTooltip(new Tooltip("Mostra i dettagli della prenotazione"));
                 infoBtn.setOnAction(e -> {
                     Prenotazione p = getTableView().getItems().get(getIndex());
@@ -645,6 +687,7 @@ public class PrenotazioneController implements Initializable {
                             : p.getDocente().getNome() + " " + p.getDocente().getCognome()
                               + " (" + p.getDocente().getEmail() + ")";
                     String ricorrenza = p.getIdRicorrenza() == null ? "Prenotazione singola" : "Fa parte di una ricorrenza";
+                    String operatore = operatorePrenotante == null ? "-" : operatorePrenotante.toString();
 
                     AlertHelper.mostra(Alert.AlertType.INFORMATION, "Informazioni Prenotazione",
                             p.getDenominazioneAttivita(),
@@ -654,8 +697,10 @@ public class PrenotazioneController implements Initializable {
                             + "\nInizio: " + p.getDataOraInizio().format(FORMATO)
                             + "\nFine: " + p.getDataOraFine().format(FORMATO)
                             + "\nRicorrenza: " + ricorrenza
-                            + "\nOperatore prenotante:\n" + operatorePrenotante.toString());
+                            + "\nOperatore prenotante:\n" + operatore);
                 });
+                
+                
             }
 
             @Override
@@ -836,43 +881,36 @@ public class PrenotazioneController implements Initializable {
         }
     }
     
-    /**
-    * @brief Configura i selettori di data disabilitando l'input manuale e bloccando la selezione di date passate o non coerenti.
-    * @post i campi newPrenotazioneData e newPrenotazioneTermineRicorrenza non sono modificabili manualmente;
-    *       su newPrenotazioneData sono disabilitate le date precedenti a quella odierna;
-    *       su newPrenotazioneTermineRicorrenza sono disabilitate le date precedenti alla data di inizio selezionata (o a quella odierna se assente).
-    */
-    private void configuraDatePickers() {
-       LocalDate oggi = LocalDate.now();
-
-       newPrenotazioneData.setEditable(false);
-       newPrenotazioneTermineRicorrenza.setEditable(false);
-
-       newPrenotazioneData.setDayCellFactory(picker -> new DateCell() {
-           @Override
-           public void updateItem(LocalDate date, boolean empty) {
-               super.updateItem(date, empty);
-               if (date != null && date.isBefore(oggi)) {
-                   setDisable(true);
-                   setStyle("-fx-background-color: #eeeeee;");
-               }
-           }
-       });
-
-       newPrenotazioneTermineRicorrenza.setDayCellFactory(picker -> new DateCell() {
-           @Override
-           public void updateItem(LocalDate date, boolean empty) {
-               super.updateItem(date, empty);
-               LocalDate inizio = newPrenotazioneData.getValue();
-               LocalDate soglia = (inizio != null) ? inizio : oggi;
-
-               if (date != null && date.isBefore(soglia)) {
-                   setDisable(true);
-                   setStyle("-fx-background-color: #eeeeee;");
-               }
-           }
-       });
-   }
+/**
+     * @brief Configura un DatePicker disabilitando l'input manuale e bloccando la selezione di date precedenti a una soglia minima.
+     *
+     * La data minima selezionabile corrisponde al valore contenuto in riferimento,
+     * oppure alla data odierna LocalDate.now() nel caso in cui riferimento
+     * sia null o non abbia alcuna data selezionata.
+     *
+     * @param[in] target      il DatePicker da configurare
+     * @param[in] riferimento il DatePicker da cui ricavare la data minima consentita;
+     *                        può essere null per impostare come soglia la data odierna
+     *
+     * @pre  target non è null
+     * @post target non è modificabile manualmente e disabilita le date precedenti
+     *       alla data selezionata in riferimento (o alla data odierna se riferimento è null o vuoto)
+     */
+    private void configuraDatePickerMinimo(DatePicker target, DatePicker riferimento) {
+        target.setEditable(false);
+        target.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate date, boolean empty) {
+                super.updateItem(date, empty);
+                LocalDate soglia = (riferimento != null && riferimento.getValue() != null)
+                        ? riferimento.getValue() : LocalDate.now();
+                if (date != null && date.isBefore(soglia)) {
+                    setDisable(true);
+                    setStyle("-fx-background-color: #eeeeee;");
+                }
+            }
+        });
+    }
     /**
      * @brief Configura un ComboBox per mostrare una voce disabilitata personalizzata quando contiene un elemento nullo.
      * @param[in] comboBox          il ComboBox da configurare
@@ -904,5 +942,145 @@ public class PrenotazioneController implements Initializable {
         });
     }
 
-   
+    /**
+    * @brief Apre una finestra di dialogo modale per la modifica di una prenotazione esistente.
+    *
+    * Mostra un modulo precompilato con i dati della prenotazione passata come parametro
+    * (aula, docente, tipo di attività, denominazione, data e fasce orarie), permettendo
+    * di salvarne le modifiche solo quando tutti i campi obbligatori sono valorizzati e
+    * l'orario di inizio precede quello di fine. Alla conferma verifica la disponibilità
+    * di aula e docente e aggiorna la prenotazione nel model e nella tabella.
+    *
+    * @param[in] p la prenotazione da modificare
+    *
+    * @pre  p non è null; model, aulaModel, docenteModel, operatorePrenotante e tabellaPrenotazioni sono inizializzati
+    * @post Se l'utente conferma con "Salva", i vincoli di disponibilità sono rispettati e non si
+    *       verificano errori sul database, la prenotazione viene aggiornata e la tabella viene ricaricata;
+    *       altrimenti viene mostrato un avviso e non viene applicata alcuna modifica
+    */
+    private void apriDialogModifica(Prenotazione p) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.initOwner(tabellaPrenotazioni.getScene().getWindow());
+        dialog.setTitle("Modifica prenotazione");
+        dialog.setHeaderText("Modifica i dati della prenotazione");
+
+        ButtonType salvaBtn = new ButtonType("Salva", ButtonBar.ButtonData.OK_DONE);
+        ButtonType salvaFutureBtn = new ButtonType("Salva per tutte le future", ButtonBar.ButtonData.OK_DONE);
+        ButtonType annullaBtn = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
+        dialog.getDialogPane().getButtonTypes().setAll(annullaBtn, salvaBtn);
+        if (p.getIdRicorrenza() != null) {
+            dialog.getDialogPane().getButtonTypes().add(salvaFutureBtn);
+            dialog.getDialogPane().setMinWidth(520);
+        }
+
+        ComboBox<Docente> cbDocente = new ComboBox<>(docenteModel.getLista());
+        cbDocente.setValue(p.getDocente());
+        cbDocente.setMaxWidth(Double.MAX_VALUE);
+
+        ComboBox<TipoAttivita> cbTipo = new ComboBox<>(FXCollections.observableArrayList(TipoAttivita.values()));
+        cbTipo.setValue(p.getTipoAttivita());
+        cbTipo.setMaxWidth(Double.MAX_VALUE);
+
+        TextField tfDenominazione = new TextField(p.getDenominazioneAttivita());
+
+        ComboBox<Aula> cbAula = new ComboBox<>(FXCollections.observableArrayList(p.getAula()));
+        cbAula.setValue(p.getAula());
+        cbAula.setMaxWidth(Double.MAX_VALUE);
+        configuraComboBoxVuoto(cbAula, "Non ci sono aule disponibili");
+
+        // Carica le aule libere nella fascia oraria fissa della prenotazione
+        cbAula.setOnShowing(e -> {
+            List<LocalDateTime[]> intervalli = new ArrayList<>();
+            if (p.getIdRicorrenza() != null) {
+                LocalDateTime adesso = LocalDateTime.now();
+                for (Prenotazione x : model.getElenco().getElementi()) {
+                    if (Objects.equals(x.getIdRicorrenza(), p.getIdRicorrenza()) && !x.getDataOraInizio().isBefore(adesso)) {
+                        intervalli.add(new LocalDateTime[]{x.getDataOraInizio(), x.getDataOraFine()});
+                    }
+                }
+            }
+            if (intervalli.isEmpty()) {
+                intervalli.add(new LocalDateTime[]{p.getDataOraInizio(), p.getDataOraFine()});
+            }
+
+            try {
+                List<Aula> libere = new ArrayList<>(model.getElenco().getAuleLibere(intervalli));
+                // L'aula attuale è occupata da 'p' stessa, quindi la reinseriamo se presente
+                if (p.getAula() != null && !libere.contains(p.getAula())) {
+                    libere.add(p.getAula());
+                }
+                cbAula.setItems(libere.isEmpty()
+                        ? FXCollections.observableArrayList(Collections.singletonList(null))
+                        : FXCollections.observableArrayList(libere));
+            } catch (DatabaseException ex) {
+                Logger.getLogger(PrenotazioneController.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        });
+
+        GridPane grid = new GridPane();
+        grid.setHgap(15);
+        grid.setVgap(12);
+        grid.setPadding(new Insets(10, 15, 10, 15));
+        grid.addRow(0, new Label("Inizio"), new Label(p.getDataOraInizio().format(FORMATO)));
+        grid.addRow(1, new Label("Fine"), new Label(p.getDataOraFine().format(FORMATO)));
+        grid.addRow(2, new Label("Docente"), cbDocente);
+        grid.addRow(3, new Label("Tipo attività"), cbTipo);
+        grid.addRow(4, new Label("Denominazione"), tfDenominazione);
+        grid.addRow(5, new Label("Aula"), cbAula);
+
+        BooleanBinding campiNonValidi = cbAula.valueProperty().isNull()
+                .or(cbDocente.valueProperty().isNull())
+                .or(cbTipo.valueProperty().isNull())
+                .or(tfDenominazione.textProperty().isEmpty());
+
+        ((Button) dialog.getDialogPane().lookupButton(salvaBtn)).disableProperty().bind(campiNonValidi);
+        if (p.getIdRicorrenza() != null) {
+            Button btnFuture = (Button) dialog.getDialogPane().lookupButton(salvaFutureBtn);
+            btnFuture.setMinWidth(Region.USE_PREF_SIZE);
+            btnFuture.disableProperty().bind(campiNonValidi);
+        }
+
+        dialog.getDialogPane().setContent(grid);
+
+        Optional<ButtonType> risultato = dialog.showAndWait();
+        if (risultato.isPresent() && (risultato.get() == salvaBtn || risultato.get() == salvaFutureBtn)) {
+            String nuovaDenom = tfDenominazione.getText().trim();
+            try {
+                if (risultato.get() == salvaBtn) {
+                    boolean ok = model.getElenco().modificaPrenotazione(
+                            p, cbAula.getValue(), cbDocente.getValue(), cbTipo.getValue(),
+                            nuovaDenom, null, null, null);
+                    if (!ok) {
+                        AlertHelper.mostra(Alert.AlertType.WARNING,
+                                "Modifica non consentita",
+                                "Docente non disponibile",
+                                "Il docente selezionato sta già tenendo un'altra lezione in questa fascia oraria.",
+                                3);
+                    }
+                } else {
+                    LocalDateTime adesso = LocalDateTime.now();
+                    boolean tutteOk = true;
+                    for (Prenotazione x : new ArrayList<>(model.getElenco().getElementi())) {
+                        if (Objects.equals(x.getIdRicorrenza(), p.getIdRicorrenza())
+                                && !x.getDataOraInizio().isBefore(adesso)) {
+                            boolean ok = model.getElenco().modificaPrenotazione(
+                                    x, cbAula.getValue(), cbDocente.getValue(), cbTipo.getValue(),
+                                    nuovaDenom, null, null, null);
+                            if (!ok) tutteOk = false;
+                        }
+                    }
+                    if (!tutteOk) {
+                        AlertHelper.mostra(Alert.AlertType.WARNING,
+                                "Modifica parziale",
+                                "Alcune occorrenze non sono state aggiornate",
+                                "Per una o più date future il docente sta già tenendo un'altra lezione (oppure l'aula era occupata).",
+                                4);
+                    }
+                }
+                tabellaPrenotazioni.refresh();
+            } catch (DatabaseException ex) {
+                AlertHelper.mostra("Errore aggiornamento", "Impossibile modificare la prenotazione", ex.getMessage());
+            }
+        }
+    }
 }
