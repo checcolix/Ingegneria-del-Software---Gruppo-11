@@ -124,7 +124,7 @@ public class AulaController implements Initializable {
                                 model.rimuovi(a);
                                 List<Prenotazione> prenotazioniDocente=prenotazioneModel.getElenco().cerca(a.getCodice(),null, null, null, LocalDateTime.now(), null, null);
                                 for(Prenotazione p:prenotazioniDocente){
-                                    prenotazioneModel.getElenco().elimina(p);
+                                    prenotazioneModel.rimuovi(p);
                                 }
                             } catch (DatabaseException ex) {
                                 AlertHelper.mostra("Aula non eliminabile", "Aula non eliminabile", ex.getMessage());

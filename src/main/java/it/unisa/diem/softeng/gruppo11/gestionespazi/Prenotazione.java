@@ -130,4 +130,19 @@ public class Prenotazione {
     public void setIdRicorrenza (String idRicorrenza){
         this.idRicorrenza=idRicorrenza;
     }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null) return false;
+        if (!o.getClass().equals(this.getClass())) return false;
+        Prenotazione that = (Prenotazione) o;
+        return this.id.equals(that.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return (this.id.hashCode());
+    }
+    
 }

@@ -121,7 +121,7 @@ public class DocenteController implements Initializable {
                                 model.rimuovi(d);
                                 List<Prenotazione> prenotazioniDocente=prenotazioneModel.getElenco().cerca(null, d.getEmail(), null, null, LocalDateTime.now(), null, null);
                                 for(Prenotazione p:prenotazioniDocente){
-                                    prenotazioneModel.getElenco().elimina(p);
+                                    prenotazioneModel.rimuovi(p);
                                 }
                             } catch (DatabaseException ex) {
                                 AlertHelper.mostra("Docente già presente", "Docente già presente", ex.getMessage());
