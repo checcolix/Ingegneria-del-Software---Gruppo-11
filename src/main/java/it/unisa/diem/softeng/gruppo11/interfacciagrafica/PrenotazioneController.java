@@ -593,6 +593,7 @@ public class PrenotazioneController implements Initializable {
         aulaClm.setCellValueFactory(new PropertyValueFactory<>("Aula"));
         docenteClm.setCellValueFactory(new PropertyValueFactory<>("docente"));
         attivitaClm.setCellValueFactory(new PropertyValueFactory<>("tipoAttivita"));
+        
         azioniClm.setCellFactory(col -> new TableCell<Prenotazione, Void>() {
             private final Button modificaBtn = new Button("Modifica");
             private final Button eliminaBtn = new Button("Elimina");
@@ -611,12 +612,24 @@ public class PrenotazioneController implements Initializable {
 
                     ButtonType elimina = new ButtonType("Elimina", ButtonBar.ButtonData.OK_DONE);
                     ButtonType annulla = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
+                    ButtonType eliminaRicorrente = new ButtonType("Elimina tutta la ricorrenza a partire da:", ButtonBar.ButtonData.OK_DONE);
                     conferma.getButtonTypes().setAll(elimina, annulla);
+                    if (p.getIdRicorrenza() != null) conferma.getButtonTypes().addAll(eliminaRicorrente);
 
                     conferma.showAndWait().ifPresent(risposta -> {
                         if (risposta == elimina) {
                             try {
                                 model.rimuovi(p);
+                            } catch (DatabaseException ex) {
+                                AlertHelper.mostra("Prenotazione non eliminabile", "Prenotazione non eliminabile", ex.getMessage());
+                            }
+                        }
+                        else if(risposta == eliminaRicorrente){
+                            try {
+                                for(Prenotazione x : model.getElenco().getElementi()){
+                                    if(x.getIdRicorrenza().equals(p.getIdRicorrenza()))
+                                        model.rimuovi(x);
+                                }   
                             } catch (DatabaseException ex) {
                                 AlertHelper.mostra("Prenotazione non eliminabile", "Prenotazione non eliminabile", ex.getMessage());
                             }
