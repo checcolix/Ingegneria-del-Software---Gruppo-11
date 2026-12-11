@@ -8,6 +8,7 @@ package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import java.net.URL;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -121,6 +122,10 @@ public class AulaController implements Initializable {
                         if (risposta == elimina) {
                             try {
                                 model.rimuovi(a);
+                                List<Prenotazione> prenotazioniDocente=prenotazioneModel.getElenco().cerca(a.getCodice(),null, null, null, LocalDateTime.now(), null, null);
+                                for(Prenotazione p:prenotazioniDocente){
+                                    prenotazioneModel.getElenco().elimina(p);
+                                }
                             } catch (DatabaseException ex) {
                                 AlertHelper.mostra("Aula non eliminabile", "Aula non eliminabile", ex.getMessage());
                             }
