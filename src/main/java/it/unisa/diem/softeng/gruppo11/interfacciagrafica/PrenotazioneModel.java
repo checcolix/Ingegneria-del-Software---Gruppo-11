@@ -11,6 +11,7 @@ import it.unisa.diem.softeng.gruppo11.elenchi.ElencoPrenotazione;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.Aula;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.AuleDisponibiliSearcher;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.Prenotazione;
+import it.unisa.diem.softeng.gruppo11.gestionespazi.TipoAttivita;
 import it.unisa.diem.softeng.gruppo11.persone.Docente;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -79,17 +80,73 @@ public class PrenotazioneModel extends Model<Prenotazione, ElencoPrenotazione> {
             return null;
     }
     
-    public void eliminaPrenotazioneRicorrente(Prenotazione p, LocalDate dpInizio,LocalDate dpFine) throws DatabaseException{
+    /**
+    * @brief Elimina le prenotazioni della stessa ricorrenza di p, tutte oppure solo quelle in un intervallo di date.
+    *
+    * Considera le prenotazioni dell'elenco con lo stesso idRicorrenza di p. Se sono indicate le date,
+    * elimina solo quelle la cui data di inizio è compresa tra dpInizio e dpFine (estremi inclusi);
+    * un estremo null indica nessun limite da quel lato, quindi con entrambi null elimina l'intera ricorrenza.
+    * L'eliminazione avviene sia nell'elenco e nella lista osservabile sia nella repository.
+    *
+    * @pre  p non è null e appartiene a una ricorrenza (p.getIdRicorrenza() != null).
+    * @pre  dpInizio e dpFine, se non null, hanno dpInizio non successiva a dpFine.
+    * @post Le prenotazioni della ricorrenza comprese nell'intervallo non sono più presenti
+    *       né nell'elenco, né nella lista osservabile, né nella repository.
+    *
+    * @param[in] p        prenotazione di cui si individua la ricorrenza
+    * @param[in] dpInizio data da cui eliminare (inclusa), null per nessun limite iniziale
+    * @param[in] dpFine   data fino a cui eliminare (inclusa), null per nessun limite finale
+    *
+    * @throws DatabaseException se l'accesso al database fallisce
+    */
+    public void eliminaPrenotazioneRicorrente(Prenotazione p, LocalDate dataInizio,LocalDate dataFine) throws DatabaseException{
+        if (p.getIdRicorrenza() == null) return;
         // Copia la lista per evitare ConcurrentModificationException durante model.rimuovi(x)
         for (Prenotazione x : new ArrayList<>(getElenco().getElementi())) {
             LocalDate data = x.getDataOraInizio().toLocalDate();
-            boolean inIntervallo = (dpInizio == null || !data.isBefore(dpInizio))
-                                && (dpFine == null || !data.isAfter(dpFine));
+            boolean inIntervallo = (dataInizio == null || !data.isBefore(dataInizio))
+                                && (dataFine == null || !data.isAfter(dataFine));
 
             if (Objects.equals(x.getIdRicorrenza(), p.getIdRicorrenza()) && inIntervallo) {
                 rimuovi(x);
             }
         }
+    }
+    
+    /**
+    * @brief Modifica aula, docente, tipo e denominazione di tutte le occorrenze future della ricorrenza di una prenotazione.
+    *
+    * Considera le prenotazioni dell'elenco con lo stesso idRicorrenza di p la cui data e ora di inizio
+    * non è precedente a quella attuale (quindi anche p, se è futura). Ognuna viene modificata
+    * secondo le stesse regole di ElencoPrenotazione.modificaPrenotazione: un'occorrenza che viola
+    * i vincoli di disponibilità viene saltata e le altre vengono comunque aggiornate.
+    *
+    * @pre  p non è null e appartiene a una ricorrenza (p.getIdRicorrenza() != null).
+    * @post Le occorrenze future che rispettano i vincoli hanno i nuovi valori, sia nell'elenco
+    *       sia nella repository; le altre restano invariate.
+    *
+    * @param[in] p            prenotazione di cui si individua la ricorrenza
+    * @param[in] aula         nuova aula
+    * @param[in] docente      nuovo docente
+    * @param[in] tipo         nuovo tipo di attività
+    * @param[in] denominazione nuova denominazione dell'attività
+    *
+    * @return true se tutte le occorrenze future sono state modificate,
+    *         false se almeno una è stata rifiutata
+    *
+    * @throws DatabaseException se l'accesso al database fallisce
+    */
+    public boolean modificaRicorrenzeFuture(Prenotazione p, Aula aula, Docente docente, TipoAttivita tipo, String denominazione) throws DatabaseException{
+        LocalDateTime adesso = LocalDateTime.now();
+        boolean tutteOk = true;
+        for (Prenotazione x : new ArrayList<>(getElenco().getElementi())) {
+            if (Objects.equals(x.getIdRicorrenza(), p.getIdRicorrenza())
+                    && !x.getDataOraInizio().isBefore(adesso)) {
+                boolean ok = getElenco().modificaPrenotazione(x, aula, docente, tipo, denominazione, null, null, null);
+                if (!ok) tutteOk = false;
+            }
+        }
+        return tutteOk;
     }
     
 }   

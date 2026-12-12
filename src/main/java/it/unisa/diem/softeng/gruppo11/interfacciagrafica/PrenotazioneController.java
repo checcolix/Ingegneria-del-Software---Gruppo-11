@@ -1007,18 +1007,7 @@ public class PrenotazioneController implements Initializable {
                                 3);
                     }
                 } else {
-                    LocalDateTime adesso = LocalDateTime.now();
-                    boolean tutteOk = true;
-                    for (Prenotazione x : new ArrayList<>(model.getElenco().getElementi())) {
-                        if (Objects.equals(x.getIdRicorrenza(), p.getIdRicorrenza())
-                                && !x.getDataOraInizio().isBefore(adesso)) {
-                            boolean ok = model.getElenco().modificaPrenotazione(
-                                    x, cbAula.getValue(), cbDocente.getValue(), cbTipo.getValue(),
-                                    nuovaDenom, null, null, null);
-                            if (!ok) tutteOk = false;
-                        }
-                    }
-                    if (!tutteOk) {
+                    if (model.modificaRicorrenzeFuture(p,cbAula.getValue(),cbDocente.getValue(),cbTipo.getValue(),nuovaDenom) == false) {
                         AlertHelper.mostra(Alert.AlertType.WARNING,
                                 "Modifica parziale",
                                 "Alcune occorrenze non sono state aggiornate",
