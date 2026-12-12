@@ -18,11 +18,15 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import javafx.scene.control.Alert;
 
@@ -94,8 +98,8 @@ public class PrenotazioneModel extends Model<Prenotazione, ElencoPrenotazione> {
     *       né nell'elenco, né nella lista osservabile, né nella repository.
     *
     * @param[in] p        prenotazione di cui si individua la ricorrenza
-    * @param[in] dpInizio data da cui eliminare (inclusa), null per nessun limite iniziale
-    * @param[in] dpFine   data fino a cui eliminare (inclusa), null per nessun limite finale
+    * @param[in] dataInizio data da cui eliminare (inclusa), null per nessun limite iniziale
+    * @param[in] dataFine   data fino a cui eliminare (inclusa), null per nessun limite finale
     *
     * @throws DatabaseException se l'accesso al database fallisce
     */
@@ -137,6 +141,7 @@ public class PrenotazioneModel extends Model<Prenotazione, ElencoPrenotazione> {
     * @throws DatabaseException se l'accesso al database fallisce
     */
     public boolean modificaRicorrenzeFuture(Prenotazione p, Aula aula, Docente docente, TipoAttivita tipo, String denominazione) throws DatabaseException{
+        if (p.getIdRicorrenza() == null) return false;
         LocalDateTime adesso = LocalDateTime.now();
         boolean tutteOk = true;
         for (Prenotazione x : new ArrayList<>(getElenco().getElementi())) {
@@ -147,6 +152,32 @@ public class PrenotazioneModel extends Model<Prenotazione, ElencoPrenotazione> {
             }
         }
         return tutteOk;
+    }
+    
+    public static List<LocalDateTime[]> generaIntervalliRicorrenti(LocalDate dataInizio,LocalDate dataFine,int passoSettimane,Map<DayOfWeek, LocalTime[]> orariPerGiorno) {
+
+        List<LocalDateTime[]> intervalli = new ArrayList<>();
+
+        // Scorre ogni giorno selezionato (es. MONDAY -> [09:00, 11:00])
+        for (Map.Entry<DayOfWeek, LocalTime[]> entry : orariPerGiorno.entrySet()) {
+            DayOfWeek giorno = entry.getKey();
+            LocalTime oraInizio = entry.getValue()[0];
+            LocalTime oraFine = entry.getValue()[1];
+
+            // Trova la prima occorrenza valida di quel giorno a partire da dataInizio
+            LocalDate corrente = dataInizio.with(TemporalAdjusters.nextOrSame(giorno));
+
+            // Genera tutte le occorrenze fino a dataFine saltando di 'passoSettimane' settimane
+            while (!corrente.isAfter(dataFine)) {
+                intervalli.add(new LocalDateTime[]{
+                    LocalDateTime.of(corrente, oraInizio),
+                    LocalDateTime.of(corrente, oraFine)
+                });
+                corrente = corrente.plusWeeks(passoSettimane);
+            }
+        }
+
+        return intervalli;
     }
     
 }   

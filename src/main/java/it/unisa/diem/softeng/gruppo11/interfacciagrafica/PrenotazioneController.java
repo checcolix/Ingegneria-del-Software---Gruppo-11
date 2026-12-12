@@ -414,7 +414,7 @@ public class PrenotazioneController implements Initializable {
             });
         } else {
             Map<DayOfWeek, LocalTime[]> orariPerGiorno = raccogliOrariRicorrenza();
-            intervalli = generaIntervalliRicorrenti(dataInizio, dataFine, 1, orariPerGiorno);
+            intervalli = model.generaIntervalliRicorrenti(dataInizio, dataFine, 1, orariPerGiorno);
         }
 
         return intervalli;
@@ -445,31 +445,7 @@ public class PrenotazioneController implements Initializable {
         }
     }
 
-    private static List<LocalDateTime[]> generaIntervalliRicorrenti(LocalDate dataInizio,LocalDate dataFine,int passoSettimane,Map<DayOfWeek, LocalTime[]> orariPerGiorno) {
-
-        List<LocalDateTime[]> intervalli = new ArrayList<>();
-
-        // Scorre ogni giorno selezionato (es. MONDAY -> [09:00, 11:00])
-        for (Map.Entry<DayOfWeek, LocalTime[]> entry : orariPerGiorno.entrySet()) {
-            DayOfWeek giorno = entry.getKey();
-            LocalTime oraInizio = entry.getValue()[0];
-            LocalTime oraFine = entry.getValue()[1];
-
-            // Trova la prima occorrenza valida di quel giorno a partire da dataInizio
-            LocalDate corrente = dataInizio.with(TemporalAdjusters.nextOrSame(giorno));
-
-            // Genera tutte le occorrenze fino a dataFine saltando di 'passoSettimane' settimane
-            while (!corrente.isAfter(dataFine)) {
-                intervalli.add(new LocalDateTime[]{
-                    LocalDateTime.of(corrente, oraInizio),
-                    LocalDateTime.of(corrente, oraFine)
-                });
-                corrente = corrente.plusWeeks(passoSettimane);
-            }
-        }
-
-        return intervalli;
-    }
+    
     
     /**
      * @brief Abilita "Inserisci Prenotazione" solo quando i dati sono completi e coerenti.
@@ -942,13 +918,17 @@ public class PrenotazioneController implements Initializable {
             List<LocalDateTime[]> intervalli = new ArrayList<>();
             if (p.getIdRicorrenza() != null) {
                 LocalDateTime adesso = LocalDateTime.now();
+                // riempio la lista con gli intervalli temporali delle aule prenotate
                 for (Prenotazione x : model.getElenco().getElementi()) {
+                    //scorro ogni prenotazione e se sono prenotazioni future
                     if (Objects.equals(x.getIdRicorrenza(), p.getIdRicorrenza()) && !x.getDataOraInizio().isBefore(adesso)) {
+                        //le aggiungo alla lista di intevalli come coppia inizio-fine
                         intervalli.add(new LocalDateTime[]{x.getDataOraInizio(), x.getDataOraFine()});
                     }
                 }
             }
             if (intervalli.isEmpty()) {
+                //se la lista è vuota, aggiungo agli intervalli la data di inizio e fine della prenotazione che stiamo modificando
                 intervalli.add(new LocalDateTime[]{p.getDataOraInizio(), p.getDataOraFine()});
             }
 
@@ -958,6 +938,7 @@ public class PrenotazioneController implements Initializable {
                 if (p.getAula() != null && !libere.contains(p.getAula())) {
                     libere.add(p.getAula());
                 }
+                //mostro le aule libere (se ce ne sono)
                 cbAula.setItems(libere.isEmpty()
                         ? FXCollections.observableArrayList(Collections.singletonList(null))
                         : FXCollections.observableArrayList(libere));
