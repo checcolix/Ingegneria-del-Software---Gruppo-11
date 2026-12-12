@@ -5,7 +5,6 @@
  */
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
-import it.unisa.diem.softeng.gruppo11.database.Database;
 import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.elenchi.ElencoPrenotazione;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.Aula;
@@ -13,11 +12,6 @@ import it.unisa.diem.softeng.gruppo11.gestionespazi.AuleDisponibiliSearcher;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.Prenotazione;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.TipoAttivita;
 import it.unisa.diem.softeng.gruppo11.persone.Docente;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -28,7 +22,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import javafx.scene.control.Alert;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  *
@@ -70,15 +65,26 @@ public class PrenotazioneModel extends Model<Prenotazione, ElencoPrenotazione> {
     *         che descrive il primo conflitto trovato (docente, aula e fascia oraria)
     */    
     public String verificaDisponibilitaDocente(Docente docente,List<LocalDateTime[]> intervalli){
+         
         // 1. Calcola tutti gli intervalli (singolo o ricorrenti) e verifica se il docente è già impegnato
             for (LocalDateTime[] slot : intervalli) {
-                for (Prenotazione esistente : getElenco().getElementi()) {
-                    if (esistente.getDocente().equals(docente)
-                            && slot[0].isBefore(esistente.getDataOraFine())
-                            && slot[1].isAfter(esistente.getDataOraInizio())) {
-                        return "Il docente " + docente + " sta già tenendo un'altra lezione in aula: '"+esistente.getAula()+"',in questa fascia oraria ("
-                                        + slot[0].format(FORMATO) + " - " + slot[1].toLocalTime() + ")."; // Il docente non è libero
+                try {
+                    /*invoco il metodo cerca così da poppolare l'elenco con le sole prenotazioni che interessano l'intervallo passato, così non interrogo l'intero database
+                    e mi assicuro di poter verificare tutte le prenotazioni del caso
+                    l'intervallo è ampliato di 1 giorni 
+                    */
+                    for (Prenotazione esistente : getElenco().cerca(null, docente.getEmail(), null, null, slot[0].minusDays(1), slot[1].plusDays(1), null)) {
+                        if (esistente.getDocente().equals(docente)
+                                && slot[0].isBefore(esistente.getDataOraFine())
+                                && slot[1].isAfter(esistente.getDataOraInizio())) {
+                            return "Il docente " + docente + " sta già tenendo un'altra lezione in aula: '"+esistente.getAula()+"',in questa fascia oraria ("
+                                    + slot[0].format(FORMATO) + " - " + slot[1].toLocalTime() + ")."; // Il docente non è libero
+                        }
                     }
+                } catch (DatabaseException ex) {
+                    Logger.getLogger(PrenotazioneModel.class.getName()).log(Level.SEVERE, null, ex);
+                    return "Impossibile verificare la disponibilità del docente: " + ex.getMessage();
+
                 }
             }
             return null;

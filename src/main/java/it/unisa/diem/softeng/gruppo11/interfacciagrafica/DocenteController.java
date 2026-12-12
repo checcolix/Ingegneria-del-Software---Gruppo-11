@@ -1,19 +1,12 @@
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
 import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
-import it.unisa.diem.softeng.gruppo11.gestionespazi.Prenotazione;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.net.URL;
-import java.time.LocalDateTime;
 import java.util.*;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import java.util.regex.Pattern;
-import org.apache.commons.lang3.StringUtils;
 import javafx.beans.binding.*;
 import javafx.beans.property.*;
 import javafx.collections.*;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.*;
@@ -118,13 +111,9 @@ public class DocenteController implements Initializable {
                     conferma.showAndWait().ifPresent(risposta -> {
                         if (risposta == elimina) {
                             try {
-                                model.rimuovi(d);
-                                List<Prenotazione> prenotazioniDocente=prenotazioneModel.getElenco().cerca(null, d.getEmail(), null, null, LocalDateTime.now(), null, null);
-                                for(Prenotazione p:prenotazioniDocente){
-                                    prenotazioneModel.rimuovi(p);
-                                }
+                                model.rimuoviConPrenotazioni(d);
                             } catch (DatabaseException ex) {
-                                AlertHelper.mostra("Docente già presente", "Docente già presente", ex.getMessage());
+                                AlertHelper.mostra("Docente non eliminabile", "Docente non eliminabile", ex.getMessage());
                             }
                         }
                     });

@@ -36,10 +36,12 @@ public class Main extends Application {
         ElencoPrenotazione elencoPrenotazione = new ElencoPrenotazione(prenotazioneRepository);
 
         //*Istanzio Model*//
-        AulaModel aulaModel = new AulaModel(elencoAula);
-        DocenteModel docenteModel = new DocenteModel(elencoDocente);
+        
+        
         OperatoreModel operatoreModel = new OperatoreModel(elencoOperatore);
         PrenotazioneModel prenotazioneModel = new PrenotazioneModel(elencoPrenotazione,adds);
+        AulaModel aulaModel = new AulaModel(elencoAula, prenotazioneModel);
+        DocenteModel docenteModel = new DocenteModel(elencoDocente,prenotazioneModel);
 
         //*Carico la View: i controller li crea l'FXMLLoader*//
         FXMLLoader loader = new FXMLLoader(getClass().getResource("interfacciagrafica/SchermataAvvio.fxml"));

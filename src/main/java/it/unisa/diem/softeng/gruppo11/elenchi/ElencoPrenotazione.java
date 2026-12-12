@@ -75,6 +75,8 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
             id_ricorrenza !=null ? id_ricorrenza : null
         };
         List<Prenotazione> filtrati = super.repository.scaricaConFiltro(filtri, valori);
+        for(Prenotazione p : filtrati)
+            super.elementi.put(p.getId(), p);
         return filtrati;
       
     }

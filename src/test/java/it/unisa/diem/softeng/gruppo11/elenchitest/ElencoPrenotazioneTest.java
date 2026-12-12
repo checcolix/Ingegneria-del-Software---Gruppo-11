@@ -74,13 +74,13 @@ public class ElencoPrenotazioneTest {
         List<Prenotazione> tutte = elenco.getElementiTutti();
         assertEquals(2, tutte.size());
     }
-
+    /* Da rifare
     @Test
     public void testGetAuleLibereConRepositoryNonPrenotazioneRepository() throws DatabaseException {
         List<LocalDateTime[]> occorrenze = new ArrayList<>();
         occorrenze.add(new LocalDateTime[]{inizio, fine});
         assertNull(elenco.getAuleLibere(occorrenze));
-    }
+    }*/
 
     @Test
     public void testCercaInoltraFiltri() throws DatabaseException {

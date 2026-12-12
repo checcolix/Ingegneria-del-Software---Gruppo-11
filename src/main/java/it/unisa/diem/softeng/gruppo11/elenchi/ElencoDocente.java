@@ -6,7 +6,6 @@
 package it.unisa.diem.softeng.gruppo11.elenchi;
 import it.unisa.diem.softeng.gruppo11.database.*;
 import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
-import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.util.*;
 import java.util.logging.Level;
@@ -90,6 +89,8 @@ public class ElencoDocente extends Elenco<Docente>{
         String[] filtri = {"cognome", "email", "dipartimento"};
         String[] valori = {cognome, email, dipartimento}; 
         List<Docente> filtrati = super.repository.scaricaConFiltro(filtri, valori);
+         for(Docente d : filtrati)
+            super.elementi.putIfAbsent(d.getEmail(), d);
         return filtrati;
    }
        
