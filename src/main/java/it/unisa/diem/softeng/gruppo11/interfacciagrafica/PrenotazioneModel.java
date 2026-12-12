@@ -17,6 +17,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -77,6 +78,20 @@ public class PrenotazioneModel extends Model<Prenotazione, ElencoPrenotazione> {
             }
             return null;
     }
+    
+    public void eliminaPrenotazioneRicorrente(Prenotazione p, LocalDate dpInizio,LocalDate dpFine) throws DatabaseException{
+        // Copia la lista per evitare ConcurrentModificationException durante model.rimuovi(x)
+        for (Prenotazione x : new ArrayList<>(getElenco().getElementi())) {
+            LocalDate data = x.getDataOraInizio().toLocalDate();
+            boolean inIntervallo = (dpInizio == null || !data.isBefore(dpInizio))
+                                && (dpFine == null || !data.isAfter(dpFine));
+
+            if (Objects.equals(x.getIdRicorrenza(), p.getIdRicorrenza()) && inIntervallo) {
+                rimuovi(x);
+            }
+        }
+    }
+    
 }   
     
 

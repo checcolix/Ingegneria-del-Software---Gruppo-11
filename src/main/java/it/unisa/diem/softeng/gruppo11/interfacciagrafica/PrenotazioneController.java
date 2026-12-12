@@ -635,16 +635,7 @@ public class PrenotazioneController implements Initializable {
                             if (risposta == elimina) {
                                 model.rimuovi(p);
                             } else if (risposta == eliminaRicorrente) {
-                                // Copia la lista per evitare ConcurrentModificationException durante model.rimuovi(x)
-                                for (Prenotazione x : new ArrayList<>(model.getElenco().getElementi())) {
-                                    LocalDate data = x.getDataOraInizio().toLocalDate();
-                                    boolean inIntervallo = (dpInizio.getValue() == null || !data.isBefore(dpInizio.getValue()))
-                                                        && (dpFine.getValue() == null || !data.isAfter(dpFine.getValue()));
-
-                                    if (Objects.equals(x.getIdRicorrenza(), p.getIdRicorrenza()) && inIntervallo) {
-                                        model.rimuovi(x);
-                                    }
-                                }
+                                model.eliminaPrenotazioneRicorrente(p,dpInizio.getValue(),dpFine.getValue());
                             }
                         } catch (DatabaseException ex) {
                             AlertHelper.mostra("Prenotazione non eliminabile", "Prenotazione non eliminabile", ex.getMessage());
