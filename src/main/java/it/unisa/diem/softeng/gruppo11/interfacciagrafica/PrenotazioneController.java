@@ -264,7 +264,7 @@ public class PrenotazioneController implements Initializable {
             LocalDate data = cercaDataDisponibili.getValue();
             LocalDateTime dataInizio = LocalDateTime.of(data, LocalTime.of(cercaOraInizioDisponibileOre.getValue(),cercaOraInizioDisponibileMin.getValue()));
             LocalDateTime dataFine = LocalDateTime.of(data, LocalTime.of(cercaOraFineDisponibileOre.getValue(),cercaOraFineDisponibileMin.getValue()));
-            List<LocalDateTime[]> intervallo = new ArrayList();
+            List<LocalDateTime[]> intervallo = new ArrayList<>();
             intervallo.add(new LocalDateTime[]{dataInizio,dataFine});
             try {
                 auleLibere = model.getElenco().getAuleLibere(intervallo);
@@ -290,7 +290,7 @@ public class PrenotazioneController implements Initializable {
             elettrificataClm.setCellValueFactory(r ->
                     new javafx.beans.property.SimpleStringProperty(r.getValue().isElettrificata() ? "Sì" : "No"));
 
-            tabellaAule.getColumns().addAll(nomeClm, codiceClm, edificioClm, pianoClm, capienzaClm, elettrificataClm);
+            tabellaAule.getColumns().addAll(Arrays.asList(nomeClm, codiceClm, edificioClm, pianoClm, capienzaClm, elettrificataClm));
             tabellaAule.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
             HBox hb = new HBox(tabellaAule);

@@ -53,7 +53,7 @@ public class Docente extends Persona{
  * @pre L'email deve rispettare il formato istituzionale ed essere univoca
  * @post Il docente viene creato con un elenco di corsi inizialmente vuoto
  */
-    public Docente(String nome, String cognome, String email, String dipartimento, ArrayList corsiSostenuti){
+    public Docente(String nome, String cognome, String email, String dipartimento, ArrayList<String> corsiSostenuti){
         super(nome, cognome, email);
         this.dipartimento = dipartimento;
         this.corsiSostenuti = corsiSostenuti;
