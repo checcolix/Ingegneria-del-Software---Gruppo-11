@@ -697,9 +697,6 @@ public class PrenotazioneController implements Initializable {
         });
     }
 
-    private void apriDialogModifica() {
-        throw new UnsupportedOperationException("Da implementare");
-    }
 
     public void initModel(PrenotazioneModel model, AulaModel aulaModel, DocenteModel docenteModel, Operatore operatore) {
         if (this.model != null) {
