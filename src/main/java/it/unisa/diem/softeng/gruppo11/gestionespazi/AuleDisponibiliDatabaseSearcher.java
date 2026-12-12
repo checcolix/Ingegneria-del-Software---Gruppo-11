@@ -20,6 +20,12 @@ public class AuleDisponibiliDatabaseSearcher implements AuleDisponibiliSearcher{
     private Database database;
     
     
+    public AuleDisponibiliDatabaseSearcher(Database database){
+        this.database=database;
+    }
+    
+    
+    
      /**
      * @brief Restituisce tutte le aule disponibili per la prenotazione indicata.
      *

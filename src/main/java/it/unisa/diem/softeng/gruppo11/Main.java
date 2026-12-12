@@ -6,6 +6,7 @@
 package it.unisa.diem.softeng.gruppo11;
 import it.unisa.diem.softeng.gruppo11.database.*;
 import it.unisa.diem.softeng.gruppo11.elenchi.*;
+import it.unisa.diem.softeng.gruppo11.gestionespazi.AuleDisponibiliDatabaseSearcher;
 import it.unisa.diem.softeng.gruppo11.interfacciagrafica.*;
 import javafx.application.*;
 import static javafx.application.Application.*;
@@ -23,7 +24,7 @@ public class Main extends Application {
         //*Istanzio oggetti del dominio*//
         Database database = Database.getInstance();
         
-
+        AuleDisponibiliDatabaseSearcher adds = new  AuleDisponibiliDatabaseSearcher(database);
         AulaRepository aulaRepository = new AulaRepository(database);
         DocenteRepository docenteRepository = new DocenteRepository(database);
         OperatoreRepository operatoreRepository = new OperatoreRepository(database);
@@ -38,7 +39,7 @@ public class Main extends Application {
         AulaModel aulaModel = new AulaModel(elencoAula);
         DocenteModel docenteModel = new DocenteModel(elencoDocente);
         OperatoreModel operatoreModel = new OperatoreModel(elencoOperatore);
-        PrenotazioneModel prenotazioneModel = new PrenotazioneModel(elencoPrenotazione);
+        PrenotazioneModel prenotazioneModel = new PrenotazioneModel(elencoPrenotazione,adds);
 
         //*Carico la View: i controller li crea l'FXMLLoader*//
         FXMLLoader loader = new FXMLLoader(getClass().getResource("interfacciagrafica/SchermataAvvio.fxml"));
