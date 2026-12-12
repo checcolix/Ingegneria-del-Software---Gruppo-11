@@ -313,20 +313,15 @@ public class PrenotazioneController implements Initializable {
 
             // 1. Calcola tutti gli intervalli (singolo o ricorrenti) e verifica se il docente è già impegnato
             List<LocalDateTime[]> intervalli = calcolaIntervalliPrenotazione(data, dataFineRicorrenza);
-            for (LocalDateTime[] slot : intervalli) {
-                for (Prenotazione esistente : model.getElenco().getElementi()) {
-                    if (Objects.equals(esistente.getDocente(), docente)
-                            && slot[0].isBefore(esistente.getDataOraFine())
-                            && slot[1].isAfter(esistente.getDataOraInizio())) {
-                        AlertHelper.mostra(Alert.AlertType.WARNING,
+            String messaggioErrore = model.verificaDisponibilitaDocente(docente, intervalli);
+            if(messaggioErrore!=null){
+                //mostra un messaggio di errore che si chiude da solo dopo 15 secondi
+                 AlertHelper.mostra(Alert.AlertType.WARNING,
                                 "Docente non disponibile",
                                 "Conflitto di orario",
-                                "Il docente " + docente + " sta già tenendo un'altra lezione in aula: '"+esistente.getAula()+"',in questa fascia oraria ("
-                                        + slot[0].format(FORMATO) + " - " + slot[1].toLocalTime() + ").",
-                                4);
-                        return; // Interrompe l'inserimento e mantiene intatti tutti i campi del form
-                    }
-                }
+                                messaggioErrore,
+                                15);
+                return;// Interrompe l'inserimento e mantiene intatti tutti i campi del form
             }
 
             // 2. Inserimento sul DB (avendo già gli intervalli pronti, puoi anche riutilizzarli direttamente!)
