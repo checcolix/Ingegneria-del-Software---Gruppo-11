@@ -208,6 +208,8 @@ public class PrenotazioneController implements Initializable {
     private Label TermineRicorrenzaLabel;
     @FXML
     private Label RipetizioneLabel;
+    private static final int dataOraFineDefault = 19;
+    private static final int dataOraInizioDefault = 8;
 
 
     @Override
@@ -216,6 +218,7 @@ public class PrenotazioneController implements Initializable {
         configuraSpinners();
         configuraBindingInserisci();
         initTabella();
+        
         configuraDatePickerMinimo(newPrenotazioneData, null);
         configuraDatePickerMinimo(newPrenotazioneTermineRicorrenza, newPrenotazioneData);
         /**
@@ -237,10 +240,19 @@ public class PrenotazioneController implements Initializable {
         cercaButton.setOnAction(e->{
            LocalDate data = filterDataSelector.getValue();
 
-            LocalDateTime dataOraInizioParsed = (data == null) ? null
-                    : LocalDateTime.of(data, LocalTime.of(filterOraInizioOre.getValue(), filterOraInizioMin.getValue()));
-            LocalDateTime dataOraFineParsed = (data == null) ? null
-                    : LocalDateTime.of(data, LocalTime.of(filterOraFineOre.getValue(), filterOraFineMin.getValue()));
+            LocalDateTime dataOraInizioParsed = null;
+            LocalDateTime dataOraFineParsed = null;
+
+            if (data != null) {
+                dataOraInizioParsed = LocalDateTime.of(data, LocalTime.of(filterOraInizioOre.getValue(), filterOraInizioMin.getValue()));
+
+                // con la fine al valore di default non si pone un limite superiore, lascio dataOraFineParsed a null:
+                // la ricerca restituisce le lezioni dal giorno scelto in poi
+                boolean fineDefault = filterOraFineOre.getValue() == dataOraFineDefault && filterOraFineMin.getValue() == 0;
+                if (!fineDefault) {
+                    dataOraFineParsed = LocalDateTime.of(data, LocalTime.of(filterOraFineOre.getValue(), filterOraFineMin.getValue()));
+                }
+            }
 
             String codiceAula = (filterAulaSearch.getValue() != null)
                     ? filterAulaSearch.getValue().getCodice() : null;
@@ -670,6 +682,8 @@ public class PrenotazioneController implements Initializable {
     }
 
     private void configuraSpinners() {
+        filterOraInizioOre.getValueFactory().setValue(dataOraInizioDefault);
+        filterOraFineOre.getValueFactory().setValue(dataOraFineDefault);
         for (java.lang.reflect.Field f : getClass().getDeclaredFields()) {
             if (!Spinner.class.isAssignableFrom(f.getType())) continue;
             try {
@@ -708,9 +722,9 @@ public class PrenotazioneController implements Initializable {
             filterPrenotazioneDenominazioneAttivita.clear();
             filterPrenotazioneScegliDocente.setValue(null);
             filterDataSelector.setValue(null);
-            filterOraInizioOre.getValueFactory().setValue(8);
+            filterOraInizioOre.getValueFactory().setValue(dataOraInizioDefault);
             filterOraInizioMin.getValueFactory().setValue(0);
-            filterOraFineOre.getValueFactory().setValue(18);
+            filterOraFineOre.getValueFactory().setValue(dataOraFineDefault);
             filterOraFineMin.getValueFactory().setValue(0);
             model.getLista().clear();    
     });
