@@ -538,8 +538,8 @@
                                             <TableColumn fx:id="dataInizioClm" prefWidth="120.0" text="Inizio" />
                         <TableColumn fx:id="dataFineClm" prefWidth="120.0" text="Fine" />
                                             <TableColumn fx:id="aulaClm" prefWidth="195.0" text="Aula (codice)" />
-                                            <TableColumn fx:id="docenteClm" prefWidth="129.0" text="Docente" />
-                                            <TableColumn fx:id="attivitaClm" prefWidth="127.199951171875" text="Attività" />
+                                            <TableColumn fx:id="docenteClm" prefWidth="119.0" text="Docente" />
+                                            <TableColumn fx:id="attivitaClm" prefWidth="123.0" text="Attività" />
                                             <TableColumn fx:id="azioniClm" prefWidth="180.0" />
                                           </columns>
                                            <columnResizePolicy>

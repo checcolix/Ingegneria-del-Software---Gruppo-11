@@ -32,7 +32,7 @@
                                       <!-- Card Nuovo Docente -->
                                 <VBox style="-fx-background-color: #F4F8FA; -fx-background-radius: 8; -fx-border-color: #B8D0DE; -fx-border-radius: 8;" VBox.vgrow="ALWAYS">
                                    <children>
-                                      <HBox style="-fx-background-color: #5B9EC2; -fx-background-radius: 7 7 0 0;">
+                                      <HBox style="-fx-background-color: FEB363; -fx-background-radius: 7 7 0 0;">
                                          <padding>
                                             <Insets bottom="6.0" left="12.0" right="12.0" top="6.0" />
                                          </padding>
@@ -79,7 +79,7 @@
                                                   <Insets top="8.0" />
                                                </padding>
                                                <children>
-                                                  <Button fx:id="InsertDocenteButton" mnemonicParsing="false" prefHeight="30.0" prefWidth="180.0" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Inserisci Docente" textFill="WHITE">
+                                                  <Button fx:id="InsertDocenteButton" mnemonicParsing="false" prefHeight="30.0" prefWidth="180.0" style="-fx-background-color: FF8E04; -fx-background-radius: 5;" text="Inserisci Docente" textFill="WHITE">
                                                      <font>
                                                         <Font name="Segoe UI Bold" size="13.0" />
                                                      </font>
@@ -107,7 +107,7 @@
                                     <Insets left="20.0" />
                                  </HBox.margin>
                               </TextField>
-                              <Button fx:id="InsertCorsoButton" mnemonicParsing="false" prefHeight="30.0" prefWidth="180.0" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Inserisci corso" textFill="WHITE">
+                              <Button fx:id="InsertCorsoButton" mnemonicParsing="false" prefHeight="30.0" prefWidth="180.0" style="-fx-background-color: FF8E04; -fx-background-radius: 5;" text="Inserisci corso" textFill="WHITE">
                                  <font>
                                     <Font name="Segoe UI Bold" size="13.0" />
                                  </font>
@@ -120,7 +120,7 @@
                                 </VBox>
 
                                                         <!-- Barra Notifiche Docenti -->
-                                <HBox alignment="CENTER_LEFT" style="-fx-background-color: #1E4D6B; -fx-background-radius: 6;">
+                                <HBox alignment="CENTER_LEFT" style="-fx-background-color: FF8E04; -fx-background-radius: 6;">
                                    <padding>
                                       <Insets bottom="6.0" left="12.0" right="8.0" top="6.0" />
                                    </padding>
@@ -163,12 +163,12 @@
                      </children>
                   </VBox>
                   <Region maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS" />
-                  <Button fx:id="resetSearchButton" alignment="CENTER_RIGHT" mnemonicParsing="false" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Reset" textFill="WHITE">
+                  <Button fx:id="resetSearchButton" alignment="CENTER_RIGHT" mnemonicParsing="false" style="-fx-background-color: FF8E04; -fx-background-radius: 5;" text="Reset" textFill="WHITE">
                      <font>
                         <Font name="Segoe UI Bold" size="13.0" />
                      </font>
                   </Button>
-                  <Button fx:id="cercaButton" alignment="CENTER_RIGHT" layoutX="800.0" layoutY="10.0" mnemonicParsing="false" style="-fx-background-color: #2B6A94; -fx-background-radius: 5;" text="Cerca" textFill="WHITE">
+                  <Button fx:id="cercaButton" alignment="CENTER_RIGHT" layoutX="800.0" layoutY="10.0" mnemonicParsing="false" style="-fx-background-color: FF8E04; -fx-background-radius: 5;" text="Cerca" textFill="WHITE">
                      <font>
                         <Font name="Segoe UI Bold" size="13.0" />
                      </font>
@@ -178,28 +178,36 @@
                   </Button>
                </children>
             </HBox>
-                                <HBox spacing="10.0">
-                                   <children>
-                                      <VBox prefHeight="55.0" prefWidth="0.0" spacing="3.0" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER" spacing="10.0" style="-fx-border-radius: 8; -fx-border-color: FF8E04; -fx-border-width: 2; -fx-background-color: FEB363; -fx-background-radius: 8;">
+               <children>
+                  <ImageView fitHeight="43.0" fitWidth="43.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@filter_icon.png" />
+                     </image>
+                     <HBox.margin>
+                        <Insets left="5.0" />
+                     </HBox.margin>
+                  </ImageView>
+                                      <VBox alignment="CENTER" prefHeight="55.0" prefWidth="0.0" spacing="3.0" HBox.hgrow="ALWAYS">
                                          <children>
-                                            <Label text="Cognome" />
                                             <TextField fx:id="filterCognomeField" promptText="Filtra cognome" />
                                          </children>
                                       </VBox>
-                                      <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                      <VBox alignment="CENTER" spacing="3.0" HBox.hgrow="ALWAYS">
                                          <children>
-                                            <Label text="Email" />
                                             <TextField fx:id="filterEmailField" promptText="Filtra Email" />
                                          </children>
                                       </VBox>
-                  <VBox layoutX="436.0" layoutY="10.0" spacing="3.0">
+                  <VBox alignment="CENTER" spacing="3.0">
                      <children>
-                        <Label text="Dipartimento" />
                         <TextField fx:id="filterDipartimentoField" promptText="Filtra Dipartimento" />
                      </children>
                   </VBox>
-                                   </children>
-                                </HBox>
+               </children>
+               <padding>
+                  <Insets bottom="3.0" left="3.0" right="3.0" top="3.0" />
+               </padding>
+            </HBox>
             <StackPane>
                <children>
                                       <TableView fx:id="tableFilterResult" VBox.vgrow="ALWAYS">
