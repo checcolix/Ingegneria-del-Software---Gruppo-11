@@ -6,7 +6,6 @@
 package it.unisa.diem.softeng.gruppo11.elenchi;
 import it.unisa.diem.softeng.gruppo11.database.*;
 import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
-import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.util.*;
 import java.util.logging.Level;
@@ -28,12 +27,12 @@ import org.apache.commons.lang3.StringUtils;
 public class ElencoDocente extends Elenco<Docente>{
     
     /**
-    * @brief Costruisce un elenco di aule collegato alla repository indicata.
+    * @brief Costruisce un elenco di docenti collegato alla repository indicata.
     *
     * @pre  repository non è null.
     * @post L'elenco è collegato alla repository e interagisce con la persistenza esclusivamente attraverso di essa.
     *
-    * @param[in] repository interfaccia verso il meccanismo di persistenza delle aule
+    * @param[in] repository interfaccia verso il meccanismo di persistenza dei docenti
     */
     public ElencoDocente(Repository<Docente> repository){
         super(repository);
@@ -90,6 +89,8 @@ public class ElencoDocente extends Elenco<Docente>{
         String[] filtri = {"cognome", "email", "dipartimento"};
         String[] valori = {cognome, email, dipartimento}; 
         List<Docente> filtrati = super.repository.scaricaConFiltro(filtri, valori);
+         for(Docente d : filtrati)
+            super.elementi.putIfAbsent(d.getEmail(), d);
         return filtrati;
    }
        

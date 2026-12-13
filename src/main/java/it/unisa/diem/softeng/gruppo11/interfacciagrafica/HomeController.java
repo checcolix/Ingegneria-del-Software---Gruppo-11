@@ -77,7 +77,7 @@ public class HomeController implements Initializable {
         this.model = operatoreModel;
         this.operatoreSessione = operatore;
 
-        docentiController.initModel(docenteModel, prenotazioneModel);
+        docentiController.initModel(docenteModel);
         auleController.initModel(aulaModel, prenotazioneModel);
         prenotazioniController.initModel(prenotazioneModel, aulaModel, docenteModel, operatoreSessione);
 

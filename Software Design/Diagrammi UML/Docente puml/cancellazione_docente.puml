@@ -1,5 +1,5 @@
 @startuml
-title Diagramma di Sequenza Dettagliato e Sicuro - Cancellazione Docente (Caso d'Uso)
+title Diagramma di Sequenza - Cancellazione Docente (Caso d'Uso)
 
 autonumber
 actor Utente as "Utente\n(Operatore)"

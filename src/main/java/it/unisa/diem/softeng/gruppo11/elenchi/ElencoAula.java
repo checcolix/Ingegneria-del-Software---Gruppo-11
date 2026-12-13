@@ -20,7 +20,6 @@ package it.unisa.diem.softeng.gruppo11.elenchi;
 import it.unisa.diem.softeng.gruppo11.database.*;
 import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
-import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -66,6 +65,8 @@ public class ElencoAula extends Elenco<Aula> {
         String[] filtri = {"nome", "codice", "capienza","elettrificata"};
         String[] valori = {aulaNome, codice, capienza == null ? null : String.valueOf(capienza), elettrificata==null? null:String.valueOf(elettrificata)}; 
         List<Aula> filtrate = super.repository.scaricaConFiltro(filtri, valori);
+        for(Aula a : filtrate)
+            super.elementi.putIfAbsent(a.getCodice(), a);
         return filtrate;
    }
 
