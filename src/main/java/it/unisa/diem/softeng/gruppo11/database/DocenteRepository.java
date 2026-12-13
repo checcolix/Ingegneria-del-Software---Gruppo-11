@@ -74,13 +74,13 @@ public class DocenteRepository implements Repository<Docente>{
             // Esso contiene le righe e le colonne dei risultati restituiti da una query SELECT.
             ResultSet rs = stmt.executeQuery();
             while (rs.next()) {
-                // 1. Recupera l'oggetto Array SQL dalla colonna del ResultSet
+                // Recupera l'oggetto Array SQL dalla colonna del ResultSet
                 java.sql.Array corsiSql = rs.getArray("corsi_sostenuti");
 
-                // 2. Estrae l'array Java nativo e lo converte in String[]
+                // Estrae l'array Java nativo e lo converte in String[]
                 String[] arrayCorsi = (String[]) corsiSql.getArray();
 
-                // 3. Converte l'array in List e popola il nuovo ArrayList
+                // Converte l'array in List e popola il nuovo ArrayList
                 ArrayList<String> corsiSostenuti = new ArrayList<>(Arrays.asList(arrayCorsi));
                 
                 Docente d = new Docente(

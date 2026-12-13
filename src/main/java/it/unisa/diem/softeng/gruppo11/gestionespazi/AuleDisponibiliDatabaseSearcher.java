@@ -36,7 +36,7 @@ public class AuleDisponibiliDatabaseSearcher implements AuleDisponibiliSearcher{
      *
      * @pre  elemento non è null, e elemento.getDataOraInizio() ed elemento.getDataOraFine() non sono null.
      * @pre  elemento.getDataOraInizio() è precedente a elemento.getDataOraFine().
-     * @param[in] elemento l'oggetto Prenotazione da cui ricavare la fascia oraria da verificare
+     * @param[in] occorrenze lista di intervalli temporali [inizio, fine] da verificare
      * @return la lista delle aule libere nell'intervallo richiesto (lista vuota se nessuna è libera)
      * @throws DatabaseException se l'accesso al database fallisce
      */

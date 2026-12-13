@@ -39,12 +39,12 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
     
     
     /**
-    * @brief Costruisce un elenco di aule collegato alla repository indicata.
+    * @brief Costruisce un elenco di Prenotazioni collegato alla repository indicata.
     *
     * @pre  repository non è null.
     * @post L'elenco è collegato alla repository e interagisce con la persistenza esclusivamente attraverso di essa.
     *
-    * @param[in] repository interfaccia verso il meccanismo di persistenza delle aule
+    * @param[in] repository interfaccia verso il meccanismo di persistenza delle prenotazioni
     */
     public ElencoPrenotazione(Repository<Prenotazione> repository){
         super(repository);

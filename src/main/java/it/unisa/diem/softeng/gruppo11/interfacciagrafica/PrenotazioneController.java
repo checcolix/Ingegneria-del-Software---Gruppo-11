@@ -327,7 +327,7 @@ public class PrenotazioneController implements Initializable {
             boolean ricorrenza = newPrenotazioneSiRicorrenza.isSelected();
             LocalDate dataFineRicorrenza = newPrenotazioneTermineRicorrenza.getValue();
 
-            // 1. Calcola tutti gli intervalli (singolo o ricorrenti) e verifica se il docente è già impegnato
+            // Calcola tutti gli intervalli (singolo o ricorrenti) e verifica se il docente è già impegnato
             List<LocalDateTime[]> intervalli = calcolaIntervalliPrenotazione(data, dataFineRicorrenza);
             String messaggioErrore = model.verificaDisponibilitaDocente(docente, intervalli);
             if(messaggioErrore!=null){
@@ -340,7 +340,7 @@ public class PrenotazioneController implements Initializable {
                 return;// Interrompe l'inserimento e mantiene intatti tutti i campi del form
             }
 
-            // 2. Inserimento sul DB (avendo già gli intervalli pronti, puoi anche riutilizzarli direttamente!)
+            // Inserimento delle prenotaioni sul DB 
             String idRicorrenza = ricorrenza ? UUID.randomUUID().toString() : null;
             try {
                 for (LocalDateTime[] slot : intervalli) {

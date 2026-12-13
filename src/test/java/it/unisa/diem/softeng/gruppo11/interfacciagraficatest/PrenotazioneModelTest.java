@@ -54,9 +54,7 @@ public class PrenotazioneModelTest {
         docente2 = new Docente("Luigi", "Bianchi", "l.bianchi@unisa.it", "DIEM", new ArrayList<>());
     }
 
-    // =========================================================================
     // 1. TEST getAuleLibere
-    // =========================================================================
 
     @Test
     public void testGetAuleLibere() throws Exception {
@@ -82,9 +80,7 @@ public class PrenotazioneModelTest {
         assertThrows(DatabaseException.class, () -> instance.getAuleLibere(occorrenze));
     }
 
-    // =========================================================================
     // 2. TEST verificaDisponibilitaDocente
-    // =========================================================================
 
     @Test
     public void testVerificaDisponibilitaDocenteLiberoConFasciaAdiacente() throws Exception {
@@ -143,9 +139,7 @@ public class PrenotazioneModelTest {
         assertTrue(result.contains("Impossibile verificare la disponibilità del docente"));
     }
 
-    // =========================================================================
     // 3. TEST eliminaPrenotazioneRicorrente
-    // =========================================================================
 
     @Test
     public void testEliminaPrenotazioneRicorrenteConIntervallo() throws Exception {
@@ -187,9 +181,7 @@ public class PrenotazioneModelTest {
         assertEquals(1, instance.getLista().size());
     }
 
-    // =========================================================================
     // 4. TEST modificaRicorrenzeFuture
-    // =========================================================================
 
     @Test
     public void testModificaRicorrenzeFutureTutteOk() throws Exception {
@@ -263,9 +255,7 @@ public class PrenotazioneModelTest {
         assertFalse(instance.modificaRicorrenzeFuture(singola, aula2, docente2, TipoAttivita.Esame, "Test"));
     }
 
-    // =========================================================================
     // 5. TEST generaIntervalliRicorrenti
-    // =========================================================================
 
     @Test
     public void testGeneraIntervalliRicorrenti() {
@@ -307,9 +297,7 @@ public class PrenotazioneModelTest {
         assertEquals(2, result.size());
     }
 
-    // =========================================================================
-    // CLASSI STUB IN MEMORIA (sostituiscono il DB senza librerie esterne)
-    // =========================================================================
+    // Stub in memoria per i test
 
     private static class RepositoryPrenotazioniFake implements Repository<Prenotazione> {
 

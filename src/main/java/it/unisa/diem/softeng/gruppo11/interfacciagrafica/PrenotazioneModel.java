@@ -66,7 +66,7 @@ public class PrenotazioneModel extends Model<Prenotazione, ElencoPrenotazione> {
     */    
     public String verificaDisponibilitaDocente(Docente docente,List<LocalDateTime[]> intervalli){
          
-        // 1. Calcola tutti gli intervalli (singolo o ricorrenti) e verifica se il docente è già impegnato
+        // Calcola tutti gli intervalli (singolo o ricorrenti) e verifica se il docente è già impegnato
             for (LocalDateTime[] slot : intervalli) {
                 try {
                     /*invoco il metodo cerca così da poppolare l'elenco con le sole prenotazioni che interessano l'intervallo passato, così non interrogo l'intero database

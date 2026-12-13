@@ -134,7 +134,7 @@ public class AulaController implements Initializable {
             });
         
                 
-        // 1. Capienza
+        // Capienza
         filterCapienzaField.setTextFormatter(new TextFormatter<>(c -> {
             if (!c.getControlNewText().matches("\\d*")) {
                 return null;
@@ -153,7 +153,7 @@ public class AulaController implements Initializable {
             return c;
         }));
 
-        // 2. Codice
+        // Codice
         filterCodiceField.setTextFormatter(new TextFormatter<>(c -> {
             String vecchioTesto = c.getControlText().trim();
             String nuovoTesto = c.getControlNewText().trim();
@@ -170,7 +170,7 @@ public class AulaController implements Initializable {
             return c;
         }));
 
-        // 3. Nome
+        // Nome
         filterNomeField.setTextFormatter(new TextFormatter<>(c -> {
             String vecchioTesto = c.getControlText().trim();
             String nuovoTesto = c.getControlNewText().trim();
@@ -187,7 +187,7 @@ public class AulaController implements Initializable {
             return c;
         }));
 
-        // 4. Elettrificazione (CheckBox -> usa setOnAction, passa true se selezionata, false altrimenti)
+        // Elettrificazione (CheckBox -> usa setOnAction, passa true se selezionata, false altrimenti)
         elettrificazioneFillterButton.setOnAction(e -> {
             Integer capienza = StringUtils.isBlank(filterCapienzaField.getText())
                     ? null : Integer.valueOf(filterCapienzaField.getText().trim());
