@@ -29,6 +29,7 @@ import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
@@ -65,6 +66,8 @@ public class HomeController implements Initializable {
     @FXML private Label orarioCorrente;
     private Timeline orologio;
     @FXML private ImageView iconaOperatore;
+    @FXML
+    private TabPane tabPane;
 
     /**
      * @brief Passa i Model ai controller dei tab, anch'esso possiede il model di aula, docente e prenotazione

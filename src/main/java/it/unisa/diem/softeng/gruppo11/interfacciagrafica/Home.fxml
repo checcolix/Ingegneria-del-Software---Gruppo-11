@@ -14,13 +14,8 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<StackPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="751.0" prefWidth="1061.0" style="-fx-background-color: #ECEF99;" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.HomeController">      
-    <children>
-     <ImageView fitHeight="843.0" fitWidth="1298.0" pickOnBounds="true" preserveRatio="true" StackPane.alignment="CENTER">
-         <image>
-            <Image url="@unisa_1920x1080_v2.png" />
-         </image>
-      </ImageView> 
+<StackPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="751.0" prefWidth="1061.0" style="-fx-background-color: F1F5F9;" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.HomeController">      
+    <children> 
       <VBox alignment="TOP_CENTER" StackPane.alignment="CENTER">
          <children>
             <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" prefHeight="100.0" style="-fx-background-color: #0b2240;">
@@ -44,7 +39,7 @@
                   <Region prefHeight="120.0" prefWidth="400.0" HBox.hgrow="ALWAYS" />
                   <HBox alignment="CENTER_RIGHT" minWidth="-Infinity" HBox.hgrow="ALWAYS">
                      <children>
-                        <Label fx:id="orarioCorrente" minWidth="-Infinity" text="--:--:--" textFill="WHITE">
+                        <Label fx:id="orarioCorrente" minWidth="-Infinity" text="--:--:--" textFill="#ffae19">
                            <font>
                               <Font name="System Bold" size="22.0" />
                            </font>

@@ -18,7 +18,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<HBox spacing="15.0" style="-fx-background-color: #D7E7F0E6;" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.AulaController">
+<HBox spacing="15.0" style="-fx-background-color: F1F5F9;" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.AulaController">
                        <padding>
                           <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                        </padding>
@@ -27,9 +27,9 @@
                           <VBox maxWidth="-Infinity" minWidth="-Infinity" prefWidth="430.0" spacing="12.0">
                              <children>
                                       <!-- Card Nuova Aula -->
-                                <VBox style="-fx-background-color: #F4F8FA; -fx-background-radius: 8; -fx-border-color: #B8D0DE; -fx-border-radius: 8;" VBox.vgrow="ALWAYS">
+                                <VBox style="-fx-background-color: #F4F8FA; -fx-background-radius: 8; -fx-border-color: FF8C00; -fx-border-radius: 8;" VBox.vgrow="ALWAYS">
                                    <children>
-                                      <HBox style="-fx-background-color: FEB363; -fx-background-radius: 7 7 0 0;">
+                                      <HBox style="-fx-background-color: FFAE19; -fx-background-radius: 7 7 0 0;">
                                          <padding>
                                             <Insets bottom="6.0" left="12.0" right="12.0" top="6.0" />
                                          </padding>
@@ -84,7 +84,7 @@
                                                   <Insets top="8.0" />
                                                </padding>
                                                <children>
-                                                  <Button fx:id="insertAulaButton" mnemonicParsing="false" prefHeight="30.0" prefWidth="180.0" style="-fx-background-color: FF8E04; -fx-background-radius: 5;" text="Inserisci Aula" textFill="WHITE">
+                                                  <Button fx:id="insertAulaButton" mnemonicParsing="false" prefHeight="30.0" prefWidth="180.0" style="-fx-background-color: FF8C00; -fx-background-radius: 5;" text="Inserisci Aula" textFill="WHITE">
                                                      <font>
                                                         <Font name="Segoe UI Bold" size="13.0" />
                                                      </font>
@@ -97,7 +97,7 @@
                                 </VBox>
 
                                       <!-- Barra Notifiche Aule -->
-                                <HBox alignment="CENTER_LEFT" style="-fx-background-color: FF8E04; -fx-background-radius: 6;">
+                                <HBox alignment="CENTER_RIGHT" style="-fx-background-color: FF8C00; -fx-background-radius: 6;">
                                    <padding>
                                       <Insets bottom="6.0" left="12.0" right="8.0" top="6.0" />
                                    </padding>
@@ -119,14 +119,14 @@
                           </VBox>
 
                                 <!-- Colonna Destra Aule -->
-                          <VBox spacing="10.0" style="-fx-background-color: WHITE; -fx-background-radius: 8; -fx-border-color: #B8D0DE; -fx-border-radius: 8;" HBox.hgrow="ALWAYS">
+                          <VBox spacing="10.0" style="-fx-background-color: #F4F8FA; -fx-background-radius: 8; -fx-border-color: FF8C00; -fx-border-radius: 8;" HBox.hgrow="ALWAYS">
                              <padding>
                                 <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                              </padding>
                              <children>
             <HBox prefHeight="18.0" prefWidth="973.0">
                <children>
-                                      <VBox prefHeight="43.0" prefWidth="173.0" spacing="2.0">
+                                      <VBox prefHeight="43.0" prefWidth="202.0" spacing="2.0">
                                          <children>
                                             <Label text="Elenco Aule" textFill="#1A1A1A">
                                                <font>
@@ -141,7 +141,7 @@
                                          </children>
                                       </VBox>
                   <Region maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS" />
-                  <Button fx:id="resetSearchButton" alignment="CENTER_RIGHT" mnemonicParsing="false" style="-fx-background-color: FF8E04; -fx-background-radius: 5;" text="Reset" textFill="WHITE">
+                  <Button fx:id="resetSearchButton" alignment="CENTER_RIGHT" mnemonicParsing="false" style="-fx-background-color: FF8E04; -fx-background-radius: 5;" text="Reset Filtri" textFill="WHITE">
                      <font>
                         <Font name="Segoe UI Bold" size="13.0" />
                      </font>
@@ -156,7 +156,7 @@
                   </Button>
                </children>
             </HBox>
-            <HBox alignment="CENTER" spacing="10.0" style="-fx-border-radius: 8; -fx-border-color: FF8E04; -fx-border-width: 2; -fx-background-color: FEB363; -fx-background-radius: 8;">
+            <HBox alignment="CENTER" prefHeight="65.0" prefWidth="1111.0" spacing="10.0" style="-fx-border-radius: 8; -fx-border-color: FF8C00; -fx-border-width: 2; -fx-background-color: FFAE19; -fx-background-radius: 8;">
                <children>
                   <ImageView fitHeight="43.0" fitWidth="43.0" pickOnBounds="true" preserveRatio="true">
                      <image>

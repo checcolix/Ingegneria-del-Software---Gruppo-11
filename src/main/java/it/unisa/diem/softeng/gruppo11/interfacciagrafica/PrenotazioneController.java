@@ -214,6 +214,10 @@ public class PrenotazioneController implements Initializable {
     private HBox hboxSingola;
     private static final int dataOraFineDefault = 19;
     private static final int dataOraInizioDefault = 8;
+    @FXML
+    private HBox hboxTermineRicorrenza;
+    @FXML
+    private HBox hboxRipetizione;
 
 
     @Override
