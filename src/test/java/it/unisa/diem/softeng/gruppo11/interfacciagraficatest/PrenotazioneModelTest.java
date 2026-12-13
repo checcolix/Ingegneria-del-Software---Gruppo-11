@@ -257,7 +257,6 @@ public class PrenotazioneModelTest {
 
     @Test
     public void testModificaRicorrenzeFutureNonRicorrente() throws Exception {
-        System.out.println("modificaRicorrenzeFuture - idRicorrenza null");
         Prenotazione singola = new Prenotazione("P_SING", aula1, docente1, TipoAttivita.Altro, "Riunione",
                 LocalDateTime.now().plusDays(2), LocalDateTime.now().plusDays(2).plusHours(1), "OP1", null);
 
@@ -270,7 +269,6 @@ public class PrenotazioneModelTest {
 
     @Test
     public void testGeneraIntervalliRicorrenti() {
-        System.out.println("generaIntervalliRicorrenti");
         // 14, 21 e 28 Dicembre 2026 sono tutti lunedì
         LocalDate dataInizio = LocalDate.of(2026, 12, 14);
         LocalDate dataFine = LocalDate.of(2026, 12, 28);
@@ -296,7 +294,6 @@ public class PrenotazioneModelTest {
 
     @Test
     public void testGeneraIntervalliRicorrentiPassoBisettimanale() {
-        System.out.println("generaIntervalliRicorrenti - passo 2 settimane");
         LocalDate dataInizio = LocalDate.of(2026, 12, 14);
         LocalDate dataFine = LocalDate.of(2026, 12, 28);
 
