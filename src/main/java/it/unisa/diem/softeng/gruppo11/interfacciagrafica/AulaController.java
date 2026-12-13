@@ -8,11 +8,7 @@ package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
 import java.net.URL;
-import java.time.LocalDateTime;
 import java.util.*;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -121,11 +117,7 @@ public class AulaController implements Initializable {
                     conferma.showAndWait().ifPresent(risposta -> {
                         if (risposta == elimina) {
                             try {
-                                model.rimuovi(a);
-                                List<Prenotazione> prenotazioniDocente=prenotazioneModel.getElenco().cerca(a.getCodice(),null, null, null, LocalDateTime.now(), null, null);
-                                for(Prenotazione p:prenotazioniDocente){
-                                    prenotazioneModel.rimuovi(p);
-                                }
+                                model.rimuoviConPrenotazioni(a);
                             } catch (DatabaseException ex) {
                                 AlertHelper.mostra("Aula non eliminabile", "Aula non eliminabile", ex.getMessage());
                             }
