@@ -1,10 +1,8 @@
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
-import com.password4j.*;
-import com.password4j.Password;
 import com.password4j.Argon2Function;
+import com.password4j.Password;
 import com.password4j.types.Argon2;
-
 import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.persone.Operatore;
 import java.io.IOException;
@@ -12,19 +10,37 @@ import java.net.URL;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ResourceBundle;
-import javafx.animation.*;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
-import javafx.fxml.*;
-import javafx.geometry.*;
-import javafx.scene.*;
-import javafx.scene.control.*;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
+import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.SVGPath;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import javafx.application.*;
-import javafx.geometry.*;
-import javafx.scene.layout.*;
 
 /**
  * @author sebastiano
@@ -33,7 +49,6 @@ import javafx.scene.layout.*;
  */
 public class HomeController implements Initializable {
 
-    // [MODIFICA] Stessa configurazione Argon2 di LoginService e RegistrazioneService
     private static final Argon2Function ARGON2 =
             Argon2Function.getInstance(19456, 2, 1, 32, Argon2.ID);
 
@@ -56,8 +71,7 @@ public class HomeController implements Initializable {
     @FXML private Label orarioCorrente;
     private Timeline orologio;
     @FXML private ImageView iconaOperatore;
-    @FXML
-    private TabPane tabPane;
+    @FXML private TabPane tabPane;
 
     /**
      * @brief Passa i Model ai controller dei tab, anch'esso possiede il model di aula, docente e prenotazione
@@ -82,26 +96,40 @@ public class HomeController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        
         tabPane.setStyle("-fx-focus-color: transparent; -fx-faint-focus-color: transparent;");
+        tabPane.setTabMinWidth(400);
+        tabPane.setTabMaxWidth(400);
+
         Platform.runLater(() -> {
             tabPane.applyCss();
             tabPane.layout();
+
+            Region headerBg = (Region) tabPane.lookup(".tab-header-background");
+            if (headerBg != null) {
+                headerBg.setStyle("-fx-background-color: #F1F5F9; -fx-border-width: 0;");
+            }
+
             StackPane headerArea = (StackPane) tabPane.lookup(".tab-header-area");
             Region headersRegion = (Region) tabPane.lookup(".headers-region");
             if (headerArea != null && headersRegion != null) {
-                headerArea.widthProperty().addListener((obs, o, n) ->
-                    headersRegion.setTranslateX(Math.max(0, (n.doubleValue() - headersRegion.getWidth()) / 2.0))
-                );
-                headersRegion.widthProperty().addListener((obs, o, n) ->
-                    headersRegion.setTranslateX(Math.max(0, (headerArea.getWidth() - n.doubleValue()) / 2.0))
-                );
-                headersRegion.setTranslateX(Math.max(0, (headerArea.getWidth() - headersRegion.getWidth()) / 2.0));
+                headerArea.setStyle("-fx-padding: 8 0 0 0;");
+                Runnable centraTab = () -> {
+                    double offset = Math.max(0, (headerArea.getWidth() - headersRegion.getWidth()) / 2.0);
+                    headersRegion.setTranslateX(offset);
+                };
+                headerArea.widthProperty().addListener((obs, o, n) -> centraTab.run());
+                headersRegion.widthProperty().addListener((obs, o, n) -> centraTab.run());
+                centraTab.run();
             }
         });
-        inizializzaStileTab(auleTab, "Aule");
-        inizializzaStileTab(docentiTab, "Docenti");
-        inizializzaStileTab(prenotazioniTab, "Prenotazioni");
+
+        String iconaAule = "M3 5h18v11H3V5zm2 2v7h14V7H5zm-2 11h18v2H3v-2z";
+        String iconaDocenti = "M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm0 14c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z";
+        String iconaPrenotazioni = "M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10z";
+
+        inizializzaStileTab(auleTab, "Aule", iconaAule);
+        inizializzaStileTab(docentiTab, "Docenti", iconaDocenti);
+        inizializzaStileTab(prenotazioniTab, "Prenotazioni", iconaPrenotazioni);
         initOrologio();
 
         docentiTab.setOnSelectionChanged(e -> {
@@ -119,9 +147,7 @@ public class HomeController implements Initializable {
         });
 
         modificaAccountButton.setOnAction(a -> apriDialogModifica(operatoreSessione));
-
         logoutButton.setOnMouseClicked(a -> logout());
-
         iconaOperatore.setOnMouseClicked(e ->
             AlertHelper.mostra(Alert.AlertType.INFORMATION, "Informazioni Operatore",
                 "Nome: " + operatoreSessione.getNome() + "\nCognome: " + operatoreSessione.getCognome(),
@@ -214,7 +240,7 @@ public class HomeController implements Initializable {
                 String errore = null;
                 if (!email.matches("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+")) {
                     errore = "Formato email non valido.";
-                } else if (cambioPassword && !Password.check(vecchia, o.getPassword()).with(Argon2Function.getInstance(19456, 2, 1, 32, Argon2.ID))) {
+                } else if (cambioPassword && !Password.check(vecchia, o.getPassword()).with(ARGON2)) {
                     errore = "La password attuale non è corretta.";
                 } else if (cambioPassword && !nuova1.equals(nuova2)) {
                     errore = "Le due password non coincidono!";
@@ -232,8 +258,8 @@ public class HomeController implements Initializable {
                             nomeField.getText().trim(),
                             cognomeField.getText().trim(),
                             email.toLowerCase(),
-                            cambioPassword ? Password.hash(nuova1).addRandomSalt(16).with(Argon2Function.getInstance(19456, 2, 1, 32, Argon2.ID)).getResult() : null);
-                } catch (IllegalArgumentException ex) {      // email già in uso (FI4.8)
+                            cambioPassword ? Password.hash(nuova1).addRandomSalt(16).with(ARGON2).getResult() : null);
+                } catch (IllegalArgumentException ex) {
                     AlertHelper.mostra("Errore", "Email già in uso", ex.getMessage());
                 } catch (DatabaseException ex) {
                     AlertHelper.mostra("Errore", "Errore nel salvataggio su database", ex.getMessage());
@@ -241,30 +267,45 @@ public class HomeController implements Initializable {
             }
         });
     }
-    // Metodo helper per impostare lo stile in base allo stato selezionato
-   private void inizializzaStileTab(Tab tab, String titolo) {
+
+    private void inizializzaStileTab(Tab tab, String titolo, String svgData) {
+        SVGPath icona = new SVGPath();
+        icona.setContent(svgData);
+        icona.setScaleX(0.75);
+        icona.setScaleY(0.75);
+
         Label label = new Label(titolo);
+        HBox contenutoTab = new HBox(8, icona, label);
+        contenutoTab.setAlignment(Pos.CENTER);
+
         tab.setText(null);
-        tab.setGraphic(label);
+        tab.setGraphic(contenutoTab);
 
         Runnable aggiorna = () -> {
             if (tab.isSelected()) {
                 tab.setStyle(
-                    "-fx-background-color: derive(#FF8C00, 40%), linear-gradient(to bottom, #FFAE19 0%, #FF8C00 100%);" +
-                    "-fx-background-insets: 0, 1 0 0 0;" +
-                    "-fx-background-radius: 6 6 0 0, 5 5 0 0;" +
-                    "-fx-border-color: #0B2240;" +
-                    "-fx-border-width: 1.5;" +
-                    "-fx-border-radius: 6 6 0 0;"
+                    "-fx-background-color: linear-gradient(to right, #F59E0B, #EA580C);" +
+                    "-fx-background-insets: 0 6 0 6;" +
+                    "-fx-background-radius: 8;" +
+                    "-fx-border-color: #EA580C;" +
+                    "-fx-border-insets: 0 6 0 6;" +
+                    "-fx-border-width: 1;" +
+                    "-fx-border-radius: 8;"
                 );
-                label.setStyle("-fx-text-fill: white; -fx-font-weight: bold;");
+                label.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px;");
+                icona.setFill(Color.WHITE);
             } else {
                 tab.setStyle(
-                    "-fx-background-radius: 6 6 0 0;" +
+                    "-fx-background-color: linear-gradient(to bottom, #F1F5F9, #E2E8F0);" +
+                    "-fx-background-insets: 0 6 0 6;" +
+                    "-fx-background-radius: 8;" +
+                    "-fx-border-color: #CBD5E1;" +
+                    "-fx-border-insets: 0 6 0 6;" +
                     "-fx-border-width: 1;" +
-                    "-fx-border-radius: 6 6 0 0;"
+                    "-fx-border-radius: 8;"
                 );
-                label.setStyle("-fx-text-fill: #1A1A1A; -fx-font-weight: normal;");
+                label.setStyle("-fx-text-fill: #1E293B; -fx-font-weight: normal; -fx-font-size: 13px;");
+                icona.setFill(Color.web("#1E293B"));
             }
         };
 

@@ -14,8 +14,8 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<StackPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="751.0" prefWidth="1061.0" style="-fx-background-color: F1F5F9;" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.HomeController">      
-    <children> 
+<StackPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="751.0" prefWidth="1061.0" style="-fx-background-color: #F1F5F9;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.HomeController">
+   <children>
       <VBox alignment="TOP_CENTER" StackPane.alignment="CENTER">
          <children>
             <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" prefHeight="100.0" style="-fx-background-color: #0b2240;">
@@ -28,18 +28,27 @@
                         <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                      </HBox.margin>
                   </ImageView>
-                  <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Gestione Segreteria - UniSA">
-                     <font>
-                        <Font name="System Bold" size="30.0" />
-                     </font>
+                  <VBox alignment="CENTER_LEFT" spacing="2.0">
+                     <children>
+                        <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Gestione Segreteria - UniSA">
+                           <font>
+                              <Font name="System Bold" size="28.0" />
+                           </font>
+                        </Text>
+                        <Text fill="#CBD5E1" strokeType="OUTSIDE" strokeWidth="0.0" text="Università degli Studi di Salerno">
+                           <font>
+                              <Font size="13.0" />
+                           </font>
+                        </Text>
+                     </children>
                      <HBox.margin>
-                        <Insets bottom="35.0" left="10.0" right="10.0" top="35.0" />
+                        <Insets left="10.0" right="10.0" />
                      </HBox.margin>
-                  </Text>
-                  <Region prefHeight="120.0" prefWidth="400.0" HBox.hgrow="ALWAYS" />
+                  </VBox>
+                  <Region prefHeight="120.0" prefWidth="200.0" HBox.hgrow="ALWAYS" />
                   <HBox alignment="CENTER_RIGHT" minWidth="-Infinity" HBox.hgrow="ALWAYS">
                      <children>
-                        <Label fx:id="orarioCorrente" minWidth="-Infinity" text="--:--:--" textFill="#ffae19">
+                        <Label fx:id="orarioCorrente" minWidth="-Infinity" text="--:--" textFill="#ffae19">
                            <font>
                               <Font name="System Bold" size="22.0" />
                            </font>
@@ -57,7 +66,7 @@
                               <Insets left="20.0" right="20.0" />
                            </HBox.margin>
                            <font>
-                              <Font name="Segoe UI" size="12.0" />
+                              <Font name="System" size="12.0" />
                            </font>
                         </Button>
                         <ImageView fx:id="logoutButton" fitHeight="44.0" fitWidth="44.0" pickOnBounds="true" preserveRatio="true">
@@ -72,27 +81,24 @@
                   </HBox>
                </children>
             </HBox>
-               <TabPane fx:id="tabPane" style="-fx-padding: 0 0 0 0;" tabClosingPolicy="UNAVAILABLE" tabMaxHeight="1000.0" tabMaxWidth="1000.0" tabMinHeight="35.0" tabMinWidth="400.0" VBox.vgrow="ALWAYS">
-                <tabs>
-                <Tab fx:id="auleTab" text="Aule">
-                  <content>
-                    <fx:include fx:id="aule" source="Aule.fxml" />
-                  </content>
-                </Tab>
-                <Tab fx:id="docentiTab" text="Docenti">
-                  <content>
-                    <fx:include fx:id="docenti" source="Docenti.fxml" />
-                  </content>
-                </Tab>
-                <Tab fx:id="prenotazioniTab" text="Prenotazioni">
-                  <content>
-                    <fx:include fx:id="prenotazioni" source="Prenotazioni.fxml" />
-                  </content>
-                </Tab>
-              </tabs>
-               <VBox.margin>
-                  <Insets />
-               </VBox.margin>
+            <TabPane fx:id="tabPane" style="-fx-padding: 6 0 0 0;" tabClosingPolicy="UNAVAILABLE" tabMaxHeight="1000.0" tabMaxWidth="1000.0" tabMinHeight="38.0" tabMinWidth="260.0" VBox.vgrow="ALWAYS">
+               <tabs>
+                  <Tab fx:id="auleTab" text="Aule">
+                     <content>
+                        <fx:include fx:id="aule" source="Aule.fxml" />
+                     </content>
+                  </Tab>
+                  <Tab fx:id="docentiTab" text="Docenti">
+                     <content>
+                        <fx:include fx:id="docenti" source="Docenti.fxml" />
+                     </content>
+                  </Tab>
+                  <Tab fx:id="prenotazioniTab" text="Prenotazioni">
+                     <content>
+                        <fx:include fx:id="prenotazioni" source="Prenotazioni.fxml" />
+                     </content>
+                  </Tab>
+               </tabs>
             </TabPane>
          </children>
       </VBox>
