@@ -302,6 +302,7 @@ public class AulaController implements Initializable {
         dialog.setHeaderText("Modifica i dati dell' aula");
 
         TextField codiceField = new TextField(a.getCodice());
+        codiceField.setDisable(true);
         TextField edificioField = new TextField(a.getEdificio());
         TextField pianoField = new TextField(String.valueOf(a.getPiano()));
         TextField capienzaField = new TextField(String.valueOf(a.getCapienza()));
@@ -326,44 +327,27 @@ public class AulaController implements Initializable {
 
         Node salvaBtn = dialog.getDialogPane().lookupButton(salva);
         salvaBtn.disableProperty().bind(
-            codiceField.textProperty().isEmpty()
-            .or(edificioField.textProperty().isEmpty())
+            edificioField.textProperty().isEmpty()
             .or(capienzaField.textProperty().isEmpty())
             .or(nomeField.textProperty().isEmpty()));
         
        // Aula a, String newNome, String newEdificio, Integer newPiano, Integer newCapienza){
-                dialog.showAndWait().ifPresent(risposta -> {
+        dialog.showAndWait().ifPresent(risposta -> {
             if (risposta == salva) {
-                String nuovoCodice = codiceField.getText().trim();
                 String nome = nomeField.getText().trim();
                 String edificio = edificioField.getText().trim();
                 int piano = Integer.parseInt(pianoField.getText().trim());
                 int capienza = Integer.parseInt(capienzaField.getText().trim());
                 boolean elettrificata = elettrificataField.isSelected();
-                //se il codice non è stato modificato
-                if (nuovoCodice.equals(a.getCodice())) {
-                    try {
-                        //fai un normale aggiornamento
-                        model.getElenco().modificaAula(a, nome, edificio, piano, capienza, elettrificata);
-                    } catch (DatabaseException ex) {
-                        AlertHelper.mostra("Aula già presente", "Aula già presente", "Esiste già un'aula con codice " + a.getCodice() + ".");
-                    }
-                } else {
-                    //se il codice cambia, dovendo rimanere univoco, tolgo il vecchio e metto la nuova aula se il codice non è uguale ad un altro
-                    Aula nuova = new Aula(nuovoCodice, nome, edificio, piano, capienza, elettrificata, true);
-                    try {
-                        if (model.aggiungi(nuova)) {
-                            model.rimuovi(a);
-                        } else {
-                            //se model.aggiungi return false, allora vuol dire che il nuovo codice va in conflitto con un altro
-                            AlertHelper.mostra("Aula già presente", "Aula già presente", "Esiste già un'aula con codice " + nuovoCodice + ".");
-                        }
-                    } catch (DatabaseException ex) {
-                        AlertHelper.mostra("Aula già presente", "Aula già presente", ex.getMessage());
-                    }
+
+                try {
+                    model.modifica(a, nome, edificio, piano, capienza, elettrificata);
+                } catch (DatabaseException ex) {
+                    AlertHelper.mostra("Errore di aggiornamento", "Impossibile modificare l'aula", ex.getMessage());
                 }
                 tableFilterResult.refresh();
             }
-    });
-}
+        });
+
+    }
 }

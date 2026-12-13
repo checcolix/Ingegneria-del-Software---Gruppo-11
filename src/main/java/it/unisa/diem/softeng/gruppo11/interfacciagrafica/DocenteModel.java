@@ -11,6 +11,7 @@ import it.unisa.diem.softeng.gruppo11.gestionespazi.Prenotazione;
 import it.unisa.diem.softeng.gruppo11.persone.*;
 import java.time.LocalDateTime;
 import java.util.List;
+import javafx.collections.ObservableList;
 
 /**
  *
@@ -41,5 +42,26 @@ public final class DocenteModel extends Model<Docente, ElencoDocente> {
         for(Prenotazione p:prenotazioniDocente){
             prenotazioneModel.rimuovi(p);
         }
-}
+    }
+    
+    public boolean modifica(Docente d, String newNome, String newCognome, String newDipartimento) throws DatabaseException {
+      boolean modificato = getElenco().modificaDocente(d, newNome, newCognome, newDipartimento);
+      if (modificato) {
+          for (Prenotazione p : prenotazioneModel.getElenco().getElementi()) {
+              if (p.getDocente() != null && p.getDocente().getEmail().equals(d.getEmail())) {
+                  p.setDocente(d);
+              }
+          }
+          ObservableList<Prenotazione> listaPrenotazioni = prenotazioneModel.getLista();
+          for (int i = 0; i < listaPrenotazioni.size(); i++) {
+              Prenotazione p = listaPrenotazioni.get(i);
+              if (p.getDocente() != null && p.getDocente().getEmail().equals(d.getEmail())) {
+                  p.setDocente(d);
+                  listaPrenotazioni.set(i, p);
+              }
+          }
+      }
+      return modificato;
+  }
+
 }

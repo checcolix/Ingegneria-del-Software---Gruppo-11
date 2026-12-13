@@ -308,10 +308,10 @@ public class DocenteController implements Initializable {
         if (risposta == salva) {
             try {
                 //modifica nel database e in locale
-                model.getElenco().modificaDocente(d,
-                        nomeField.getText().trim(),
-                        cognomeField.getText().trim(),
-                        dipartimentoField.getText().trim());
+                model.modifica(d,
+                    nomeField.getText().trim(),
+                    cognomeField.getText().trim(),
+                    dipartimentoField.getText().trim());
             } catch (DatabaseException ex) {
                 AlertHelper.mostra("Docente già presente", "Docente già presente", ex.getMessage());
             }
