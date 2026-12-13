@@ -212,6 +212,8 @@ public class PrenotazioneController implements Initializable {
     private DatePicker filterDataSelector11;
     @FXML
     private HBox hboxSingola;
+    private static final int dataOraFineDefault = 19;
+    private static final int dataOraInizioDefault = 8;
 
 
     @Override
@@ -220,6 +222,7 @@ public class PrenotazioneController implements Initializable {
         configuraSpinners();
         configuraBindingInserisci();
         initTabella();
+        
         configuraDatePickerMinimo(newPrenotazioneData, null);
         configuraDatePickerMinimo(newPrenotazioneTermineRicorrenza, newPrenotazioneData);
         /**
@@ -241,10 +244,19 @@ public class PrenotazioneController implements Initializable {
         cercaButton.setOnAction(e->{
            LocalDate data = filterDataSelector.getValue();
 
-            LocalDateTime dataOraInizioParsed = (data == null) ? null
-                    : LocalDateTime.of(data, LocalTime.of(filterOraInizioOre.getValue(), filterOraInizioMin.getValue()));
-            LocalDateTime dataOraFineParsed = (data == null) ? null
-                    : LocalDateTime.of(data, LocalTime.of(filterOraFineOre.getValue(), filterOraFineMin.getValue()));
+            LocalDateTime dataOraInizioParsed = null;
+            LocalDateTime dataOraFineParsed = null;
+
+            if (data != null) {
+                dataOraInizioParsed = LocalDateTime.of(data, LocalTime.of(filterOraInizioOre.getValue(), filterOraInizioMin.getValue()));
+
+                // con la fine al valore di default non si pone un limite superiore, lascio dataOraFineParsed a null:
+                // la ricerca restituisce le lezioni dal giorno scelto in poi
+                boolean fineDefault = filterOraFineOre.getValue() == dataOraFineDefault && filterOraFineMin.getValue() == 0;
+                if (!fineDefault) {
+                    dataOraFineParsed = LocalDateTime.of(data, LocalTime.of(filterOraFineOre.getValue(), filterOraFineMin.getValue()));
+                }
+            }
 
             String codiceAula = (filterAulaSearch.getValue() != null)
                     ? filterAulaSearch.getValue().getCodice() : null;
@@ -252,15 +264,7 @@ public class PrenotazioneController implements Initializable {
                     ? filterPrenotazioneScegliDocente.getValue().getEmail() : null;
             String denominazione = filterPrenotazioneDenominazioneAttivita.getText().trim();
 
-            lanciaCercaService(
-            codiceAula,
-            emailDocente,
-            denominazione.isEmpty() ? null : denominazione,
-            null,                                              
-            dataOraInizioParsed,
-            dataOraFineParsed,
-            model, docenteModel, aulaModel,
-            null);
+            lanciaCercaService(codiceAula,emailDocente,denominazione.isEmpty() ? null : denominazione,null,dataOraInizioParsed,dataOraFineParsed,model, docenteModel, aulaModel, null);
         });
         
         cercaAuleDisponibiliBtn.setOnAction(e->{
@@ -268,10 +272,10 @@ public class PrenotazioneController implements Initializable {
             LocalDate data = cercaDataDisponibili.getValue();
             LocalDateTime dataInizio = LocalDateTime.of(data, LocalTime.of(cercaOraInizioDisponibileOre.getValue(),cercaOraInizioDisponibileMin.getValue()));
             LocalDateTime dataFine = LocalDateTime.of(data, LocalTime.of(cercaOraFineDisponibileOre.getValue(),cercaOraFineDisponibileMin.getValue()));
-            List<LocalDateTime[]> intervallo = new ArrayList();
+            List<LocalDateTime[]> intervallo = new ArrayList<>();
             intervallo.add(new LocalDateTime[]{dataInizio,dataFine});
             try {
-                auleLibere = model.getElenco().getAuleLibere(intervallo);
+                auleLibere = model.getAuleLibere(intervallo);
             } catch (DatabaseException ex) {
                 Logger.getLogger(PrenotazioneController.class.getName()).log(Level.SEVERE, null, ex);
             }
@@ -294,7 +298,7 @@ public class PrenotazioneController implements Initializable {
             elettrificataClm.setCellValueFactory(r ->
                     new javafx.beans.property.SimpleStringProperty(r.getValue().isElettrificata() ? "Sì" : "No"));
 
-            tabellaAule.getColumns().addAll(nomeClm, codiceClm, edificioClm, pianoClm, capienzaClm, elettrificataClm);
+            tabellaAule.getColumns().addAll(Arrays.asList(nomeClm, codiceClm, edificioClm, pianoClm, capienzaClm, elettrificataClm));
             tabellaAule.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
             HBox hb = new HBox(tabellaAule);
@@ -325,20 +329,15 @@ public class PrenotazioneController implements Initializable {
 
             // 1. Calcola tutti gli intervalli (singolo o ricorrenti) e verifica se il docente è già impegnato
             List<LocalDateTime[]> intervalli = calcolaIntervalliPrenotazione(data, dataFineRicorrenza);
-            for (LocalDateTime[] slot : intervalli) {
-                for (Prenotazione esistente : model.getElenco().getElementi()) {
-                    if (Objects.equals(esistente.getDocente(), docente)
-                            && slot[0].isBefore(esistente.getDataOraFine())
-                            && slot[1].isAfter(esistente.getDataOraInizio())) {
-                        AlertHelper.mostra(Alert.AlertType.WARNING,
+            String messaggioErrore = model.verificaDisponibilitaDocente(docente, intervalli);
+            if(messaggioErrore!=null){
+                //mostra un messaggio di errore che si chiude da solo dopo 15 secondi
+                 AlertHelper.mostra(Alert.AlertType.WARNING,
                                 "Docente non disponibile",
                                 "Conflitto di orario",
-                                "Il docente " + docente + " sta già tenendo un'altra lezione in aula: '"+esistente.getAula()+"',in questa fascia oraria ("
-                                        + slot[0].format(FORMATO) + " - " + slot[1].toLocalTime() + ").",
-                                4);
-                        return; // Interrompe l'inserimento e mantiene intatti tutti i campi del form
-                    }
-                }
+                                messaggioErrore,
+                                15);
+                return;// Interrompe l'inserimento e mantiene intatti tutti i campi del form
             }
 
             // 2. Inserimento sul DB (avendo già gli intervalli pronti, puoi anche riutilizzarli direttamente!)
@@ -369,7 +368,7 @@ public class PrenotazioneController implements Initializable {
             LocalDate dataFine = newPrenotazioneTermineRicorrenza.isDisable() ? null : newPrenotazioneTermineRicorrenza.getValue();
             List<LocalDateTime[]> intervalli = calcolaIntervalliPrenotazione(dataInizio, dataFine);
             try {
-                List<Aula> libereRicorrenza = model.getElenco().getAuleLibere(intervalli);
+                List<Aula> libereRicorrenza = model.getAuleLibere(intervalli);
                 if (libereRicorrenza.isEmpty()) {
                     newPrenotazioneScegliAula.setItems(FXCollections.observableArrayList(Collections.singletonList(null)));
                 } else {
@@ -431,7 +430,7 @@ public class PrenotazioneController implements Initializable {
             });
         } else {
             Map<DayOfWeek, LocalTime[]> orariPerGiorno = raccogliOrariRicorrenza();
-            intervalli = generaIntervalliRicorrenti(dataInizio, dataFine, 1, orariPerGiorno);
+            intervalli = model.generaIntervalliRicorrenti(dataInizio, dataFine, 1, orariPerGiorno);
         }
 
         return intervalli;
@@ -462,31 +461,7 @@ public class PrenotazioneController implements Initializable {
         }
     }
 
-    public static List<LocalDateTime[]> generaIntervalliRicorrenti(LocalDate dataInizio,LocalDate dataFine,int passoSettimane,Map<DayOfWeek, LocalTime[]> orariPerGiorno) {
-
-        List<LocalDateTime[]> intervalli = new ArrayList<>();
-
-        // Scorre ogni giorno selezionato (es. MONDAY -> [09:00, 11:00])
-        for (Map.Entry<DayOfWeek, LocalTime[]> entry : orariPerGiorno.entrySet()) {
-            DayOfWeek giorno = entry.getKey();
-            LocalTime oraInizio = entry.getValue()[0];
-            LocalTime oraFine = entry.getValue()[1];
-
-            // Trova la prima occorrenza valida di quel giorno a partire da dataInizio
-            LocalDate corrente = dataInizio.with(TemporalAdjusters.nextOrSame(giorno));
-
-            // Genera tutte le occorrenze fino a dataFine saltando di 'passoSettimane' settimane
-            while (!corrente.isAfter(dataFine)) {
-                intervalli.add(new LocalDateTime[]{
-                    LocalDateTime.of(corrente, oraInizio),
-                    LocalDateTime.of(corrente, oraFine)
-                });
-                corrente = corrente.plusWeeks(passoSettimane);
-            }
-        }
-
-        return intervalli;
-    }
+    
     
     /**
      * @brief Abilita "Inserisci Prenotazione" solo quando i dati sono completi e coerenti.
@@ -656,16 +631,7 @@ public class PrenotazioneController implements Initializable {
                             if (risposta == elimina) {
                                 model.rimuovi(p);
                             } else if (risposta == eliminaRicorrente) {
-                                // Copia la lista per evitare ConcurrentModificationException durante model.rimuovi(x)
-                                for (Prenotazione x : new ArrayList<>(model.getElenco().getElementi())) {
-                                    LocalDate data = x.getDataOraInizio().toLocalDate();
-                                    boolean inIntervallo = (dpInizio.getValue() == null || !data.isBefore(dpInizio.getValue()))
-                                                        && (dpFine.getValue() == null || !data.isAfter(dpFine.getValue()));
-
-                                    if (Objects.equals(x.getIdRicorrenza(), p.getIdRicorrenza()) && inIntervallo) {
-                                        model.rimuovi(x);
-                                    }
-                                }
+                                model.eliminaPrenotazioneRicorrente(p,dpInizio.getValue(),dpFine.getValue());
                             }
                         } catch (DatabaseException ex) {
                             AlertHelper.mostra("Prenotazione non eliminabile", "Prenotazione non eliminabile", ex.getMessage());
@@ -705,10 +671,6 @@ public class PrenotazioneController implements Initializable {
         });
     }
 
-    private void apriDialogModifica() {
-        throw new UnsupportedOperationException("Da implementare");
-    }
-
     public void initModel(PrenotazioneModel model, AulaModel aulaModel, DocenteModel docenteModel, Operatore operatore) {
         if (this.model != null) {
             throw new IllegalStateException("Model già inizializzato");
@@ -728,6 +690,8 @@ public class PrenotazioneController implements Initializable {
     }
 
     private void configuraSpinners() {
+        filterOraInizioOre.getValueFactory().setValue(dataOraInizioDefault);
+        filterOraFineOre.getValueFactory().setValue(dataOraFineDefault);
         for (java.lang.reflect.Field f : getClass().getDeclaredFields()) {
             if (!Spinner.class.isAssignableFrom(f.getType())) continue;
             try {
@@ -766,9 +730,9 @@ public class PrenotazioneController implements Initializable {
             filterPrenotazioneDenominazioneAttivita.clear();
             filterPrenotazioneScegliDocente.setValue(null);
             filterDataSelector.setValue(null);
-            filterOraInizioOre.getValueFactory().setValue(8);
+            filterOraInizioOre.getValueFactory().setValue(dataOraInizioDefault);
             filterOraInizioMin.getValueFactory().setValue(0);
-            filterOraFineOre.getValueFactory().setValue(18);
+            filterOraFineOre.getValueFactory().setValue(dataOraFineDefault);
             filterOraFineMin.getValueFactory().setValue(0);
             model.getLista().clear();    
     });
@@ -976,22 +940,27 @@ public class PrenotazioneController implements Initializable {
             List<LocalDateTime[]> intervalli = new ArrayList<>();
             if (p.getIdRicorrenza() != null) {
                 LocalDateTime adesso = LocalDateTime.now();
+                // riempio la lista con gli intervalli temporali delle aule prenotate
                 for (Prenotazione x : model.getElenco().getElementi()) {
+                    //scorro ogni prenotazione e se sono prenotazioni future
                     if (Objects.equals(x.getIdRicorrenza(), p.getIdRicorrenza()) && !x.getDataOraInizio().isBefore(adesso)) {
+                        //le aggiungo alla lista di intevalli come coppia inizio-fine
                         intervalli.add(new LocalDateTime[]{x.getDataOraInizio(), x.getDataOraFine()});
                     }
                 }
             }
             if (intervalli.isEmpty()) {
+                //se la lista è vuota, aggiungo agli intervalli la data di inizio e fine della prenotazione che stiamo modificando
                 intervalli.add(new LocalDateTime[]{p.getDataOraInizio(), p.getDataOraFine()});
             }
 
             try {
-                List<Aula> libere = new ArrayList<>(model.getElenco().getAuleLibere(intervalli));
+                List<Aula> libere = new ArrayList<>(model.getAuleLibere(intervalli));
                 // L'aula attuale è occupata da 'p' stessa, quindi la reinseriamo se presente
                 if (p.getAula() != null && !libere.contains(p.getAula())) {
                     libere.add(p.getAula());
                 }
+                //mostro le aule libere (se ce ne sono)
                 cbAula.setItems(libere.isEmpty()
                         ? FXCollections.observableArrayList(Collections.singletonList(null))
                         : FXCollections.observableArrayList(libere));
@@ -1041,18 +1010,7 @@ public class PrenotazioneController implements Initializable {
                                 3);
                     }
                 } else {
-                    LocalDateTime adesso = LocalDateTime.now();
-                    boolean tutteOk = true;
-                    for (Prenotazione x : new ArrayList<>(model.getElenco().getElementi())) {
-                        if (Objects.equals(x.getIdRicorrenza(), p.getIdRicorrenza())
-                                && !x.getDataOraInizio().isBefore(adesso)) {
-                            boolean ok = model.getElenco().modificaPrenotazione(
-                                    x, cbAula.getValue(), cbDocente.getValue(), cbTipo.getValue(),
-                                    nuovaDenom, null, null, null);
-                            if (!ok) tutteOk = false;
-                        }
-                    }
-                    if (!tutteOk) {
+                    if (model.modificaRicorrenzeFuture(p,cbAula.getValue(),cbDocente.getValue(),cbTipo.getValue(),nuovaDenom) == false) {
                         AlertHelper.mostra(Alert.AlertType.WARNING,
                                 "Modifica parziale",
                                 "Alcune occorrenze non sono state aggiornate",

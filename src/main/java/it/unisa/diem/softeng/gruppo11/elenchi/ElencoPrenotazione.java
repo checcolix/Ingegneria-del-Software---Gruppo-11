@@ -75,6 +75,8 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
             id_ricorrenza !=null ? id_ricorrenza : null
         };
         List<Prenotazione> filtrati = super.repository.scaricaConFiltro(filtri, valori);
+        for(Prenotazione p : filtrati)
+            super.elementi.put(p.getId(), p);
         return filtrati;
       
     }
@@ -130,14 +132,6 @@ public class ElencoPrenotazione extends Elenco<Prenotazione> {
             super.elementi.putIfAbsent(d.getId(), d);
         }
         return getElementi();
-    }
-    
-    
-    public List<Aula> getAuleLibere(List<LocalDateTime[]> occorrenze) throws DatabaseException {
-        if (super.repository instanceof PrenotazioneRepository) {
-            return ((PrenotazioneRepository) super.repository).trovaAuleDisponibili(occorrenze);
-        }
-        return null;
     }
     
     /**

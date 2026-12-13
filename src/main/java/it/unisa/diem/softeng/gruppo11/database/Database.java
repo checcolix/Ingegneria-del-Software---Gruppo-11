@@ -114,9 +114,6 @@ public class Database {
                 URL = sc.next();
                 USER = sc.next();
                 PASSWORD = sc.next();
-                System.out.println(URL);
-                System.out.println(USER);
-                System.out.println(PASSWORD);
             }
         }catch (IOException ex) {
             Logger.getLogger(Database.class.getName()).log(Level.SEVERE, null, ex);
