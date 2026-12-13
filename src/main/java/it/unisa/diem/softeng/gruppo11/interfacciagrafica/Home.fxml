@@ -23,7 +23,7 @@
       </ImageView> 
       <VBox alignment="TOP_CENTER" StackPane.alignment="CENTER">
          <children>
-            <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" prefHeight="100.0" style="-fx-background-color: #1A6CC6;">
+            <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" prefHeight="100.0" style="-fx-background-color: #0b2240;">
                <children>
                   <ImageView fitHeight="206.0" fitWidth="140.0" pickOnBounds="true" preserveRatio="true">
                      <image>
@@ -52,20 +52,27 @@
                               <Insets left="25.0" right="25.0" />
                            </HBox.margin>
                         </Label>
-                        <ImageView fx:id="iconaOperatore" fitHeight="51.0" fitWidth="50.0" pickOnBounds="true" preserveRatio="true">
+                        <ImageView fx:id="iconaOperatore" fitHeight="44.0" fitWidth="44.0" pickOnBounds="true" preserveRatio="true">
                            <image>
                               <Image url="@account_icon.png" />
                            </image>
                         </ImageView>
-                        <Button fx:id="modificaAccountButton" minWidth="-Infinity" mnemonicParsing="false" style="-fx-background-color: #99C2CD; -fx-background-radius: 10;" text="Gestisci Account">
+                        <Button fx:id="modificaAccountButton" minWidth="-Infinity" mnemonicParsing="false" style="-fx-background-color: #1a4473; -fx-border-color: #ffae19; -fx-border-radius: 10; -fx-background-radius: 10;" text="Gestisci Account" textFill="WHITE">
                            <HBox.margin>
                               <Insets left="20.0" right="20.0" />
                            </HBox.margin>
+                           <font>
+                              <Font name="Segoe UI" size="12.0" />
+                           </font>
                         </Button>
-                        <Button fx:id="logoutButton" minWidth="-Infinity" mnemonicParsing="false" style="-fx-background-color: #99C2CD; -fx-background-radius: 10;" text="Logout" />
+                        <ImageView fx:id="logoutButton" fitHeight="44.0" fitWidth="44.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@logout_icon.png" />
+                           </image>
+                        </ImageView>
                      </children>
                      <HBox.margin>
-                        <Insets right="10.0" />
+                        <Insets right="30.0" />
                      </HBox.margin>
                   </HBox>
                </children>

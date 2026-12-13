@@ -53,7 +53,7 @@ public class HomeController implements Initializable {
     @FXML private PrenotazioneController prenotazioniController;
     @FXML private Tab docentiTab;
     @FXML private Button modificaAccountButton;
-    @FXML private Button logoutButton;
+    @FXML private ImageView logoutButton;
 
     private OperatoreModel model;
     private Operatore operatoreSessione;
@@ -108,7 +108,7 @@ public class HomeController implements Initializable {
 
         modificaAccountButton.setOnAction(a -> apriDialogModifica(operatoreSessione));
 
-        logoutButton.setOnAction(a -> logout());
+        logoutButton.setOnMouseClicked(a -> logout());
 
         iconaOperatore.setOnMouseClicked(e ->
             AlertHelper.mostra(Alert.AlertType.INFORMATION, "Informazioni Operatore",

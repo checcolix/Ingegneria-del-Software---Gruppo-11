@@ -1,0 +1,87 @@
+@startuml
+title Diagramma di Sequenza - Scelta Aula Disponibile (newPrenotazioneScegliAula.setOnShowing)
+
+autonumber
+actor Utente as "Utente\n(Operatore)"
+
+box "Interfaccia Grafica" #Transparent
+participant View as ": PrenotazioniView\n"
+participant Ctrl as ": PrenotazioneController\n<<Controller>>"
+end box
+
+box "Layer interno" #Transparent
+participant Model as "model : PrenotazioneModel\n<<Model>>"
+participant Entity as "aula : Aula\n<<Entity>>"
+end box
+
+box "Persistenza Dati" #Transparent
+participant Searcher as "auleSearcher : AuleDisponibiliDatabaseSearcher\n<<Searcher>>"
+database DB as ": Database\n<<Database>>"
+end box
+
+Utente -> View : 1. Apre il menu a tendina "Scegli l'aula"\n(evento onShowing su newPrenotazioneScegliAula)
+activate View
+View -> Ctrl : onShowing(e)
+activate Ctrl
+
+Ctrl -> Ctrl : calcolaIntervalliPrenotazione(\ndataInizio, dataFine)
+
+alt Prenotazione Singola (NewPrenotazioneNoRicorrenza.isSelected())
+    Ctrl -> Ctrl : costruisce slot singolo\n[LocalDateTime.of(dataInizio, inizio),\nLocalDateTime.of(dataInizio, fine)]
+else Prenotazione Ricorrente
+    Ctrl -> Ctrl : raccogliOrariRicorrenza()
+    Ctrl -> Model : generaIntervalliRicorrenti(\ndataInizio, dataFine, 1, orariPerGiorno)
+    activate Model
+    Model --> Ctrl : intervalli
+    deactivate Model
+end
+
+Ctrl -> Model : getAuleLibere(intervalli)
+activate Model
+
+Model -> Searcher : trovaAuleDisponibili(intervalli)
+activate Searcher
+
+Searcher -> DB : executeQuery(\n"SELECT * FROM aule a\nWHERE a.disponibile = true\nAND NOT EXISTS (\n  SELECT 1 FROM prenotazioni p\n  WHERE p.aula_codice = a.codice\n  AND (p.data_ora_inizio < ? AND p.data_ora_fine > ?)\n)")
+activate DB
+
+alt Errore Persistenza DB / Comunicazione
+    DB --> Searcher : SQLException
+    deactivate DB
+    Searcher --> Model : throw DatabaseException(\n"Errore nella ricerca delle aule disponibili")
+    deactivate Searcher
+    Model --> Ctrl : propaga DatabaseException
+    deactivate Model
+    Ctrl -> Ctrl : Logger.getLogger(...).log(\nLevel.SEVERE, null, ex)
+    View --> Utente : Mantiene il menu a tendina\nnon popolato
+
+else Query DB Riuscita
+    DB --> Searcher : resultSetAule
+    deactivate DB
+
+    loop per ogni riga in resultSetAule
+        Searcher -> Entity : new Aula(codice, nome, edificio,\npiano, capienza, elettrificata, disponibile)
+        activate Entity
+        Entity --> Searcher : istanzaAula
+        deactivate Entity
+    end
+
+    Searcher --> Model : auleLibere
+    deactivate Searcher
+    Model --> Ctrl : libereRicorrenza
+    deactivate Model
+
+    alt Flusso 3a: Nessuna Aula Disponibile (libereRicorrenza.isEmpty())
+        Ctrl -> View : newPrenotazioneScegliAula.setItems(\nFXCollections.observableArrayList(\nCollections.singletonList(null)))
+        View --> Utente : Mostra la voce\n"Non ci sono aule disponibili"
+
+    else Aule Disponibili Trovate
+        Ctrl -> View : newPrenotazioneScegliAula.setItems(\nFXCollections.observableArrayList(libereRicorrenza))
+        View --> Utente : Mostra l'elenco a tendina\ndelle aule libere selezionabili
+    end
+end
+
+deactivate Ctrl
+deactivate View
+
+@enduml

@@ -1,0 +1,176 @@
+@startuml
+title Diagramma di Sequenza - rimuoviConPrenotazioni(Docente d) (Cancellazione Docente)
+
+autonumber
+actor Utente as "Utente\n(Operatore)"
+
+box "Interfaccia Grafica" #Transparent
+participant View as ": DocentiView\n"
+participant Ctrl as ": DocenteController\n<<Controller>>"
+end box
+
+box "Layer interno" #Transparent
+participant DocenteModel as "model : DocenteModel\n<<Model>>"
+participant ElencoDocente as "elencoDocenti : ElencoDocente\n<<Elenco>>"
+participant PrenModel as "prenotazioneModel : PrenotazioneModel\n<<Model>>"
+participant ElencoPren as "elencoPrenotazioni : ElencoPrenotazione\n<<Elenco>>"
+participant Entity as "d : Docente\n<<Entity>>"
+end box
+
+box "Persistenza Dati" #Transparent
+participant DocenteRepo as "docenteRepo : DocenteRepository\n<<Repository>>"
+participant PrenRepo as "prenRepo : PrenotazioneRepository\n<<Repository>>"
+database DB as ": Database\n<<Database>>"
+end box
+
+Utente -> View : 1. Individua il docente nell'elenco\ne clicca "Elimina"
+activate View
+View -> Ctrl : richiestaEliminazioneDocente(d)
+activate Ctrl
+
+Ctrl --> View : mostraAlertConferma(\n"Eliminare il docente " + d.getNome() + " " + d.getCognome() + "?\nL'operazione non può essere annullata.")
+View --> Utente : Mostra finestra di conferma\n(Elimina / Annulla)
+deactivate Ctrl
+deactivate View
+
+Utente -> View : 2. Sceglie azione di conferma\n(Elimina o Annulla)
+activate View
+View -> Ctrl : confermaEliminazione(d, risposta)
+activate Ctrl
+
+alt Flusso 4a: Utente Annulla la Conferma (risposta == annulla)
+    Ctrl --> View : chiudiAlert()
+    View --> Utente : Interrompe la procedura di cancellazione\ne torna nella sezione "Docenti"
+
+else Utente Conferma l'Eliminazione (risposta == elimina)
+    Ctrl -> DocenteModel : rimuoviConPrenotazioni(d)
+    activate DocenteModel
+
+    DocenteModel -> ElencoDocente : elimina(d)
+    activate ElencoDocente
+
+    ElencoDocente -> Entity : getEmail()
+    activate Entity
+    Entity --> ElencoDocente : emailDocente
+    deactivate Entity
+
+    ElencoDocente -> ElencoDocente : super.elementi.remove(emailDocente)\n[Aggiorna Mappa Locale]
+
+    ElencoDocente -> Entity : setEliminato()
+    activate Entity
+    Entity --> ElencoDocente : statoAggiornato
+    deactivate Entity
+
+    ElencoDocente -> DocenteRepo : elimina(d)
+    activate DocenteRepo
+
+    DocenteRepo -> DB : executeUpdate(\n"UPDATE docenti SET eliminato = TRUE\nWHERE email = ?")
+    activate DB
+
+    alt Flusso 5a: Errore Persistenza DB / Comunicazione
+        DB --> DocenteRepo : SQLException
+        deactivate DB
+        DocenteRepo --> ElencoDocente : throw DatabaseException(\n"Errore durante l'eliminazione del docente")
+        deactivate DocenteRepo
+        ElencoDocente --> DocenteModel : propaga DatabaseException
+        deactivate ElencoDocente
+        DocenteModel --> Ctrl : propaga DatabaseException
+        deactivate DocenteModel
+        Ctrl --> View : mostraAlertErrore(\n"Docente non eliminabile", ex.getMessage())
+        View --> Utente : Segnala l'errore e torna\nnella sezione "Docenti"
+
+    else Soft Delete Docente DB Riuscito
+        DB --> DocenteRepo : success (record aggiornato)
+        deactivate DB
+        DocenteRepo --> ElencoDocente : esitoPositivo
+        deactivate DocenteRepo
+        ElencoDocente --> DocenteModel : confermaEliminazioneDocente
+        deactivate ElencoDocente
+
+        DocenteModel -> DocenteModel : lista.remove(d)\n[Aggiorna Lista Osservabile]
+
+        DocenteModel -> ElencoPren : cerca(null, d.getEmail(), null, null,\nLocalDateTime.now(), null, null)
+        activate ElencoPren
+
+        ElencoPren -> PrenRepo : scaricaConFiltro(filtri,\n[null, emailDocente, ..., now.toString(), ...])
+        activate PrenRepo
+
+        PrenRepo -> DB : executeQuery(\n"SELECT * FROM prenotazioni WHERE 1=1\nAND docente_email ILIKE ?\nAND data_ora_inizio >= ?")
+        activate DB
+
+        alt Flusso 5a: Errore Lettura Prenotazioni DB
+            DB --> PrenRepo : SQLException
+            deactivate DB
+            PrenRepo --> ElencoPren : throw DatabaseException(\n"Errore durante il filtraggio delle prenotazioni")
+            deactivate PrenRepo
+            ElencoPren --> DocenteModel : propaga DatabaseException
+            deactivate ElencoPren
+            DocenteModel --> Ctrl : propaga DatabaseException
+            deactivate DocenteModel
+            Ctrl --> View : mostraAlertErrore(\n"Docente non eliminabile", ex.getMessage())
+            View --> Utente : Segnala l'errore e torna\nnella sezione "Docenti"
+
+        else Lettura Prenotazioni Future Riuscita
+            DB --> PrenRepo : resultSetPrenotazioni
+            deactivate DB
+            PrenRepo --> ElencoPren : prenotazioniFuture
+            deactivate PrenRepo
+            ElencoPren --> DocenteModel : prenotazioniFuture
+            deactivate ElencoPren
+
+            loop per ogni prenotazione p in prenotazioniFuture
+                DocenteModel -> PrenModel : rimuovi(p)
+                activate PrenModel
+
+                PrenModel -> ElencoPren : elimina(p)
+                activate ElencoPren
+
+                ElencoPren -> ElencoPren : super.elementi.remove(p.getId())\n[Aggiorna Mappa Locale]
+
+                ElencoPren -> PrenRepo : elimina(p)
+                activate PrenRepo
+
+                PrenRepo -> DB : executeUpdate(\n"DELETE FROM prenotazioni\nWHERE id = ?")
+                activate DB
+
+                alt Flusso 5a: Errore Eliminazione Prenotazione DB
+                    DB --> PrenRepo : SQLException
+                    deactivate DB
+                    PrenRepo --> ElencoPren : throw DatabaseException(\n"Errore durante l'eliminazione della prenotazione")
+                    deactivate PrenRepo
+                    ElencoPren --> PrenModel : propaga DatabaseException
+                    deactivate ElencoPren
+                    PrenModel --> DocenteModel : propaga DatabaseException
+                    deactivate PrenModel
+                    DocenteModel --> Ctrl : propaga DatabaseException
+                    deactivate DocenteModel
+                    Ctrl --> View : mostraAlertErrore(\n"Docente non eliminabile", ex.getMessage())
+                    View --> Utente : Segnala l'errore e torna\nnella sezione "Docenti"
+
+                else Eliminazione Prenotazione DB Riuscita
+                    DB --> PrenRepo : success (record eliminato)
+                    deactivate DB
+                    PrenRepo --> ElencoPren : esitoPositivo
+                    deactivate PrenRepo
+                    ElencoPren --> PrenModel : confermaEliminazione
+                    deactivate ElencoPren
+
+                    PrenModel -> PrenModel : lista.remove(p)\n[Aggiorna Lista Osservabile]
+                    PrenModel --> DocenteModel : confermaRimozione
+                    deactivate PrenModel
+                end
+            end
+
+            DocenteModel --> Ctrl : confermaRimozioneConPrenotazioni
+            deactivate DocenteModel
+
+            Ctrl --> View : aggiornaTabellaDocenti()
+            View --> Utente : Mostra l'elenco docenti aggiornato\nsenza il docente eliminato
+        end
+    end
+end
+
+deactivate Ctrl
+deactivate View
+
+@enduml
