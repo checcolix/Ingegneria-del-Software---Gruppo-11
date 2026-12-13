@@ -12,29 +12,19 @@ import java.net.URL;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ResourceBundle;
-import javafx.animation.Animation;
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
+import javafx.animation.*;
 import javafx.beans.binding.Bindings;
-import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.fxml.Initializable;
-import javafx.geometry.Insets;
+import javafx.fxml.*;
+import javafx.geometry.*;
 import javafx.scene.*;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Dialog;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.Tab;
-import javafx.scene.control.TabPane;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import javafx.application.*;
+import javafx.geometry.*;
+import javafx.scene.layout.*;
 
 /**
  * @author sebastiano
@@ -92,6 +82,26 @@ public class HomeController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        
+        tabPane.setStyle("-fx-focus-color: transparent; -fx-faint-focus-color: transparent;");
+        Platform.runLater(() -> {
+            tabPane.applyCss();
+            tabPane.layout();
+            StackPane headerArea = (StackPane) tabPane.lookup(".tab-header-area");
+            Region headersRegion = (Region) tabPane.lookup(".headers-region");
+            if (headerArea != null && headersRegion != null) {
+                headerArea.widthProperty().addListener((obs, o, n) ->
+                    headersRegion.setTranslateX(Math.max(0, (n.doubleValue() - headersRegion.getWidth()) / 2.0))
+                );
+                headersRegion.widthProperty().addListener((obs, o, n) ->
+                    headersRegion.setTranslateX(Math.max(0, (headerArea.getWidth() - n.doubleValue()) / 2.0))
+                );
+                headersRegion.setTranslateX(Math.max(0, (headerArea.getWidth() - headersRegion.getWidth()) / 2.0));
+            }
+        });
+        inizializzaStileTab(auleTab, "Aule");
+        inizializzaStileTab(docentiTab, "Docenti");
+        inizializzaStileTab(prenotazioniTab, "Prenotazioni");
         initOrologio();
 
         docentiTab.setOnSelectionChanged(e -> {
@@ -106,7 +116,6 @@ public class HomeController implements Initializable {
                 prenotazioniController.lanciaCercaService("", "", null, "", null, null, prenotazioneModel, docenteModel, aulaModel, null);
                 prenotazioniTab.setUserData(true);
             }
-
         });
 
         modificaAccountButton.setOnAction(a -> apriDialogModifica(operatoreSessione));
@@ -231,5 +240,35 @@ public class HomeController implements Initializable {
                 }
             }
         });
+    }
+    // Metodo helper per impostare lo stile in base allo stato selezionato
+   private void inizializzaStileTab(Tab tab, String titolo) {
+        Label label = new Label(titolo);
+        tab.setText(null);
+        tab.setGraphic(label);
+
+        Runnable aggiorna = () -> {
+            if (tab.isSelected()) {
+                tab.setStyle(
+                    "-fx-background-color: derive(#FF8C00, 40%), linear-gradient(to bottom, #FFAE19 0%, #FF8C00 100%);" +
+                    "-fx-background-insets: 0, 1 0 0 0;" +
+                    "-fx-background-radius: 6 6 0 0, 5 5 0 0;" +
+                    "-fx-border-color: #0B2240;" +
+                    "-fx-border-width: 1.5;" +
+                    "-fx-border-radius: 6 6 0 0;"
+                );
+                label.setStyle("-fx-text-fill: white; -fx-font-weight: bold;");
+            } else {
+                tab.setStyle(
+                    "-fx-background-radius: 6 6 0 0;" +
+                    "-fx-border-width: 1;" +
+                    "-fx-border-radius: 6 6 0 0;"
+                );
+                label.setStyle("-fx-text-fill: #1A1A1A; -fx-font-weight: normal;");
+            }
+        };
+
+        aggiorna.run();
+        tab.selectedProperty().addListener((obs, oldVal, newVal) -> aggiorna.run());
     }
 }
