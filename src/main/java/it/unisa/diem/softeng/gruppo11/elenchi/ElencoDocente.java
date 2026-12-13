@@ -27,12 +27,12 @@ import org.apache.commons.lang3.StringUtils;
 public class ElencoDocente extends Elenco<Docente>{
     
     /**
-    * @brief Costruisce un elenco di aule collegato alla repository indicata.
+    * @brief Costruisce un elenco di docenti collegato alla repository indicata.
     *
     * @pre  repository non è null.
     * @post L'elenco è collegato alla repository e interagisce con la persistenza esclusivamente attraverso di essa.
     *
-    * @param[in] repository interfaccia verso il meccanismo di persistenza delle aule
+    * @param[in] repository interfaccia verso il meccanismo di persistenza dei docenti
     */
     public ElencoDocente(Repository<Docente> repository){
         super(repository);
