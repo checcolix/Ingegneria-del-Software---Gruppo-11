@@ -59,7 +59,7 @@ public class RegistrazioneLoginController implements Initializable {
     }
     
     private void lanciaRegistrazioneService(String nome, String cognome, String email, String password) {
-        // 1. Controllo email PRIMA di creare il service e modificare i binding
+        // Controllo email PRIMA di creare il service e modificare i binding
         if (!email.trim().matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
             AlertHelper.mostra("Email non valida", "Formato email errato",
                     "Inserisci un indirizzo email valido (es. nome@dominio.it).");

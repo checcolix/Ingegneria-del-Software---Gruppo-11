@@ -1,5 +1,5 @@
 @startuml
-title Diagramma di Sequenza Dettagliato e Sicuro - Registrazione e Login Utente (Caso d'Uso)
+title Diagramma di Sequenza - Registrazione e Login Utente (Caso d'Uso)
 
 autonumber
 actor Utente as "Utente\n(Operatore)"
