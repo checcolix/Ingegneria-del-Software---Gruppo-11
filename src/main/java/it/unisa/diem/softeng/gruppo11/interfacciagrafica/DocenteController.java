@@ -68,16 +68,25 @@ public class DocenteController implements Initializable {
         cognomeClm.setCellValueFactory(new PropertyValueFactory<>("cognome"));
         emailClm.setCellValueFactory(new PropertyValueFactory<>("email"));
         dipartimentoClm.setCellValueFactory(new PropertyValueFactory<>("dipartimento"));
-        //----------//
-        azioniClm.setCellFactory(col -> new TableCell<Docente, Void>() {
-            private final Button modificaBtn = new Button("Modifica");
-            private final Button eliminaBtn = new Button("Elimina");
-            private final Button infoBtn = new Button("ⓘ");
-            private final HBox box = new HBox(8, infoBtn, modificaBtn, eliminaBtn);
 
-            {   // inizializzatore: eseguito una volta per cella
-                infoBtn.setTooltip(new Tooltip("Mostra i dati e i corsi del docente"));
+        azioniClm.setCellFactory(col -> new TableCell<Docente, Void>() {
+            private final Button infoBtn = new Button("ⓘ Info");
+            private final Button modificaBtn = new Button("✎ Modifica");
+            private final Button eliminaBtn = new Button("🗑 Elimina");
+            private final HBox box = new HBox(6, infoBtn, modificaBtn, eliminaBtn);
+
+            {
                 box.setAlignment(Pos.CENTER);
+                infoBtn.setMinWidth(Region.USE_PREF_SIZE);
+                modificaBtn.setMinWidth(Region.USE_PREF_SIZE);
+                eliminaBtn.setMinWidth(Region.USE_PREF_SIZE);
+
+                String stileBase = "-fx-background-radius: 5; -fx-border-radius: 5; -fx-font-size: 11px; -fx-padding: 3 7 3 7;";
+                infoBtn.setStyle(stileBase + "-fx-background-color: #F1F5F9; -fx-text-fill: #0B2240; -fx-border-color: #CBD5E1;");
+                modificaBtn.setStyle(stileBase + "-fx-background-color: #F8FAFC; -fx-text-fill: #1E293B; -fx-border-color: #CBD5E1;");
+                eliminaBtn.setStyle(stileBase + "-fx-background-color: #FEF2F2; -fx-text-fill: #B91C1C; -fx-border-color: #FECACA;");
+
+                infoBtn.setTooltip(new Tooltip("Mostra i dati e i corsi del docente"));
                 modificaBtn.setOnAction(e -> apriDialogModifica(getTableView().getItems().get(getIndex())));
                 
                 infoBtn.setOnAction(e -> {
@@ -94,12 +103,9 @@ public class DocenteController implements Initializable {
                 });
                 
                 eliminaBtn.setOnAction(e -> {
-                    ///Ottiene il docente selezionato
                     Docente d = getTableView().getItems().get(getIndex());
-                    ///lancia la finestra per chiedere conferma
-                    ///Alert javaFX
                     Alert conferma = new Alert(Alert.AlertType.CONFIRMATION);
-                    conferma.initOwner(getScene().getWindow());   // la finestra resta legata a quella principale
+                    conferma.initOwner(getScene().getWindow());
                     conferma.setTitle("Conferma eliminazione");
                     conferma.setHeaderText("Eliminare il docente " + d.getNome() + " " + d.getCognome() + "?");
                     conferma.setContentText("L'operazione non può essere annullata.");
@@ -120,13 +126,13 @@ public class DocenteController implements Initializable {
                 });
             }
 
-                @Override
-                protected void updateItem(Void item, boolean empty) {
-                    super.updateItem(item, empty);
-                    setGraphic(empty ? null : box);
-                }
-            });
-        //----------//
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty ? null : box);
+            }
+        });
+
         BooleanProperty emailCheck = new SimpleBooleanProperty();
         emailCheck.bind(Bindings.createBooleanBinding(
         () -> createDocenteEmailField.getText().trim().matches("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+"),
@@ -158,19 +164,11 @@ public class DocenteController implements Initializable {
             }
         });
         
-        cercaButton.textProperty().bind(
-        Bindings.when(filterCognomeField.textProperty().isNotEmpty()
-                  .or(filterDipartimentoField.textProperty().isNotEmpty()).or(filterEmailField.textProperty().isNotEmpty()))
-                    .then("Cerca")
-                    .otherwise("Scarica Elenco completo"));
-        
-        
-        
         cercaButton.setOnAction(e -> {
             lanciaCercaService(filterCognomeField.getText(), filterEmailField.getText(),filterDipartimentoField.getText());
         });
         
-        //ACTION CHE INTERCETTANO CAMBIAMENTI
+        // ACTION CHE INTERCETTANO CAMBIAMENTI
         filterCognomeField.setOnKeyReleased(e -> {
             lanciaCercaService(filterCognomeField.getText(), filterEmailField.getText(),filterDipartimentoField.getText());
         });
@@ -180,28 +178,22 @@ public class DocenteController implements Initializable {
         filterDipartimentoField.setOnKeyReleased(e -> {
             lanciaCercaService(filterCognomeField.getText(), filterEmailField.getText(),filterDipartimentoField.getText());
         });
-        resetSearchButton.setOnAction(e->{
-            /**
-             * Ferma il caricamento in corso prima di svuotare la tabella,
-             * evitando che il thread continui ad aggiungere righe dopo il reset
-            */
-            
+        resetSearchButton.setOnAction(e -> {
             if (serviceAttivo != null) serviceAttivo.cancel();
             filterCognomeField.clear();
+            filterEmailField.clear();
             filterDipartimentoField.clear();
             model.getLista().clear();
         });
-        InsertCorsoButton.disableProperty().bind( Bindings.createBooleanBinding( () -> insertNewCorso.getText().isEmpty() || docentePicker.getValue() == null, insertNewCorso.textProperty(), docentePicker.valueProperty()));
+        InsertCorsoButton.disableProperty().bind(Bindings.createBooleanBinding(() -> insertNewCorso.getText().isEmpty() || docentePicker.getValue() == null, insertNewCorso.textProperty(), docentePicker.valueProperty()));
         
-        InsertCorsoButton.setOnAction(e->{
-        
+        InsertCorsoButton.setOnAction(e -> {
             String corso = insertNewCorso.getText();
             Docente docente = docentePicker.getValue();
             model.getElenco().aggiungiCorsoDocente(docente, corso);
-            AlertHelper.mostra(Alert.AlertType.INFORMATION, "Corso aggiunto", "Al docente " + docente.getCognome() + " " + docente.getNome()+ " è stato aggiunto il corso "+ corso , "Il docente ha i seguenti corsi: " + docente.getCorsiSostenuti(), 2);
+            AlertHelper.mostra(Alert.AlertType.INFORMATION, "Corso aggiunto", "Al docente " + docente.getCognome() + " " + docente.getNome() + " è stato aggiunto il corso " + corso, "Il docente ha i seguenti corsi: " + docente.getCorsiSostenuti(), 2);
             insertNewCorso.clear();
         });
-        
     }
 
     /**
@@ -214,111 +206,100 @@ public class DocenteController implements Initializable {
         }
         this.model = model;
         tableFilterResult.setItems(model.getLista());
-         //imposto il combox dei docenti
         docentePicker.setItems(model.getLista());
     }
 
     public void lanciaCercaService(String cognome, String email, String dipartimento) {
-        /** Interrompe l'eventuale ricerca precedente ancora 
-             * in corso per evitare sovrapposizioni e duplicati nella tabella
-        */
         if (serviceAttivo != null) {
             serviceAttivo.cancel();
         }
-        serviceAttivo = new DocenteCercaService(model, cognome, email,dipartimento);
+        serviceAttivo = new DocenteCercaService(model, cognome, email, dipartimento);
         serviceAttivo.start();
-        ///mentre il thread scarica, mostro lo stato sullo schermo in basso usando il costrutto when
         avvisiDisplay.textProperty().bind(Bindings.when(serviceAttivo.runningProperty()).then(serviceAttivo.messageProperty()).otherwise("Elenco disponibile"));
-        
     }
     
     private void apriDialogModifica(Docente d) {
-    Dialog<ButtonType> dialog = new Dialog<>();
-    dialog.initOwner(tableFilterResult.getScene().getWindow());
-    dialog.setTitle("Modifica docente");
-    dialog.setHeaderText("Modifica i dati del docente");
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.initOwner(tableFilterResult.getScene().getWindow());
+        dialog.setTitle("Modifica docente");
+        dialog.setHeaderText("Modifica i dati del docente");
 
-    TextField nomeField = new TextField(d.getNome());
-    TextField cognomeField = new TextField(d.getCognome());
-    TextField emailField = new TextField(d.getEmail());
-    emailField.setDisable(true);                       // l'email è l'identificativo: non si modifica
-    TextField dipartimentoField = new TextField(d.getDipartimento());
+        TextField nomeField = new TextField(d.getNome());
+        TextField cognomeField = new TextField(d.getCognome());
+        TextField emailField = new TextField(d.getEmail());
+        emailField.setDisable(true);
+        TextField dipartimentoField = new TextField(d.getDipartimento());
 
-    // --- gestione corsi ---
-    ObservableList<String> corsiLista = FXCollections.observableArrayList();
-    if (d.getCorsiSostenuti() != null) corsiLista.setAll(d.getCorsiSostenuti());
-    ListView<String> corsiView = new ListView<>(corsiLista);
-    corsiView.setPrefHeight(100);
-    corsiView.setEditable(true);
-    corsiView.setCellFactory(TextFieldListCell.forListView());
-    corsiView.setOnMouseClicked(e->{
-    
-        corsiView.edit(corsiView.getSelectionModel().getSelectedIndex());
-        
-    });
-    corsiView.setOnEditCommit(e -> {
-        String nuovo = e.getNewValue() == null ? "" : e.getNewValue();
-        if (!nuovo.isEmpty() && !d.getCorsiSostenuti().contains(nuovo)) {
-            model.getElenco().modificaCorsoDocente(d, nuovo, e.getIndex());
-        }
-        corsiLista.setAll(d.getCorsiSostenuti());
-    });
-    TextField nuovoCorsoField = new TextField();
-    nuovoCorsoField.setPromptText("Nuovo corso");
-    Button aggiungiCorsoBtn = new Button("Aggiungi");
-    Button rimuoviCorsoBtn = new Button("Rimuovi selezionato");
-
-    aggiungiCorsoBtn.disableProperty().bind(nuovoCorsoField.textProperty().isEmpty());
-    rimuoviCorsoBtn.disableProperty().bind(corsiView.getSelectionModel().selectedItemProperty().isNull());
-
-    aggiungiCorsoBtn.setOnAction(e -> {
-        model.getElenco().aggiungiCorsoDocente(d, nuovoCorsoField.getText().trim());
-        corsiLista.setAll(d.getCorsiSostenuti());
-        nuovoCorsoField.clear();
-    });
-
-    rimuoviCorsoBtn.setOnAction(e -> {
-        model.getElenco().rimuoviCorsoDocente(d, corsiView.getSelectionModel().getSelectedItem());
-        corsiLista.setAll(d.getCorsiSostenuti());
-    });
-    // ----------------------
-
-    GridPane griglia = new GridPane();
-    griglia.setHgap(10);
-    griglia.setVgap(10);
-    griglia.setPadding(new Insets(15));
-    griglia.addRow(0, new Label("Nome"), nomeField);
-    griglia.addRow(1, new Label("Cognome"), cognomeField);
-    griglia.addRow(2, new Label("Email"), emailField);
-    griglia.addRow(3, new Label("Dipartimento"), dipartimentoField);
-    griglia.addRow(4, new Label("Corsi sostenuti"),
-            new VBox(5, corsiView, new HBox(5, nuovoCorsoField, aggiungiCorsoBtn), rimuoviCorsoBtn));
-    dialog.getDialogPane().setContent(griglia);
-
-    ButtonType salva = new ButtonType("Salva", ButtonBar.ButtonData.OK_DONE);
-    dialog.getDialogPane().getButtonTypes().addAll(salva, ButtonType.CANCEL);
-
-    Node salvaBtn = dialog.getDialogPane().lookupButton(salva);
-    salvaBtn.disableProperty().bind(
-        nomeField.textProperty().isEmpty()
-        .or(cognomeField.textProperty().isEmpty())
-        .or(dipartimentoField.textProperty().isEmpty()));
-
-    dialog.showAndWait().ifPresent(risposta -> {
-        if (risposta == salva) {
-            try {
-                //modifica nel database e in locale
-                model.modifica(d,
-                    nomeField.getText().trim(),
-                    cognomeField.getText().trim(),
-                    dipartimentoField.getText().trim());
-            } catch (DatabaseException ex) {
-                AlertHelper.mostra("Docente già presente", "Docente già presente", ex.getMessage());
+        // --- gestione corsi ---
+        ObservableList<String> corsiLista = FXCollections.observableArrayList();
+        if (d.getCorsiSostenuti() != null) corsiLista.setAll(d.getCorsiSostenuti());
+        ListView<String> corsiView = new ListView<>(corsiLista);
+        corsiView.setPrefHeight(100);
+        corsiView.setEditable(true);
+        corsiView.setCellFactory(TextFieldListCell.forListView());
+        corsiView.setOnMouseClicked(e -> {
+            corsiView.edit(corsiView.getSelectionModel().getSelectedIndex());
+        });
+        corsiView.setOnEditCommit(e -> {
+            String nuovo = e.getNewValue() == null ? "" : e.getNewValue();
+            if (!nuovo.isEmpty() && !d.getCorsiSostenuti().contains(nuovo)) {
+                model.getElenco().modificaCorsoDocente(d, nuovo, e.getIndex());
             }
-            //aggiorna nella lista osservabil
-            tableFilterResult.refresh();
-        }
-    });
-}
-    
+            corsiLista.setAll(d.getCorsiSostenuti());
+        });
+        TextField nuovoCorsoField = new TextField();
+        nuovoCorsoField.setPromptText("Nuovo corso");
+        Button aggiungiCorsoBtn = new Button("Aggiungi");
+        Button rimuoviCorsoBtn = new Button("Rimuovi selezionato");
+
+        aggiungiCorsoBtn.disableProperty().bind(nuovoCorsoField.textProperty().isEmpty());
+        rimuoviCorsoBtn.disableProperty().bind(corsiView.getSelectionModel().selectedItemProperty().isNull());
+
+        aggiungiCorsoBtn.setOnAction(e -> {
+            model.getElenco().aggiungiCorsoDocente(d, nuovoCorsoField.getText().trim());
+            corsiLista.setAll(d.getCorsiSostenuti());
+            nuovoCorsoField.clear();
+        });
+
+        rimuoviCorsoBtn.setOnAction(e -> {
+            model.getElenco().rimuoviCorsoDocente(d, corsiView.getSelectionModel().getSelectedItem());
+            corsiLista.setAll(d.getCorsiSostenuti());
+        });
+        // ----------------------
+
+        GridPane griglia = new GridPane();
+        griglia.setHgap(10);
+        griglia.setVgap(10);
+        griglia.setPadding(new Insets(15));
+        griglia.addRow(0, new Label("Nome"), nomeField);
+        griglia.addRow(1, new Label("Cognome"), cognomeField);
+        griglia.addRow(2, new Label("Email"), emailField);
+        griglia.addRow(3, new Label("Dipartimento"), dipartimentoField);
+        griglia.addRow(4, new Label("Corsi sostenuti"),
+                new VBox(5, corsiView, new HBox(5, nuovoCorsoField, aggiungiCorsoBtn), rimuoviCorsoBtn));
+        dialog.getDialogPane().setContent(griglia);
+
+        ButtonType salva = new ButtonType("Salva", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(salva, ButtonType.CANCEL);
+
+        Node salvaBtn = dialog.getDialogPane().lookupButton(salva);
+        salvaBtn.disableProperty().bind(
+            nomeField.textProperty().isEmpty()
+            .or(cognomeField.textProperty().isEmpty())
+            .or(dipartimentoField.textProperty().isEmpty()));
+
+        dialog.showAndWait().ifPresent(risposta -> {
+            if (risposta == salva) {
+                try {
+                    model.modifica(d,
+                        nomeField.getText().trim(),
+                        cognomeField.getText().trim(),
+                        dipartimentoField.getText().trim());
+                } catch (DatabaseException ex) {
+                    AlertHelper.mostra("Docente già presente", "Docente già presente", ex.getMessage());
+                }
+                tableFilterResult.refresh();
+            }
+        });
+    }
 }

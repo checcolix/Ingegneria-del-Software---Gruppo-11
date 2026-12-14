@@ -466,7 +466,6 @@ public class PrenotazioneController implements Initializable {
     }
 
     
-    
     /**
      * @brief Abilita "Inserisci Prenotazione" solo quando i dati sono completi e coerenti.
      *        Termine ricorrenza e giorni contano solo se la ricorrenza è "Sì".
@@ -502,13 +501,14 @@ public class PrenotazioneController implements Initializable {
 
         boxFasciaOrariaSingola.disableProperty().bind(newPrenotazioneSiRicorrenza.selectedProperty());
         
-        newCorsi.disableProperty().bind(newPrenotazioneTestoLibero.selectedProperty());
-        
         newPrenotazioneTermineRicorrenza.disableProperty().bind(NewPrenotazioneNoRicorrenza.selectedProperty());
+        
+        newCorsi.disableProperty().bind(newPrenotazioneScegliCorsi.selectedProperty().not());
         
         newPrenotazioneScegliCorsi.disableProperty().bind(newPrenotazioneScegliDocente.valueProperty().isNull());
         
         newPrenotazioneDenominazioneAttivita.disableProperty().bind(newPrenotazioneScegliCorsi.selectedProperty());
+        
         
         BooleanBinding denominazioneMancante = Bindings.when(newPrenotazioneScegliCorsi.selectedProperty())
                 .then(newCorsi.valueProperty().isNull())
@@ -562,13 +562,21 @@ public class PrenotazioneController implements Initializable {
         attivitaClm.setCellValueFactory(new PropertyValueFactory<>("tipoAttivita"));
         
         azioniClm.setCellFactory(col -> new TableCell<Prenotazione, Void>() {
-            private final Button modificaBtn = new Button("Modifica");
-            private final Button eliminaBtn = new Button("Elimina");
-            private final Button infoBtn = new Button("ⓘ");
-            private final HBox box = new HBox(8, infoBtn, modificaBtn, eliminaBtn);
+            private final Button infoBtn = new Button("ⓘ Info");
+            private final Button modificaBtn = new Button("✎ Modifica");
+            private final Button eliminaBtn = new Button("🗑 Elimina");
+            private final HBox box = new HBox(6, infoBtn, modificaBtn, eliminaBtn);
 
             {
                 box.setAlignment(Pos.CENTER);
+                box.setAlignment(Pos.CENTER);
+                infoBtn.setMinWidth(Region.USE_PREF_SIZE);
+                modificaBtn.setMinWidth(Region.USE_PREF_SIZE);
+                eliminaBtn.setMinWidth(Region.USE_PREF_SIZE);
+                String stileBase = "-fx-background-radius: 5; -fx-border-radius: 5; -fx-font-size: 11px; -fx-padding: 3 7 3 7;";
+                infoBtn.setStyle(stileBase + "-fx-background-color: #F1F5F9; -fx-text-fill: #0B2240; -fx-border-color: #CBD5E1;");
+                modificaBtn.setStyle(stileBase + "-fx-background-color: #F8FAFC; -fx-text-fill: #1E293B; -fx-border-color: #CBD5E1;");
+                eliminaBtn.setStyle(stileBase + "-fx-background-color: #FEF2F2; -fx-text-fill: #B91C1C; -fx-border-color: #FECACA;");
                 modificaBtn.setOnAction(e -> {
                     Prenotazione p = getTableView().getItems().get(getIndex());
                     apriDialogModifica(p);
@@ -758,17 +766,16 @@ public class PrenotazioneController implements Initializable {
         newPrenotazioneScegliDocente.getSelectionModel().clearSelection();
         newPrenotazioneScegliAttivita.getSelectionModel().clearSelection();
         newCorsi.getSelectionModel().clearSelection();
+        newCorsi.getItems().clear();
 
-       
         newPrenotazioneDenominazioneAttivita.clear();
         newPrenotazioneData.setValue(LocalDate.now()); 
         newPrenotazioneTermineRicorrenza.setValue(null);
 
-        
         newPrenotazioneScegliCorsi.setSelected(false); 
-        newPrenotazioneTestoLibero.setSelected(false);
+        newPrenotazioneTestoLibero.setSelected(true);
         newPrenotazioneSiRicorrenza.setSelected(false);
-        NewPrenotazioneNoRicorrenza.setSelected(true); 
+        NewPrenotazioneNoRicorrenza.setSelected(true);
 
         
         newPrenotazioneOraInizioOre.getValueFactory().setValue(8);
@@ -832,7 +839,7 @@ public class PrenotazioneController implements Initializable {
         }
     }
     
-/**
+    /**
      * @brief Configura un DatePicker disabilitando l'input manuale e bloccando la selezione di date precedenti a una soglia minima.
      *
      * La data minima selezionabile corrisponde al valore contenuto in riferimento,
