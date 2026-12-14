@@ -116,12 +116,10 @@ public class ElencoAulaTest {
     public void testCercaDisponibiliNonAncoraSupportato() {
         LocalDateTime inizio = LocalDateTime.of(2026, 12, 11, 9, 0);
         LocalDateTime fine = LocalDateTime.of(2026, 12, 11, 11, 0);
-        try {
+
+        assertThrows(UnsupportedOperationException.class, () -> {
             elenco.cercaDisponibili(inizio, fine);
-            fail("Era attesa UnsupportedOperationException");
-        } catch (UnsupportedOperationException e) {
-            assertNotNull(e);
-        }
+        });
     }
 
     private static class FakeAulaRepository implements Repository<Aula> {
