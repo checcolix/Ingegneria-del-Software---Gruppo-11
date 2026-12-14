@@ -67,6 +67,14 @@
                     <argLine>-Dfile.encoding=UTF-8</argLine>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.1.0</version>
+                <configuration>
+                    <mainClass>it.unisa.diem.softeng.gruppo11.Main</mainClass>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>
