@@ -7,7 +7,7 @@
  * le interrogazioni sul modello delle aule e aggiornare progressivamente
  * l'interfaccia grafica senza bloccare il JavaFX Application Thread.
  *
- * @author francescob
+ * @author Francesco Bonito
  * @date 13 Dicembre 2026
  * @version 2.0
  */

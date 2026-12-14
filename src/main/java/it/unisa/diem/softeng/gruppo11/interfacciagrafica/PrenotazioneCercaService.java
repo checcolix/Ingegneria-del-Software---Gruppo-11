@@ -7,7 +7,7 @@
  * le interrogazioni sul modello delle prenotazioni e aggiornare progressivamente
  * l'interfaccia grafica senza bloccare il JavaFX Application Thread.
  *
- * @author sebastiano
+ * @author Francesco Annecchiarico, Alessio Bruno
  * @date 13 Dicembre 2026
  * @version 2.0
  */

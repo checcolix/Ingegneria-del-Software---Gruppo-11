@@ -7,7 +7,7 @@
  * password tramite Argon2id e il salvataggio del nuovo account nel database senza
  * bloccare il JavaFX Application Thread.
  *
- * @author Sebastiano
+ * @author Sebastiano Centore
  * @date 30 November 2026
  * @version 1.1
  */

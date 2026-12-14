@@ -7,7 +7,7 @@
  * le interrogazioni sul modello dei docenti e aggiornare progressivamente
  * l'interfaccia grafica senza bloccare il JavaFX Application Thread.
  *
- * @author sebastiano
+ * @author Sebastiano Centore
  * @date 30 November 2026
  * @version 1.1
  */

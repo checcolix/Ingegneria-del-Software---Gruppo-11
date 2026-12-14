@@ -7,7 +7,7 @@
  * i componenti dell'interfaccia grafica JavaFX, mantenendo sincronizzata una
  * ObservableList con lo stato dell'elenco sottostante.
  *
- * @author sebastiano
+ * @author Sebastiano Centore
  * @date 30 November 2026
  * @version 1.1
  */

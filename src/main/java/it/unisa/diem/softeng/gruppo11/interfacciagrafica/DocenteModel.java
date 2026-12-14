@@ -7,7 +7,7 @@
  * rimozione dei docenti mantenendo sincronizzate sia la persistenza sia le
  * prenotazioni associate.
  *
- * @author sebastiano
+ * @author Sebastiano Centore, Francesco Bonito
  * @date 30 November 2026
  * @version 1.1
  */

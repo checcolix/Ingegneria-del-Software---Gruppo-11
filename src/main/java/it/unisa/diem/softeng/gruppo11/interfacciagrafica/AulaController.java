@@ -7,7 +7,7 @@
  * dei moduli di inserimento e modifica, della ricerca filtrata in tempo reale e
  * del collegamento con AulaModel e PrenotazioneModel.
  *
- * @author francesco bonito, sebastiano centore
+ * @author Francesco Bonito, Sebastiano Centore
  * @date 12 Dicembre 2026
  * @version 2.0
  */

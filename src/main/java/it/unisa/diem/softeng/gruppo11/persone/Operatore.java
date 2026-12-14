@@ -7,7 +7,7 @@
  * identificativo univoco immodificabile (generato tramite UUID) e la password
  * per l'autenticazione nel sistema.
  *
- * @author Alessio Bruno
+ * @author Alessio Bruno, Francesco Annecchiarico
  * @date 30 November 2026
  * @version 1.1
  */
