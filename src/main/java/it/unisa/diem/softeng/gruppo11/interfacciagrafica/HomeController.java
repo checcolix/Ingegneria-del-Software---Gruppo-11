@@ -1,3 +1,16 @@
+/**
+ * @file HomeController.java
+ * @brief Definisce il controller principale della schermata home dell'applicazione.
+ *
+ * Questo file contiene l'implementazione della classe HomeController, responsabile
+ * della gestione della barra superiore (orologio in tempo reale, informazioni
+ * sull'operatore loggato, modifica profilo e logout), dello stile e centraggio
+ * dei tab principali e dell'inoltro dei model ai controller delle singole sezioni.
+ *
+ * @author sebastiano
+ * @date 13 Dicembre 2026
+ * @version 2.0
+ */
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
 import com.password4j.Argon2Function;
@@ -43,9 +56,21 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 /**
- * @author sebastiano
- * @brief Controller della schermata principale: gestisce la barra superiore
- *        e inoltra i Model ai controller dei singoli tab
+ * @brief Controller FXML della schermata principale dell'applicazione.
+ *
+ * La classe HomeController implementa Initializable e coordina la navigazione
+ * tra le tre macro-sezioni dell'interfaccia (Aule, Docenti e Prenotazioni),
+ * gestendo il caricamento iniziale lazy dei dati alla selezione di ciascun tab,
+ * la visualizzazione dell'orario corrente e le operazioni legate all'account
+ * dell'operatore autenticato (visualizzazione dati, modifica credenziali con
+ * hashing Argon2id e logout verso la schermata di avvio).
+ *
+ * @see Initializable
+ * @see AulaController
+ * @see DocenteController
+ * @see PrenotazioneController
+ * @see OperatoreModel
+ * @see Operatore
  */
 public class HomeController implements Initializable {
 
@@ -74,8 +99,22 @@ public class HomeController implements Initializable {
     @FXML private TabPane tabPane;
 
     /**
-     * @brief Passa i Model ai controller dei tab, anch'esso possiede il model di aula, docente e prenotazione
-     *        per poter rilanciare la finestra di login in caso di logout
+     * @brief Inizializza i model e l'operatore in sessione, inoltrando i riferimenti ai controller dei singoli tab.
+     *
+     * Memorizza i riferimenti ai model applicativi e all'operatore attualmente
+     * autenticato, quindi richiama i rispettivi metodi initModel sui controller
+     * delle sezioni Docenti, Aule e Prenotazioni. Se il tab delle aule risulta
+     * selezionato al momento dell'apertura e non è ancora stato inizializzato,
+     * avvia il caricamento asincrono dell'elenco completo delle aule.
+     *
+     * @pre  I parametri passati non sono null e i sub-controller FXML sono stati iniettati.
+     * @param[in] aulaModel         modello dati per la gestione delle aule
+     * @param[in] docenteModel      modello dati per la gestione dei docenti
+     * @param[in] prenotazioneModel modello dati per la gestione delle prenotazioni
+     * @param[in] operatoreModel    modello dati per la gestione degli operatori
+     * @param[in] operatore         operatore autenticato nella sessione corrente
+     * @post Tutti i controller figli sono inizializzati con i relativi model e, se auleTab è attivo,
+     *       viene avviata la prima ricerca delle aule.
      */
     public void initModel(AulaModel aulaModel, DocenteModel docenteModel, PrenotazioneModel prenotazioneModel, OperatoreModel operatoreModel, Operatore operatore) {
         this.aulaModel = aulaModel;
@@ -94,6 +133,20 @@ public class HomeController implements Initializable {
         }
     }
 
+    /**
+     * @brief Configura l'aspetto grafico del TabPane, l'orologio e i listener degli eventi della barra superiore.
+     *
+     * Imposta le dimensioni fisse e la centratura dinamica delle linguette del TabPane
+     * al caricamento della skin, applica le icone vettoriali SVG e lo stile cromatico
+     * ai tab Aule, Docenti e Prenotazioni, avvia l'orologio nella barra superiore e
+     * registra i listener per il caricamento lazy al cambio tab e per le azioni di
+     * modifica account, logout e visualizzazione info operatore.
+     *
+     * @pre  Tutti i componenti annotati con @FXML sono stati iniettati correttamente dal FXMLLoader.
+     * @param[in] location  posizione utilizzata per risolvere i percorsi relativi dell'oggetto radice, oppure null se non nota
+     * @param[in] resources risorse utilizzate per localizzare l'oggetto radice, oppure null se non localizzato
+     * @post Il TabPane è centrato e stilizzato, l'orologio è avviato e i listener di navigazione e account sono attivi.
+     */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         tabPane.setStyle("-fx-focus-color: transparent; -fx-faint-focus-color: transparent;");
@@ -162,6 +215,18 @@ public class HomeController implements Initializable {
         );
     }
 
+    /**
+     * @brief Gestisce la disconnessione dell'operatore corrente e il ritorno alla schermata di login.
+     *
+     * Mostra una finestra di conferma all'utente; in caso di risposta affermativa,
+     * arresta l'animazione dell'orologio, azzera il riferimento all'operatore in
+     * sessione, carica la vista SchermataAvvio.fxml reinizializzando il controller
+     * di registrazione/login con i model esistenti e sostituisce la radice della scena.
+     *
+     * @pre  logoutButton è collegato a una Scene attiva.
+     * @post Se l'utente conferma, l'orologio viene fermato, operatoreSessione è impostato a null
+     *       e la finestra mostra la schermata di avvio/login.
+     */
     private void logout() {
         Alert conferma = new Alert(Alert.AlertType.CONFIRMATION, "Vuoi uscire dall'account?",
                 ButtonType.YES, ButtonType.NO);
@@ -187,6 +252,15 @@ public class HomeController implements Initializable {
         });
     }
 
+    /**
+     * @brief Inizializza e avvia l'orologio digitale nella barra superiore.
+     *
+     * Imposta sull'etichetta orarioCorrente l'ora attuale nel formato HH:mm e crea
+     * una Timeline periodica con ciclo infinito che aggiorna il testo ogni secondo.
+     *
+     * @pre  orarioCorrente non è null.
+     * @post orarioCorrente visualizza l'orario corrente e la Timeline orologio è in esecuzione.
+     */
     private void initOrologio() {
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("HH:mm");
         orarioCorrente.setText(LocalTime.now().format(fmt));
@@ -196,6 +270,21 @@ public class HomeController implements Initializable {
         orologio.play();
     }
 
+    /**
+     * @brief Apre una finestra di dialogo modale per modificare i dati e la password dell'operatore.
+     *
+     * Presenta un modulo precompilato con nome, cognome ed email dell'operatore in
+     * sessione e tre campi opzionali per l'aggiornamento della password. Alla conferma
+     * verifica il formato dell'email e, qualora sia stato richiesto un cambio password,
+     * controlla la correttezza della password attuale tramite Argon2id, la corrispondenza
+     * tra le due nuove password e il rispetto dei requisiti di sicurezza (almeno 8 caratteri,
+     * una maiuscola, un numero e un carattere speciale) prima di salvare le modifiche.
+     *
+     * @pre  o non è null; model è inizializzato.
+     * @param[in] o operatore di cui modificare i dati dell'account
+     * @post Se l'utente conferma e tutti i controlli di validazione hanno esito positivo,
+     *       i dati dell'operatore risultano aggiornati nell'elenco e nel database.
+     */
     private void apriDialogModifica(Operatore o) {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle("Modifica Account");
@@ -275,6 +364,22 @@ public class HomeController implements Initializable {
         });
     }
 
+    /**
+     * @brief Configura l'icona vettoriale, l'etichetta e lo stile dinamico di un tab.
+     *
+     * Sostituisce il testo predefinito del tab con un contenitore HBox composto
+     * da un tracciato SVGPath e da una Label, e registra un listener sulla proprietà
+     * selectedProperty per alternare automaticamente tra lo stile attivo (gradiente
+     * arancione con testo e icona bianchi) e quello inattivo (gradiente grigio chiaro
+     * con testo e icona scuri).
+     *
+     * @pre  tab, titolo e svgData non sono null.
+     * @param[in] tab     linguetta del TabPane da configurare
+     * @param[in] titolo  testo da visualizzare all'interno della linguetta
+     * @param[in] svgData stringa contenente i comandi del tracciato vettoriale SVG dell'icona
+     * @post Il tab mostra icona e titolo personalizzati e aggiorna automaticamente il proprio stile
+     *       in base allo stato di selezione.
+     */
     private void inizializzaStileTab(Tab tab, String titolo, String svgData) {
         SVGPath icona = new SVGPath();
         icona.setContent(svgData);

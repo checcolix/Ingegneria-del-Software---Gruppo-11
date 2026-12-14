@@ -1,3 +1,16 @@
+/**
+ * @file DocenteController.java
+ * @brief Definisce il controller JavaFX per la gestione dei docenti nell'interfaccia grafica.
+ *
+ * Questo file contiene l'implementazione della classe DocenteController, responsabile
+ * della configurazione dei componenti grafici della sezione Docenti, della validazione
+ * dei moduli di inserimento e modifica, della gestione dei corsi sostenuti dai docenti,
+ * della ricerca filtrata in tempo reale e del collegamento con DocenteModel.
+ *
+ * @author sebastiano
+ * @date 30 November 2026
+ * @version 1.1
+ */
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
 import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
@@ -17,15 +30,27 @@ import javafx.scene.control.cell.TextFieldListCell;
 import javafx.scene.layout.*;
 
 /**
- * @author sebastiano
+ * @brief Controller FXML per la vista di gestione e consultazione dei docenti.
+ *
+ * La classe DocenteController implementa Initializable e coordina le interazioni
+ * dell'utente nella scheda Docenti: inizializza le colonne della TableView (inclusi
+ * i pulsanti di azione per dettagli, modifica ed eliminazione), configura i filtri
+ * di ricerca dinamica tramite DocenteCercaService e gestisce l'inserimento dei
+ * docenti e l'associazione dei relativi corsi nel model.
+ *
+ * @see Initializable
+ * @see DocenteModel
+ * @see DocenteCercaService
+ * @see Docente
  */
 public class DocenteController implements Initializable {
-    /** Mantiene il riferimento all'ultima ricerca avviata per poterla 
-     * interrompere se ne parte una nuova o al reset
-    */
-    private DocenteCercaService serviceAttivo; 
+    /**
+     * Mantiene il riferimento all'ultima ricerca avviata per poterla
+     * interrompere se ne parte una nuova o al reset.
+     */
+    private DocenteCercaService serviceAttivo;
     private DocenteModel model;
-    
+
     @FXML private TextField createDocenteNomeField;
     @FXML private TextField createDocenteCognomeField;
     @FXML private TextField createDocenteEmailField;
@@ -36,10 +61,10 @@ public class DocenteController implements Initializable {
     @FXML private TableColumn<Docente, String> cognomeClm;
     @FXML private TableColumn<Docente, String> emailClm;
     @FXML private TableColumn<Docente, String> dipartimentoClm;
-    @FXML private TableColumn<Docente, Void> azioniClm; 
+    @FXML private TableColumn<Docente, Void> azioniClm;
     @FXML
     private TextField filterCognomeField;
-    
+
     @FXML
     private Button resetSearchButton;
     @FXML
@@ -58,8 +83,19 @@ public class DocenteController implements Initializable {
     private Button InsertCorsoButton;
 
     /**
-     * Initializes the controller class.
-     * Qui il model NON è ancora disponibile: solo configurazione grafica.
+     * @brief Inizializza i componenti grafici, i binding e i listener del controller.
+     *
+     * Configura le cell factory delle colonne della tabella dei docenti (inclusi
+     * i pulsanti Info, Modifica ed Elimina), imposta i vincoli di validazione
+     * sintattica sull'email e sui campi obbligatori per l'inserimento di un nuovo
+     * docente, collega i listener sui campi di filtro per avviare la ricerca asincrona
+     * e gestisce l'aggiunta rapida di un corso al docente selezionato. In questa
+     * fase il model non è ancora disponibile.
+     *
+     * @pre  Tutti i componenti annotati con @FXML sono stati iniettati correttamente dal FXMLLoader.
+     * @param[in] url posizione utilizzata per risolvere i percorsi relativi dell'oggetto radice, oppure null se non nota
+     * @param[in] rb  risorse utilizzate per localizzare l'oggetto radice, oppure null se non localizzato
+     * @post La tabella, i filtri di ricerca, i vincoli di inserimento e i listener degli eventi sono configurati.
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -88,7 +124,7 @@ public class DocenteController implements Initializable {
 
                 infoBtn.setTooltip(new Tooltip("Mostra i dati e i corsi del docente"));
                 modificaBtn.setOnAction(e -> apriDialogModifica(getTableView().getItems().get(getIndex())));
-                
+
                 infoBtn.setOnAction(e -> {
                     Docente d = getTableView().getItems().get(getIndex());
 
@@ -101,7 +137,7 @@ public class DocenteController implements Initializable {
                             + "\nDipartimento: " + d.getDipartimento()
                             + "\nCorsi: " + corsi);
                 });
-                
+
                 eliminaBtn.setOnAction(e -> {
                     Docente d = getTableView().getItems().get(getIndex());
                     Alert conferma = new Alert(Alert.AlertType.CONFIRMATION);
@@ -137,7 +173,7 @@ public class DocenteController implements Initializable {
         emailCheck.bind(Bindings.createBooleanBinding(
         () -> createDocenteEmailField.getText().trim().matches("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+"),
         createDocenteEmailField.textProperty()));
-        
+
         InsertDocenteButton.disableProperty().bind(
         createDocenteNomeField.textProperty().isEmpty()
             .or(createDocenteCognomeField.textProperty().isEmpty())
@@ -163,20 +199,20 @@ public class DocenteController implements Initializable {
                AlertHelper.mostra("Docente già presente", "Docente già presente", ex.getMessage());
             }
         });
-        
+
         cercaButton.setOnAction(e -> {
-            lanciaCercaService(filterCognomeField.getText(), filterEmailField.getText(),filterDipartimentoField.getText());
+            lanciaCercaService(filterCognomeField.getText(), filterEmailField.getText(), filterDipartimentoField.getText());
         });
-        
+
         // ACTION CHE INTERCETTANO CAMBIAMENTI
         filterCognomeField.setOnKeyReleased(e -> {
-            lanciaCercaService(filterCognomeField.getText(), filterEmailField.getText(),filterDipartimentoField.getText());
+            lanciaCercaService(filterCognomeField.getText(), filterEmailField.getText(), filterDipartimentoField.getText());
         });
         filterEmailField.setOnKeyReleased(e -> {
-            lanciaCercaService(filterCognomeField.getText(), filterEmailField.getText(),filterDipartimentoField.getText());
+            lanciaCercaService(filterCognomeField.getText(), filterEmailField.getText(), filterDipartimentoField.getText());
         });
         filterDipartimentoField.setOnKeyReleased(e -> {
-            lanciaCercaService(filterCognomeField.getText(), filterEmailField.getText(),filterDipartimentoField.getText());
+            lanciaCercaService(filterCognomeField.getText(), filterEmailField.getText(), filterDipartimentoField.getText());
         });
         resetSearchButton.setOnAction(e -> {
             if (serviceAttivo != null) serviceAttivo.cancel();
@@ -186,7 +222,7 @@ public class DocenteController implements Initializable {
             model.getLista().clear();
         });
         InsertCorsoButton.disableProperty().bind(Bindings.createBooleanBinding(() -> insertNewCorso.getText().isEmpty() || docentePicker.getValue() == null, insertNewCorso.textProperty(), docentePicker.valueProperty()));
-        
+
         InsertCorsoButton.setOnAction(e -> {
             String corso = insertNewCorso.getText();
             Docente docente = docentePicker.getValue();
@@ -197,8 +233,18 @@ public class DocenteController implements Initializable {
     }
 
     /**
-     * @brief Associa il Model al controller e collega la tabella alla lista osservabile
-     * @pre il metodo non è già stato invocato
+     * @brief Associa il model al controller e collega la tabella e il selettore docenti alla lista osservabile.
+     *
+     * Memorizza il riferimento a DocenteModel e imposta la lista osservabile dei
+     * docenti sia come sorgente dati della TableView sia come elenco selezionabile
+     * nel ComboBox docentePicker. Può essere invocato una sola volta durante il
+     * ciclo di vita del controller.
+     *
+     * @pre  Il metodo non è già stato invocato (this.model == null) e model non è null.
+     * @param[in] model modello dei docenti da associare al controller
+     * @post Il controller è collegato al model, e sia tableFilterResult sia docentePicker
+     *       visualizzano gli elementi di model.getLista().
+     * @throws IllegalStateException se il model è già stato inizializzato in precedenza
      */
     public void initModel(DocenteModel model) {
         if (this.model != null) {
@@ -209,6 +255,20 @@ public class DocenteController implements Initializable {
         docentePicker.setItems(model.getLista());
     }
 
+    /**
+     * @brief Avvia una nuova ricerca asincrona dei docenti secondo i criteri specificati.
+     *
+     * Interrompe l'eventuale istanza precedente di DocenteCercaService ancora in esecuzione
+     * per evitare sovrapposizioni, istanzia e avvia un nuovo servizio con i filtri
+     * passati come parametri e associa l'etichetta avvisiDisplay ai messaggi di stato
+     * del task.
+     *
+     * @pre  model non è null.
+     * @param[in] cognome      cognome o sottostringa del docente da cercare (può essere null o vuoto)
+     * @param[in] email        email istituzionale o sottostringa da cercare (può essere null o vuoto)
+     * @param[in] dipartimento dipartimento o sottostringa da cercare (può essere null o vuoto)
+     * @post Un nuovo DocenteCercaService è avviato in background e avvisiDisplay riflette lo stato dell'operazione.
+     */
     public void lanciaCercaService(String cognome, String email, String dipartimento) {
         if (serviceAttivo != null) {
             serviceAttivo.cancel();
@@ -217,7 +277,21 @@ public class DocenteController implements Initializable {
         serviceAttivo.start();
         avvisiDisplay.textProperty().bind(Bindings.when(serviceAttivo.runningProperty()).then(serviceAttivo.messageProperty()).otherwise("Elenco disponibile"));
     }
-    
+
+    /**
+     * @brief Apre una finestra di dialogo modale per la modifica dei dati anagrafici e dei corsi di un docente.
+     *
+     * Mostra un modulo precompilato con gli attributi del docente selezionato, mantenendo
+     * disabilitato il campo dell'email istituzionale. Consente inoltre di visualizzare,
+     * aggiungere, modificare inline o rimuovere i corsi sostenuti dal docente tramite
+     * una ListView editabile. Alla conferma con "Salva" aggiorna i dati anagrafici
+     * nel model e forza l'aggiornamento della tabella.
+     *
+     * @pre  d non è null; model e tableFilterResult sono inizializzati.
+     * @param[in] d docente selezionato da modificare
+     * @post Se l'utente conferma con "Salva" e non si verificano errori sul database,
+     *       i dati del docente risultano aggiornati nel model e nella tabella.
+     */
     private void apriDialogModifica(Docente d) {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.initOwner(tableFilterResult.getScene().getWindow());

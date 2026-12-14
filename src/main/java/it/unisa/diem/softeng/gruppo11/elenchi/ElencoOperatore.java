@@ -1,17 +1,17 @@
 /**
  * @file ElencoOperatore.java
- * @brief Gestisce una collezione di operatori sincronizzata con il meccanismo di persistenza.
+ * @brief Definisce la collezione gestita degli operatori di segreteria.
  *
- * Questo file contiene la definizione di una classe specializzata
- * per la gestione degli oggetti Operatore, che consente di organizzare
- * gli operatori localmente e di interagire con il database.
+ * Questo file contiene l'implementazione della classe ElencoOperatore, che specializza
+ * la classe astratta Elenco<Operatore> per gestire l'insieme degli operatori in memoria
+ * sincronizzandolo con il meccanismo di persistenza tramite Repository<Operatore>.
  *
  * @author sebastiano
- * @date 30 November 2026
- * @version 1.1
- *
+ * @date 13 Dicembre 2026
+ * @version 2.0
  */
 package it.unisa.diem.softeng.gruppo11.elenchi;
+
 import it.unisa.diem.softeng.gruppo11.database.*;
 import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
 import it.unisa.diem.softeng.gruppo11.gestionespazi.*;
@@ -21,129 +21,156 @@ import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 
 /**
- * @brief Modella una collezione di operatori gestita attraverso un repository.
+ * @brief Specializzazione di Elenco che modella una collezione di operatori gestita tramite repository.
  *
- * @author sebastiano
- * @brief Specializzazione di Elenco che modella una collezione di operatori.
+ * La classe ElencoOperatore definisce una struttura dedicata alla gestione degli oggetti Operatore,
+ * consentendo di aggiungere, modificare, eliminare e ricercare gli operatori registrati nel sistema.
  *
- * Interagisce con il meccanismo di persistenza solo attraverso il riferimento
- * all'interfaccia Repository<Operatore>.
- * La classe in oggetto dipende solo da quest'ultima, rilanciando la responsabilità
- * dell'implementazione alle classi che la implementano .
+ * Interagisce con il meccanismo di persistenza esclusivamente attraverso il riferimento
+ * all'interfaccia Repository<Operatore>, mantenendo la logica applicativa separata dai
+ * dettagli di memorizzazione.
  *
- * @invariant L'elenco di RunTime e quello memorizzato nella Repository restano coerenti
- *            dopo ogni operazione di aggiunta e di eliminazione.
+ * @invariant L'elenco in memoria (RunTime) e quello memorizzato nella Repository restano
+ *            coerenti dopo ogni operazione di aggiunta, modifica ed eliminazione.
+ *
+ * @see Elenco
+ * @see Operatore
+ * @see Repository
  */
 public class ElencoOperatore extends Elenco<Operatore> {
-    
+
     /**
-    * @brief Costruisce un elenco di Operatori collegato alla repository indicata.
-    *
-    * @pre  repository non è null.
-    * @post L'elenco è collegato alla repository e interagisce con la persistenza esclusivamente attraverso di essa.
-    *
-    * @param[in] repository interfaccia verso il meccanismo di persistenza degli operatori
-    */
-    public ElencoOperatore(Repository<Operatore> repository){
+     * @brief Costruisce un elenco di operatori collegato alla repository indicata.
+     *
+     * Inizializza la collezione interna e associa l'istanza di Repository<Operatore>
+     * che verrà utilizzata per tutte le operazioni di persistenza.
+     *
+     * @pre  repository non è null.
+     * @param[in] repository interfaccia verso il meccanismo di persistenza degli operatori
+     * @post L'elenco è inizializzato e collegato alla repository indicata.
+     */
+    public ElencoOperatore(Repository<Operatore> repository) {
         super(repository);
     }
-    
+
     /**
-     * 
-     * @param elemento 
-     * @brief aggiunge l'operatore all'elenco al RunTime e alla repository ai fini della memorizzazione
-     * @post l'operatore viene aggiunto all'elenco esterno e all'elenco interno
+     * @brief Aggiunge un operatore all'elenco in memoria e alla repository.
+     *
+     * Inserisce l'operatore nella mappa interna indicizzandolo tramite il suo token
+     * identificativo; se non era già presente un operatore con lo stesso token,
+     * procede al salvataggio nella repository persistente.
+     *
+     * @pre  elemento non è null e il suo tokenAccount non è null.
+     * @param[in] elemento operatore da aggiungere all'elenco e alla persistenza
+     * @post Se non era già presente, l'operatore viene aggiunto sia all'elenco in memoria
+     *       sia alla repository.
+     * @throws DatabaseException se il salvataggio nella repository fallisce
      */
     @Override
     public void aggiungi(Operatore elemento) throws DatabaseException {
-        if(super.elementi.putIfAbsent(elemento.getTokenAccount(), elemento) == null){
+        if (super.elementi.putIfAbsent(elemento.getTokenAccount(), elemento) == null) {
             repository.salva(elemento);
         }
     }
-    
+
     /**
-     * 
-     * @param elemento 
-     * @brief elimina l'operatore dall'elenco al RunTime e dalla repository ai fini della memorizzazione
-     * @post l'operatore viene eliminato dall'elenco esterno e dall'elenco interno
+     * @brief Elimina un operatore dall'elenco in memoria e dalla repository.
+     *
+     * Rimuove l'operatore dalla collezione in memoria identificandolo tramite il suo
+     * token account e ne richiede l'eliminazione nella repository.
+     *
+     * @pre  elemento non è null.
+     * @param[in] elemento operatore da eliminare dall'elenco e dalla persistenza
+     * @post L'operatore viene rimosso dall'elenco in memoria ed eliminato dalla repository.
+     * @throws DatabaseException se l'eliminazione nella repository fallisce
      */
     @Override
     public void elimina(Operatore elemento) throws DatabaseException {
         super.elementi.remove(elemento.getTokenAccount());
         repository.elimina(elemento);
     }
-    
+
     /**
-     * @brief popola la lista con gli operatori ottenuti mediante l'interfaccia repository
-     * @return la lista popolata con gli operatori ottenuti dall'interfaccia repository
+     * @brief Restituisce tutti gli operatori attualmente presenti nell'elenco in memoria.
      *
+     * Crea e restituisce una nuova lista contenente gli oggetti Operatore presenti
+     * nella collezione interna al momento dell'invocazione.
+     *
+     * @post L'elenco interno non viene modificato.
+     * @return una nuova lista popolata con gli operatori presenti in memoria
      */
     @Override
     public List<Operatore> getElementi() {
         return new ArrayList<>(super.elementi.values());
     }
-    
+
     /**
-    * @brief Modifica nome, cognome, email e password di un operatore presente nell'elenco.
-    *
-    * Il token dell'account non viene modificato: identifica univocamente l'operatore
-    * e resta invariato anche quando cambiano gli altri dati.
-    *
-    * @pre  op non è null e i nuovi valori non sono null né vuoti.
-    * @post Se l'operatore appartiene all'elenco, i suoi dati sono aggiornati sia nell'elenco
-    *       di RunTime sia nella Repository, così la persistenza resta sempre coerente.
-    *       Altrimenti nessun dato viene modificato.
-    *
-    * @param[in] op           operatore da modificare, già presente nell'elenco
-    * @param[in] newName      nuovo nome dell'operatore
-    * @param[in] newCognome   nuovo cognome dell'operatore
-    * @param[in] newEmail     nuova email dell'operatore
-    * @param[in] newPassword  nuova password dell'operatore
-    *
-    * @return true se l'operatore esiste nell'elenco ed è stato modificato, false altrimenti
-    */
-   public boolean modificaOperatore(Operatore op, String newNome, String newCognome, String newEmail, String newPassword) throws DatabaseException{
-       if(op == null || !super.elementi.containsKey(op.getTokenAccount())){
-           return false;
-       }
-       
+     * @brief Modifica i dati di un operatore presente nell'elenco e aggiorna la persistenza.
+     *
+     * Aggiorna nome, cognome, email e password dell'operatore corrispondente al token
+     * di quello passato come parametro, ignorando eventuali campi null o composti da soli
+     * spazi. Il token dell'account non viene modificato perché identifica univocamente
+     * l'operatore.
+     *
+     * @pre  op non è null.
+     * @param[in] op          operatore da modificare, già presente nell'elenco
+     * @param[in] newNome     nuovo nome dell'operatore (ignorato se null o vuoto)
+     * @param[in] newCognome  nuovo cognome dell'operatore (ignorato se null o vuoto)
+     * @param[in] newEmail    nuova email dell'operatore (ignorata se null o vuoto)
+     * @param[in] newPassword nuova password dell'operatore (ignorata se null o vuoto)
+     * @post Se l'operatore appartiene all'elenco, i suoi dati sono aggiornati sia nell'elenco
+     *       in memoria sia nella repository. Altrimenti nessun dato viene modificato.
+     * @return true se l'operatore esiste nell'elenco ed è stato modificato, false altrimenti
+     * @throws DatabaseException se l'aggiornamento nella repository fallisce
+     */
+    public boolean modificaOperatore(Operatore op, String newNome, String newCognome, String newEmail, String newPassword) throws DatabaseException {
+        if (op == null || !super.elementi.containsKey(op.getTokenAccount())) {
+            return false;
+        }
+
         Operatore newOperatore = super.elementi.get(op.getTokenAccount());
-        
-        if(!StringUtils.isBlank(newNome)){
+
+        if (!StringUtils.isBlank(newNome)) {
             newOperatore.setNome(newNome);
         }
-        
-        if(!StringUtils.isBlank(newCognome)){
+
+        if (!StringUtils.isBlank(newCognome)) {
             newOperatore.setCognome(newCognome);
         }
-        
-        if(!StringUtils.isBlank(newEmail)){
+
+        if (!StringUtils.isBlank(newEmail)) {
             newOperatore.setEmail(newEmail);
         }
-         
-        if(!StringUtils.isBlank(newPassword)){
+
+        if (!StringUtils.isBlank(newPassword)) {
             newOperatore.setPassword(newPassword);
         }
-        
+
         super.repository.aggiorna(newOperatore);
         return true;
-   }
-   
-   public Operatore scaricaOperatore(String email) throws DatabaseException{
-       String[] campi = {"email"};
-       String[] valori = {email};
-       List<Operatore> result = repository.scaricaConFiltro(campi, valori);
-       if(result.size()>1){
-           throw new IllegalArgumentException("Duplicati nel database");
-       }
-       return result.isEmpty() ? null : result.get(0);
-       
-   }
-    
-}
+    }
 
-    
-    
-    
-    
-    
+    /**
+     * @brief Scarica dalla repository l'operatore corrispondente all'email indicata.
+     *
+     * Interroga il meccanismo di persistenza filtrando per il campo email e verifica
+     * l'unicità del risultato restituito. Se non viene trovata alcuna corrispondenza
+     * restituisce null.
+     *
+     * @pre  repository non è null.
+     * @param[in] email indirizzo email dell'operatore da ricercare
+     * @post L'elenco in memoria non viene modificato.
+     * @return l'operatore corrispondente all'email indicata, oppure null se non trovato
+     * @throws IllegalArgumentException se nel database risultano più operatori con la stessa email
+     * @throws DatabaseException se l'accesso al database fallisce
+     */
+    public Operatore scaricaOperatore(String email) throws DatabaseException {
+        String[] campi = {"email"};
+        String[] valori = {email};
+        List<Operatore> result = repository.scaricaConFiltro(campi, valori);
+        if (result.size() > 1) {
+            throw new IllegalArgumentException("Duplicati nel database");
+        }
+        return result.isEmpty() ? null : result.get(0);
+    }
+}

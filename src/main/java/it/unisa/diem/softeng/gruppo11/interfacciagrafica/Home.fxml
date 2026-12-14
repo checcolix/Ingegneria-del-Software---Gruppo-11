@@ -18,7 +18,7 @@
    <children>
       <VBox alignment="TOP_CENTER" StackPane.alignment="CENTER">
          <children>
-            <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" prefHeight="100.0" style="-fx-background-color: #0b2240;">
+            <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" prefHeight="100.0" style="-fx-background-color: linear-gradient(to right, #08192F, #0B2240 45%, #153B69);">
                <children>
                   <ImageView fitHeight="206.0" fitWidth="140.0" pickOnBounds="true" preserveRatio="true">
                      <image>
