@@ -163,6 +163,6 @@ public class Operatore extends Persona {
      */
     @Override
     public String toString() {
-        return "Nome " + getNome() + " Cognome: " + getCognome() + " Email: " + getEmail();
+        return "Nome: " + getNome() + "\nCognome: " + getCognome() + "\nEmail: " + getEmail();
     }
 }

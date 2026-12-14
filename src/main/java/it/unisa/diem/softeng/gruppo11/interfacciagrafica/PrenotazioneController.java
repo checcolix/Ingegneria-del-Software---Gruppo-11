@@ -1091,25 +1091,30 @@ public class PrenotazioneController implements Initializable {
         }
 
         double larghezzaCampo = 370;
+        double altezzaCampo = 32;
 
         ComboBox<Docente> cbDocente = new ComboBox<>(docenteModel.getLista());
         cbDocente.setValue(p.getDocente());
-        cbDocente.setPrefWidth(larghezzaCampo);
+        cbDocente.setPrefSize(larghezzaCampo, altezzaCampo);
         cbDocente.setMaxWidth(Double.MAX_VALUE);
+        cbDocente.setMaxHeight(altezzaCampo);
 
         ComboBox<TipoAttivita> cbTipo = new ComboBox<>(FXCollections.observableArrayList(TipoAttivita.values()));
         cbTipo.setValue(p.getTipoAttivita());
-        cbTipo.setPrefWidth(larghezzaCampo);
+        cbTipo.setPrefSize(larghezzaCampo, altezzaCampo);
         cbTipo.setMaxWidth(Double.MAX_VALUE);
+        cbTipo.setMaxHeight(altezzaCampo);
 
         TextField tfDenominazione = new TextField(p.getDenominazioneAttivita());
-        tfDenominazione.setPrefWidth(larghezzaCampo);
+        tfDenominazione.setPrefSize(larghezzaCampo, altezzaCampo);
         tfDenominazione.setMaxWidth(Double.MAX_VALUE);
+        tfDenominazione.setMaxHeight(altezzaCampo);
 
         ComboBox<Aula> cbAula = new ComboBox<>(FXCollections.observableArrayList(p.getAula()));
         cbAula.setValue(p.getAula());
-        cbAula.setPrefWidth(larghezzaCampo);
+        cbAula.setPrefSize(larghezzaCampo, altezzaCampo);
         cbAula.setMaxWidth(Double.MAX_VALUE);
+        cbAula.setMaxHeight(altezzaCampo);
         configuraComboBoxVuoto(cbAula, "Non ci sono aule disponibili");
 
         // Carica le aule libere nella fascia oraria fissa della prenotazione
