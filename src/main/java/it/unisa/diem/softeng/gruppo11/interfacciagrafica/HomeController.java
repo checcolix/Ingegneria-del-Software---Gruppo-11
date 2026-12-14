@@ -100,10 +100,7 @@ public class HomeController implements Initializable {
         tabPane.setTabMinWidth(400);
         tabPane.setTabMaxWidth(400);
 
-        Platform.runLater(() -> {
-            tabPane.applyCss();
-            tabPane.layout();
-
+        Runnable centraTab = () -> {
             Region headerBg = (Region) tabPane.lookup(".tab-header-background");
             if (headerBg != null) {
                 headerBg.setStyle("-fx-background-color: #F1F5F9; -fx-border-width: 0;");
@@ -113,15 +110,25 @@ public class HomeController implements Initializable {
             Region headersRegion = (Region) tabPane.lookup(".headers-region");
             if (headerArea != null && headersRegion != null) {
                 headerArea.setStyle("-fx-padding: 8 0 0 0;");
-                Runnable centraTab = () -> {
-                    double offset = Math.max(0, (headerArea.getWidth() - headersRegion.getWidth()) / 2.0);
-                    headersRegion.setTranslateX(offset);
-                };
-                headerArea.widthProperty().addListener((obs, o, n) -> centraTab.run());
-                headersRegion.widthProperty().addListener((obs, o, n) -> centraTab.run());
-                centraTab.run();
+                headersRegion.translateXProperty().bind(
+                    Bindings.createDoubleBinding(
+                        () -> Math.max(0, (headerArea.getWidth() - headersRegion.getWidth()) / 2.0),
+                        headerArea.widthProperty(),
+                        headersRegion.widthProperty()
+                    )
+                );
             }
-        });
+        };
+
+        if (tabPane.getSkin() != null) {
+            centraTab.run();
+        } else {
+            tabPane.skinProperty().addListener((obs, oldSkin, newSkin) -> {
+                if (newSkin != null) {
+                    centraTab.run();
+                }
+            });
+        }
 
         String iconaAule = "M3 5h18v11H3V5zm2 2v7h14V7H5zm-2 11h18v2H3v-2z";
         String iconaDocenti = "M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm0 14c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z";

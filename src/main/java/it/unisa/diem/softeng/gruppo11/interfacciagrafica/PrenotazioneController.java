@@ -466,7 +466,6 @@ public class PrenotazioneController implements Initializable {
     }
 
     
-    
     /**
      * @brief Abilita "Inserisci Prenotazione" solo quando i dati sono completi e coerenti.
      *        Termine ricorrenza e giorni contano solo se la ricorrenza è "Sì".
@@ -840,7 +839,7 @@ public class PrenotazioneController implements Initializable {
         }
     }
     
-/**
+    /**
      * @brief Configura un DatePicker disabilitando l'input manuale e bloccando la selezione di date precedenti a una soglia minima.
      *
      * La data minima selezionabile corrisponde al valore contenuto in riferimento,
