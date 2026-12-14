@@ -1,7 +1,15 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file PrenotazioneController.java
+ * @brief Definisce il controller JavaFX per la gestione delle prenotazioni nell'interfaccia grafica.
+ *
+ * Questo file contiene l'implementazione della classe PrenotazioneController, responsabile
+ * della configurazione dei componenti grafici della sezione Prenotazioni, della ricerca
+ * rapida delle aule disponibili, dell'inserimento di prenotazioni singole e ricorrenti,
+ * della ricerca filtrata in tabella e delle operazioni di modifica ed eliminazione.
+ *
+ * @author Francesco bonito, Sebastiano centore
+ * @date 13 Dicembre 2026
+ * @version 2.0
  */
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
@@ -33,8 +41,21 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.*;
 
 /**
+ * @brief Controller FXML per la vista di gestione e consultazione delle prenotazioni.
  *
- * @author francesco bonito sebastiano centore
+ * La classe PrenotazioneController implementa Initializable e coordina tutte le
+ * funzionalità della scheda Prenotazioni: verifica istantanea della disponibilità
+ * delle aule in una fascia oraria, creazione di prenotazioni singole o ricorrenti su
+ * più giorni settimanali con controllo dei conflitti del docente, filtraggio
+ * asincrono dell'elenco tramite PrenotazioneCercaService e gestione modale delle
+ * modifiche e cancellazioni (singole, parziali o sull'intera serie ricorrente).
+ *
+ * @see Initializable
+ * @see PrenotazioneModel
+ * @see AulaModel
+ * @see DocenteModel
+ * @see PrenotazioneCercaService
+ * @see Prenotazione
  */
 public class PrenotazioneController implements Initializable {
     private PrenotazioneCercaService serviceAttivo;
@@ -42,7 +63,7 @@ public class PrenotazioneController implements Initializable {
     private AulaModel aulaModel;
     private PrenotazioneModel model;
     private Operatore operatorePrenotante;
-    
+
     @FXML
     private Button cercaAuleDisponibiliBtn;
     @FXML
@@ -85,7 +106,7 @@ public class PrenotazioneController implements Initializable {
     private RadioButton NewPrenotazioneNoRicorrenza;
     @FXML
     private ToggleGroup ricorrenza;
-    @FXML   
+    @FXML
     private RadioButton newPrenotazioneSiRicorrenza;
     @FXML
     private DatePicker newPrenotazioneTermineRicorrenza;
@@ -219,22 +240,35 @@ public class PrenotazioneController implements Initializable {
     @FXML
     private HBox hboxRipetizione;
 
-
+    /**
+     * @brief Inizializza i componenti grafici, i binding, i DatePicker e i listener del controller.
+     *
+     * Configura il reset automatico dell'aula al variare dei parametri temporali,
+     * inizializza gli spinner, i binding di validazione del modulo di inserimento e
+     * le colonne della tabella delle prenotazioni. Imposta i vincoli sulle date
+     * minime selezionabili, personalizza i ComboBox vuoti e registra i gestori di
+     * evento per la selezione del docente, la ricerca filtrata delle prenotazioni,
+     * la consultazione delle aule libere, l'inserimento di nuove prenotazioni e il
+     * caricamento dinamico delle aule disponibili all'apertura della tendina.
+     *
+     * @pre  Tutti i componenti annotati con @FXML sono stati iniettati correttamente dal FXMLLoader.
+     * @param[in] url posizione utilizzata per risolvere i percorsi relativi dell'oggetto radice, oppure null se non nota
+     * @param[in] rb  risorse utilizzate per localizzare l'oggetto radice, oppure null se non localizzato
+     * @post Tutti i controlli della vista Prenotazioni, i binding e i listener risultano configurati.
+     */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         configuraResetAula();
         configuraSpinners();
         configuraBindingInserisci();
         initTabella();
-        
+
         configuraDatePickerMinimo(newPrenotazioneData, null);
         configuraDatePickerMinimo(newPrenotazioneTermineRicorrenza, newPrenotazioneData);
-        /**
-         * mostrano una casella vuota non selezionabile nel ComboBox con dicitura indicata come stringa passata come secondo parametro
-         */     
+
         configuraComboBoxVuoto(newPrenotazioneScegliAula, "Non ci sono aule disponibili");
         configuraComboBoxVuoto(newCorsi, "Il docente non ha corsi");
-        
+
         newPrenotazioneScegliDocente.setOnAction(e -> {
             Docente docente = newPrenotazioneScegliDocente.getValue();
             newCorsi.setValue(null);
@@ -245,8 +279,9 @@ public class PrenotazioneController implements Initializable {
                 newCorsi.setItems(FXCollections.observableArrayList(Collections.singletonList(null)));
             }
         });
-        cercaButton.setOnAction(e->{
-           LocalDate data = filterDataSelector.getValue();
+
+        cercaButton.setOnAction(e -> {
+            LocalDate data = filterDataSelector.getValue();
 
             LocalDateTime dataOraInizioParsed = null;
             LocalDateTime dataOraFineParsed = null;
@@ -268,22 +303,22 @@ public class PrenotazioneController implements Initializable {
                     ? filterPrenotazioneScegliDocente.getValue().getEmail() : null;
             String denominazione = filterPrenotazioneDenominazioneAttivita.getText().trim();
 
-            lanciaCercaService(codiceAula,emailDocente,denominazione.isEmpty() ? null : denominazione,null,dataOraInizioParsed,dataOraFineParsed,model, docenteModel, aulaModel, null);
+            lanciaCercaService(codiceAula, emailDocente, denominazione.isEmpty() ? null : denominazione, null, dataOraInizioParsed, dataOraFineParsed, model, docenteModel, aulaModel, null);
         });
-        
-        cercaAuleDisponibiliBtn.setOnAction(e->{
+
+        cercaAuleDisponibiliBtn.setOnAction(e -> {
             List<Aula> auleLibere = null;
             LocalDate data = cercaDataDisponibili.getValue();
-            LocalDateTime dataInizio = LocalDateTime.of(data, LocalTime.of(cercaOraInizioDisponibileOre.getValue(),cercaOraInizioDisponibileMin.getValue()));
-            LocalDateTime dataFine = LocalDateTime.of(data, LocalTime.of(cercaOraFineDisponibileOre.getValue(),cercaOraFineDisponibileMin.getValue()));
+            LocalDateTime dataInizio = LocalDateTime.of(data, LocalTime.of(cercaOraInizioDisponibileOre.getValue(), cercaOraInizioDisponibileMin.getValue()));
+            LocalDateTime dataFine = LocalDateTime.of(data, LocalTime.of(cercaOraFineDisponibileOre.getValue(), cercaOraFineDisponibileMin.getValue()));
             List<LocalDateTime[]> intervallo = new ArrayList<>();
-            intervallo.add(new LocalDateTime[]{dataInizio,dataFine});
+            intervallo.add(new LocalDateTime[]{dataInizio, dataFine});
             try {
                 auleLibere = model.getAuleLibere(intervallo);
             } catch (DatabaseException ex) {
                 Logger.getLogger(PrenotazioneController.class.getName()).log(Level.SEVERE, null, ex);
             }
-            
+
             TableView<Aula> tabellaAule = new TableView<>();
             tabellaAule.setItems(FXCollections.observableArrayList(auleLibere));
             tabellaAule.setPlaceholder(new Label("Nessuna aula disponibile"));
@@ -318,7 +353,7 @@ public class PrenotazioneController implements Initializable {
             dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
             dialog.showAndWait();
         });
-        
+
         newPrenotazioneInserisci.setOnAction(e -> {
             Aula aula = newPrenotazioneScegliAula.getValue();
             Docente docente = newPrenotazioneScegliDocente.getValue();
@@ -334,17 +369,17 @@ public class PrenotazioneController implements Initializable {
             // Calcola tutti gli intervalli (singolo o ricorrenti) e verifica se il docente è già impegnato
             List<LocalDateTime[]> intervalli = calcolaIntervalliPrenotazione(data, dataFineRicorrenza);
             String messaggioErrore = model.verificaDisponibilitaDocente(docente, intervalli);
-            if(messaggioErrore!=null){
-                //mostra un messaggio di errore che si chiude da solo dopo 15 secondi
-                 AlertHelper.mostra(Alert.AlertType.WARNING,
-                                "Docente non disponibile",
-                                "Conflitto di orario",
-                                messaggioErrore,
-                                15);
-                return;// Interrompe l'inserimento e mantiene intatti tutti i campi del form
+            if (messaggioErrore != null) {
+                // mostra un messaggio di errore che si chiude da solo dopo 15 secondi
+                AlertHelper.mostra(Alert.AlertType.WARNING,
+                        "Docente non disponibile",
+                        "Conflitto di orario",
+                        messaggioErrore,
+                        15);
+                return; // Interrompe l'inserimento e mantiene intatti tutti i campi del form
             }
 
-            // Inserimento delle prenotaioni sul DB 
+            // Inserimento delle prenotazioni sul DB
             String idRicorrenza = ricorrenza ? UUID.randomUUID().toString() : null;
             try {
                 for (LocalDateTime[] slot : intervalli) {
@@ -366,7 +401,7 @@ public class PrenotazioneController implements Initializable {
                 AlertHelper.mostra("Errore inserimento", "Impossibile inserire la prenotazione", ex.getMessage());
             }
         });
-        
+
         newPrenotazioneScegliAula.setOnShowing(e -> {
             LocalDate dataInizio = newPrenotazioneData.getValue();
             LocalDate dataFine = newPrenotazioneTermineRicorrenza.isDisable() ? null : newPrenotazioneTermineRicorrenza.getValue();
@@ -382,24 +417,22 @@ public class PrenotazioneController implements Initializable {
                 Logger.getLogger(PrenotazioneController.class.getName()).log(Level.SEVERE, null, ex);
             }
         });
-            
     }
-    
-    
+
     /**
-    * @brief Crea una cella di tabella che mostra una data e ora in formato leggibile.
-    *
-    * La cella riceve un valore LocalDateTime e lo visualizza come testo secondo
-    * il formato FORMATO (ad esempio "10/12/2026 09:30"), senza la "T" che separa
-    * data e ora nella rappresentazione ISO-8601. Il valore sottostante resta un
-    * LocalDateTime, quindi l'ordinamento della colonna rimane cronologico.
-    *
-    * @pre  FORMATO è un DateTimeFormatter non null.
-    * @post La cella restituita mostra la data formattata, oppure nessun testo
-    *       se la riga è vuota o il valore è null.
-    * @return una nuova TableCell<Prenotazione, LocalDateTime> da assegnare alla
-    *         colonna tramite setCellFactory.
-    */
+     * @brief Crea una cella di tabella che mostra una data e ora in formato leggibile.
+     *
+     * La cella riceve un valore LocalDateTime e lo visualizza come testo secondo
+     * il formato FORMATO (ad esempio "10/12/2026 09:30"), senza la "T" che separa
+     * data e ora nella rappresentazione ISO-8601. Il valore sottostante resta un
+     * LocalDateTime, quindi l'ordinamento della colonna rimane cronologico.
+     *
+     * @pre  FORMATO è un DateTimeFormatter non null.
+     * @post La cella restituita mostra la data formattata, oppure nessun testo
+     *       se la riga è vuota o il valore è null.
+     * @return una nuova TableCell<Prenotazione, LocalDateTime> da assegnare alla
+     *         colonna tramite setCellFactory
+     */
     private TableCell<Prenotazione, LocalDateTime> cellaData() {
         return new TableCell<Prenotazione, LocalDateTime>() {
             @Override
@@ -409,11 +442,21 @@ public class PrenotazioneController implements Initializable {
             }
         };
     }
-    
-    
+
     /**
-     * Restituisce la lista di intervalli [inizio, fine] sia per prenotazione singola che ricorrente.
-     * Utile sia quando clicchi su Inserisci, sia quando apri la ComboBox delle aule disponibili.
+     * @brief Calcola la lista degli intervalli temporali [inizio, fine] per la prenotazione corrente.
+     *
+     * Se è selezionata la prenotazione singola, costruisce un'unica coppia [inizio, fine]
+     * combinando dataInizio con gli orari impostati negli spinner della fascia singola;
+     * se è attiva la ricorrenza, raccoglie i giorni e le relative fasce orarie dal
+     * selettore settimanale e delega al model la generazione di tutti gli slot fino
+     * a dataFine.
+     *
+     * @pre  dataInizio non è null; se la ricorrenza è selezionata, dataFine non è null e model è inizializzato.
+     * @param[in] dataInizio data della prenotazione singola oppure data di inizio della ricorrenza
+     * @param[in] dataFine   data di termine della ricorrenza (ignorata se la ricorrenza non è selezionata)
+     * @post Lo stato dell'interfaccia grafica non viene modificato.
+     * @return la lista di coppie [LocalDateTime inizio, LocalDateTime fine] corrispondenti agli slot richiesti
      */
     private List<LocalDateTime[]> calcolaIntervalliPrenotazione(LocalDate dataInizio, LocalDate dataFine) {
         List<LocalDateTime[]> intervalli = new ArrayList<>();
@@ -441,7 +484,15 @@ public class PrenotazioneController implements Initializable {
     }
 
     /**
-     * Raccoglie dalla UI i giorni selezionati nel MenuButton e le relative fasce orarie.
+     * @brief Raccoglie dalla UI i giorni settimanali selezionati per la ricorrenza e le relative fasce orarie.
+     *
+     * Esamina ciascun RadioButton dei sette giorni della settimana nel MenuButton
+     * della ricorrenza e inserisce in una EnumMap i soli giorni attivi associandoli
+     * alla coppia [LocalTime inizio, LocalTime fine] letta dai rispettivi spinner.
+     *
+     * @pre  Tutti i RadioButton e gli Spinner dei giorni della settimana sono inizializzati.
+     * @post I controlli della UI non vengono modificati.
+     * @return una mappa che associa ogni DayOfWeek selezionato al relativo array [oraInizio, oraFine]
      */
     private Map<DayOfWeek, LocalTime[]> raccogliOrariRicorrenza() {
         Map<DayOfWeek, LocalTime[]> mappa = new EnumMap<>(DayOfWeek.class);
@@ -457,7 +508,24 @@ public class PrenotazioneController implements Initializable {
         return mappa;
     }
 
-    private void aggiungiSeSelezionato(Map<DayOfWeek, LocalTime[]> mappa,DayOfWeek giorno,RadioButton rb,Spinner<Integer> dalleOre,Spinner<Integer> dalleMin, Spinner<Integer> alleOre,Spinner<Integer> alleMin) {
+    /**
+     * @brief Aggiunge alla mappa degli orari settimanali la fascia oraria di un giorno, se selezionato.
+     *
+     * Verifica lo stato di selezione del RadioButton associato al giorno indicato;
+     * se risulta attivo, legge ore e minuti di inizio e fine dagli spinner forniti
+     * e inserisce la coppia [LocalTime inizio, LocalTime fine] nella mappa.
+     *
+     * @pre  mappa, giorno, rb e tutti gli spinner non sono null.
+     * @param[in,out] mappa     mappa in cui inserire l'associazione giorno -> [inizio, fine]
+     * @param[in]     giorno    giorno della settimana da associare
+     * @param[in]     rb        RadioButton che indica se il giorno è stato selezionato
+     * @param[in]     dalleOre  spinner delle ore di inizio
+     * @param[in]     dalleMin  spinner dei minuti di inizio
+     * @param[in]     alleOre   spinner delle ore di fine
+     * @param[in]     alleMin   spinner dei minuti di fine
+     * @post Se rb è selezionato, mappa contiene la voce relativa a giorno; altrimenti mappa resta invariata.
+     */
+    private void aggiungiSeSelezionato(Map<DayOfWeek, LocalTime[]> mappa, DayOfWeek giorno, RadioButton rb, Spinner<Integer> dalleOre, Spinner<Integer> dalleMin, Spinner<Integer> alleOre, Spinner<Integer> alleMin) {
         if (rb.isSelected()) {
             LocalTime inizio = LocalTime.of(dalleOre.getValue(), dalleMin.getValue());
             LocalTime fine = LocalTime.of(alleOre.getValue(), alleMin.getValue());
@@ -465,10 +533,18 @@ public class PrenotazioneController implements Initializable {
         }
     }
 
-    
     /**
-     * @brief Abilita "Inserisci Prenotazione" solo quando i dati sono completi e coerenti.
-     *        Termine ricorrenza e giorni contano solo se la ricorrenza è "Sì".
+     * @brief Configura i binding reattivi per l'abilitazione, la visibilità e la coerenza dei campi del modulo.
+     *
+     * Definisce i vincoli dichiarativi che abilitano il selettore delle aule e il
+     * pulsante "Inserisci Prenotazione" solo quando tutti i campi obbligatori sono
+     * valorizzati, l'orario di inizio precede quello di fine e, in caso di ricorrenza
+     * attiva, sono stati impostati almeno un giorno settimanale e la data di termine.
+     * Gestisce inoltre l'alternanza di abilitazione e visibilità tra modalità singola
+     * e ricorrente e tra selezione da corsi e testo libero.
+     *
+     * @pre  Tutti i controlli FXML del form di creazione prenotazione sono stati inizializzati.
+     * @post I binding su disableProperty, visibleProperty e managedProperty sono attivi sui controlli del form.
      */
     private void configuraBindingInserisci() {
         // almeno un giorno scelto nel menu della ricorrenza
@@ -485,7 +561,7 @@ public class PrenotazioneController implements Initializable {
             }
             return true;
         }, selezioni);
-        
+
         // l'ora di inizio deve precedere quella di fine
         BooleanBinding orarioNonValido = Bindings.createBooleanBinding(() -> {
                     LocalTime inizio = LocalTime.of(newPrenotazioneOraInizioOre.getValue(), newPrenotazioneOraInizioMin.getValue());
@@ -500,20 +576,19 @@ public class PrenotazioneController implements Initializable {
                 .and(newPrenotazioneTermineRicorrenza.valueProperty().isNull().or(nessunGiorno));
 
         boxFasciaOrariaSingola.disableProperty().bind(newPrenotazioneSiRicorrenza.selectedProperty());
-        
+
         newPrenotazioneTermineRicorrenza.disableProperty().bind(NewPrenotazioneNoRicorrenza.selectedProperty());
-        
+
         newCorsi.disableProperty().bind(newPrenotazioneScegliCorsi.selectedProperty().not());
-        
+
         newPrenotazioneScegliCorsi.disableProperty().bind(newPrenotazioneScegliDocente.valueProperty().isNull());
-        
+
         newPrenotazioneDenominazioneAttivita.disableProperty().bind(newPrenotazioneScegliCorsi.selectedProperty());
-        
-        
+
         BooleanBinding denominazioneMancante = Bindings.when(newPrenotazioneScegliCorsi.selectedProperty())
                 .then(newCorsi.valueProperty().isNull())
                 .otherwise(newPrenotazioneDenominazioneAttivita.textProperty().isEmpty());
-        
+
         newPrenotazioneInserisci.disableProperty().bind(
                 newPrenotazioneScegliAula.valueProperty().isNull()
                 .or(newPrenotazioneScegliDocente.valueProperty().isNull())
@@ -522,7 +597,7 @@ public class PrenotazioneController implements Initializable {
                 .or(newPrenotazioneData.valueProperty().isNull())
                 .or(orarioNonValido)
                 .or(ricorrenzaIncompleta));
-        
+
         BooleanBinding datiBaseIncompleti = newPrenotazioneScegliDocente.valueProperty().isNull()
                 .or(newPrenotazioneScegliAttivita.valueProperty().isNull())
                 .or(denominazioneMancante)
@@ -532,13 +607,13 @@ public class PrenotazioneController implements Initializable {
         // con ricorrenza "No" menu giorni e termine sono disattivati
         giornoRicorrenzaSelector.disableProperty().bind(newPrenotazioneSiRicorrenza.selectedProperty().not());
         newPrenotazioneScegliAula.disableProperty().bind(datiBaseIncompleti.or(ricorrenzaIncompleta));
-        
+
         BooleanProperty isRicorrente = newPrenotazioneSiRicorrenza.selectedProperty();
         BooleanProperty isNoRicorrente = NewPrenotazioneNoRicorrenza.selectedProperty();
-        
+
         hboxSingola.visibleProperty().bind(isNoRicorrente);
         hboxSingola.managedProperty().bind(isNoRicorrente);
-        
+
         RipetizioneLabel.visibleProperty().bind(isRicorrente);
         RipetizioneLabel.managedProperty().bind(isRicorrente);
 
@@ -552,6 +627,18 @@ public class PrenotazioneController implements Initializable {
         TermineRicorrenzaLabel.managedProperty().bind(isRicorrente);
     }
 
+    /**
+     * @brief Configura le colonne e le celle interattive della tabella delle prenotazioni.
+     *
+     * Associa alle colonne i rispettivi attributi di Prenotazione, imposta la cell
+     * factory formattata per data/ora di inizio e fine e popola la colonna delle
+     * azioni con i pulsanti Info (dettagli completi della prenotazione), Modifica
+     * (apertura del dialog modale) ed Elimina (conferma di eliminazione singola,
+     * sull'intera serie ricorrente oppure ristretta a un intervallo di date).
+     *
+     * @pre  tabellaPrenotazioni e tutte le TableColumn associate sono state iniettate dal FXMLLoader.
+     * @post Le colonne della tabella sono configurate con i rispettivi CellValueFactory e CellFactory.
+     */
     private void initTabella() {
         dataInizioClm.setCellValueFactory(new PropertyValueFactory<>("DataOraInizio"));
         dataFineClm.setCellValueFactory(new PropertyValueFactory<>("DataOraFine"));
@@ -560,7 +647,7 @@ public class PrenotazioneController implements Initializable {
         aulaClm.setCellValueFactory(new PropertyValueFactory<>("Aula"));
         docenteClm.setCellValueFactory(new PropertyValueFactory<>("docente"));
         attivitaClm.setCellValueFactory(new PropertyValueFactory<>("tipoAttivita"));
-        
+
         azioniClm.setCellFactory(col -> new TableCell<Prenotazione, Void>() {
             private final Button infoBtn = new Button("ⓘ Info");
             private final Button modificaBtn = new Button("✎ Modifica");
@@ -643,7 +730,7 @@ public class PrenotazioneController implements Initializable {
                             if (risposta == elimina) {
                                 model.rimuovi(p);
                             } else if (risposta == eliminaRicorrente) {
-                                model.eliminaPrenotazioneRicorrente(p,dpInizio.getValue(),dpFine.getValue());
+                                model.eliminaPrenotazioneRicorrente(p, dpInizio.getValue(), dpFine.getValue());
                             }
                         } catch (DatabaseException ex) {
                             AlertHelper.mostra("Prenotazione non eliminabile", "Prenotazione non eliminabile", ex.getMessage());
@@ -671,8 +758,6 @@ public class PrenotazioneController implements Initializable {
                             + "\nRicorrenza: " + ricorrenza
                             + "\nOperatore prenotante:\n" + operatore);
                 });
-                
-                
             }
 
             @Override
@@ -683,6 +768,23 @@ public class PrenotazioneController implements Initializable {
         });
     }
 
+    /**
+     * @brief Associa i model e l'operatore autenticato al controller, popolando i controlli della vista.
+     *
+     * Memorizza i riferimenti a PrenotazioneModel, AulaModel, DocenteModel e
+     * Operatore, collega la tabella delle prenotazioni e i ComboBox di filtro e
+     * inserimento alle rispettive liste osservabili, e carica l'elenco dei docenti
+     * in background qualora non sia stato ancora popolato. Può essere invocato
+     * una sola volta durante il ciclo di vita del controller.
+     *
+     * @pre  Il metodo non è già stato invocato (this.model == null) e i parametri non sono null.
+     * @param[in] model         modello dati per la gestione delle prenotazioni
+     * @param[in] aulaModel     modello dati per la gestione delle aule
+     * @param[in] docenteModel  modello dati per la gestione dei docenti
+     * @param[in] operatore     operatore autenticato che effettua le prenotazioni
+     * @post Il controller è collegato ai model e tutti i selettori e la tabella risultano popolati.
+     * @throws IllegalStateException se il model è già stato inizializzato in precedenza
+     */
     public void initModel(PrenotazioneModel model, AulaModel aulaModel, DocenteModel docenteModel, Operatore operatore) {
         if (this.model != null) {
             throw new IllegalStateException("Model già inizializzato");
@@ -690,7 +792,7 @@ public class PrenotazioneController implements Initializable {
         this.model = model;
         this.aulaModel = aulaModel;
         this.docenteModel = docenteModel;
-        this.operatorePrenotante=operatore;
+        this.operatorePrenotante = operatore;
         tabellaPrenotazioni.setItems(model.getLista());
         filterAulaSearch.setItems(aulaModel.getLista());
         if (docenteModel.getLista().isEmpty()) {
@@ -701,6 +803,16 @@ public class PrenotazioneController implements Initializable {
         newPrenotazioneScegliAttivita.setItems(FXCollections.observableArrayList(TipoAttivita.values()));
     }
 
+    /**
+     * @brief Configura i valori iniziali e il comportamento ciclico di tutti gli Spinner della vista.
+     *
+     * Imposta gli orari predefiniti nei filtri di ricerca e scorre tramite reflection
+     * tutti i campi di tipo Spinner dichiarati nel controller per disabilitarne
+     * la modifica testuale diretta e attivare lo scorrimento circolare (wrapAround).
+     *
+     * @pre  Tutti gli Spinner FXML sono stati iniettati e possiedono una ValueFactory valida.
+     * @post Tutti gli Spinner della classe non sono editabili manualmente e supportano il wrap-around.
+     */
     private void configuraSpinners() {
         filterOraInizioOre.getValueFactory().setValue(dataOraInizioDefault);
         filterOraFineOre.getValueFactory().setValue(dataOraFineDefault);
@@ -717,14 +829,33 @@ public class PrenotazioneController implements Initializable {
         }
     }
 
-    public void lanciaCercaService(String aulaCodice, String docenteMail, String tipoAttivita, String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, PrenotazioneModel model, DocenteModel docenteModel, AulaModel aulaModel, String idRicorrenza ) {
-        /** Interrompe l'eventuale ricerca precedente ancora 
-             * in corso per evitare sovrapposizioni e duplicati nella tabella
-        */
+    /**
+     * @brief Avvia una nuova ricerca asincrona delle prenotazioni e configura i controlli di filtro.
+     *
+     * Interrompe l'eventuale istanza precedente di PrenotazioneCercaService ancora
+     * in esecuzione per evitare sovrapposizioni nella tabella, istanzia e avvia un
+     * nuovo servizio con i parametri forniti e collega avvisiDisplay ai messaggi di
+     * avanzamento. Imposta inoltre l'azione di reset dei filtri e il binding dinamico
+     * dell'etichetta del pulsante di ricerca.
+     *
+     * @pre  model, docenteModel e aulaModel non sono null.
+     * @param[in] aulaCodice    codice dell'aula prenotata da filtrare (può essere null o vuoto)
+     * @param[in] docenteMail   email del docente da filtrare (può essere null o vuoto)
+     * @param[in] tipoAttivita  tipo di attività da filtrare (può essere null)
+     * @param[in] denominazione testo o sottostringa della denominazione da filtrare (può essere null o vuoto)
+     * @param[in] dataOraInizio limite temporale iniziale della ricerca (può essere null)
+     * @param[in] dataOraFine   limite temporale finale della ricerca (può essere null)
+     * @param[in] model         modello delle prenotazioni da aggiornare
+     * @param[in] docenteModel  modello dei docenti di riferimento
+     * @param[in] aulaModel     modello delle aule di riferimento
+     * @param[in] idRicorrenza  identificativo della ricorrenza da filtrare (può essere null)
+     * @post Un nuovo PrenotazioneCercaService è avviato in background e avvisiDisplay riflette lo stato dell'operazione.
+     */
+    public void lanciaCercaService(String aulaCodice, String docenteMail, String tipoAttivita, String denominazione, LocalDateTime dataOraInizio, LocalDateTime dataOraFine, PrenotazioneModel model, DocenteModel docenteModel, AulaModel aulaModel, String idRicorrenza) {
         if (serviceAttivo != null) {
             serviceAttivo.cancel();
         }
-        serviceAttivo = new PrenotazioneCercaService(aulaCodice,docenteMail,tipoAttivita,denominazione,dataOraInizio,dataOraFine,model,docenteModel,aulaModel,idRicorrenza);
+        serviceAttivo = new PrenotazioneCercaService(aulaCodice, docenteMail, tipoAttivita, denominazione, dataOraInizio, dataOraFine, model, docenteModel, aulaModel, idRicorrenza);
         serviceAttivo.setOnFailed(e -> {
             Throwable errore = serviceAttivo.getException();
             if (errore != null) {
@@ -732,12 +863,10 @@ public class PrenotazioneController implements Initializable {
             }
         });
         serviceAttivo.start();
-        ///mentre il thread scarica, mostro lo stato sullo schermo in basso usando il costrutto when
         avvisiDisplay.textProperty().bind(Bindings.when(serviceAttivo.runningProperty()).then(serviceAttivo.messageProperty()).otherwise("Elenco disponibile"));
-        
-        
-    resetSearchButton.setOnAction(e->{       
-        if (serviceAttivo != null) serviceAttivo.cancel();
+
+        resetSearchButton.setOnAction(e -> {
+            if (serviceAttivo != null) serviceAttivo.cancel();
             filterAulaSearch.setValue(null);
             filterPrenotazioneDenominazioneAttivita.clear();
             filterPrenotazioneScegliDocente.setValue(null);
@@ -746,44 +875,50 @@ public class PrenotazioneController implements Initializable {
             filterOraInizioMin.getValueFactory().setValue(0);
             filterOraFineOre.getValueFactory().setValue(dataOraFineDefault);
             filterOraFineMin.getValueFactory().setValue(0);
-            model.getLista().clear();    
-    });
-    
-    cercaButton.textProperty().bind(Bindings
-        .when(filterAulaSearch.valueProperty().isNull()
-                .and(filterPrenotazioneScegliDocente.valueProperty().isNull())
-                .and(filterPrenotazioneDenominazioneAttivita.textProperty().isEmpty())
-                .and(filterDataSelector.valueProperty().isNull()))
-        .then("Scarica elenco completo")
-        .otherwise("Cerca"));
-    
-    
-        
+            model.getLista().clear();
+        });
+
+        cercaButton.textProperty().bind(Bindings
+                .when(filterAulaSearch.valueProperty().isNull()
+                        .and(filterPrenotazioneScegliDocente.valueProperty().isNull())
+                        .and(filterPrenotazioneDenominazioneAttivita.textProperty().isEmpty())
+                        .and(filterDataSelector.valueProperty().isNull()))
+                .then("Scarica elenco completo")
+                .otherwise("Cerca"));
     }
+
+    /**
+     * @brief Ripristina tutti i campi del modulo di creazione prenotazione ai valori predefiniti.
+     *
+     * Azzera le selezioni dei ComboBox di aula, docente, attività e corsi, svuota
+     * il campo testo libero, reimposta la data odierna, riseleziona le opzioni di
+     * default ("Testo libero" e ricorrenza "No") e riporta agli orari iniziali
+     * standard sia gli spinner della fascia singola sia tutti i giorni della ricorrenza.
+     *
+     * @pre  Tutti i controlli del form di inserimento prenotazione sono inizializzati.
+     * @post Il modulo di creazione prenotazione è riportato allo stato iniziale pulito.
+     */
     private void resetCampiPrenotazione() {
-        
-        newPrenotazioneScegliAula.getSelectionModel().clearSelection(); 
+        newPrenotazioneScegliAula.getSelectionModel().clearSelection();
         newPrenotazioneScegliDocente.getSelectionModel().clearSelection();
         newPrenotazioneScegliAttivita.getSelectionModel().clearSelection();
         newCorsi.getSelectionModel().clearSelection();
         newCorsi.getItems().clear();
 
         newPrenotazioneDenominazioneAttivita.clear();
-        newPrenotazioneData.setValue(LocalDate.now()); 
+        newPrenotazioneData.setValue(LocalDate.now());
         newPrenotazioneTermineRicorrenza.setValue(null);
 
-        newPrenotazioneScegliCorsi.setSelected(false); 
+        newPrenotazioneScegliCorsi.setSelected(false);
         newPrenotazioneTestoLibero.setSelected(true);
         newPrenotazioneSiRicorrenza.setSelected(false);
         NewPrenotazioneNoRicorrenza.setSelected(true);
 
-        
         newPrenotazioneOraInizioOre.getValueFactory().setValue(8);
         newPrenotazioneOraInizioMin.getValueFactory().setValue(0);
         newPrenotazioneOraFineOre.getValueFactory().setValue(9);
         newPrenotazioneOraFineMin.getValueFactory().setValue(0);
 
-       
         List<RadioButton> rbList = Arrays.asList(rbLunedi, rbMartedi, rbMercoledi, rbGiovedi, rbVenerdi, rbSabato, rbDomenica);
         List<Spinner<Integer>> dalleOre = Arrays.asList(spDalleOreLunedi, spDalleOreMartedi, spDalleOreMercoledi, spDalleOreGiovedi, spDalleOreVenerdi, spDalleOreSabato, spDalleOreDomenica);
         List<Spinner<Integer>> dalleMin = Arrays.asList(spDalleMinLunedi, spDalleMinMartedi, spDalleMinMercoledi, spDalleMinGiovedi, spDalleMinVenerdi, spDalleMinSabato, spDalleMinDomenica);
@@ -798,14 +933,24 @@ public class PrenotazioneController implements Initializable {
             alleMin.get(i).getValueFactory().setValue(0);
         }
     }
-    private void configuraResetAula() {
 
+    /**
+     * @brief Registra i listener per invalidare automaticamente l'aula selezionata al cambio di data o orario.
+     *
+     * Associa l'invocazione di invalidaSceltaAula() a tutti i controlli temporali
+     * del form (DatePicker, RadioButton della ricorrenza e Spinner delle fasce
+     * orarie singole e settimanali), garantendo che non resti selezionata un'aula
+     * potenzialmente occupata nella nuova fascia oraria.
+     *
+     * @pre  Tutti i controlli temporali del form di inserimento sono inizializzati.
+     * @post Qualsiasi modifica a date, ricorrenza o orari azzera la selezione corrente di newPrenotazioneScegliAula.
+     */
+    private void configuraResetAula() {
         newPrenotazioneData.setOnAction(e -> invalidaSceltaAula());
         newPrenotazioneTermineRicorrenza.setOnAction(e -> invalidaSceltaAula());
         newPrenotazioneSiRicorrenza.setOnAction(e -> invalidaSceltaAula());
         NewPrenotazioneNoRicorrenza.setOnAction(e -> invalidaSceltaAula());
 
-       
         List<Spinner<Integer>> spinnersSingoli = Arrays.asList(
             newPrenotazioneOraInizioOre, newPrenotazioneOraInizioMin,
             newPrenotazioneOraFineOre, newPrenotazioneOraFineMin
@@ -815,7 +960,6 @@ public class PrenotazioneController implements Initializable {
             sp.getEditor().setOnAction(e -> invalidaSceltaAula());
         }
 
-       
         List<RadioButton> rbList = Arrays.asList(rbLunedi, rbMartedi, rbMercoledi, rbGiovedi, rbVenerdi, rbSabato, rbDomenica);
         List<Spinner<Integer>> tuttiSpinnersRicorrenza = Arrays.asList(
             spDalleOreLunedi, spDalleOreMartedi, spDalleOreMercoledi, spDalleOreGiovedi, spDalleOreVenerdi, spDalleOreSabato, spDalleOreDomenica,
@@ -833,12 +977,22 @@ public class PrenotazioneController implements Initializable {
         }
     }
 
+    /**
+     * @brief Azzera la selezione corrente nel ComboBox delle aule se presente.
+     *
+     * Verifica se newPrenotazioneScegliAula contiene un'aula selezionata e, in
+     * caso affermativo, ne reimposta il valore a null costringendo l'utente a
+     * rieffettuare la scelta tra le aule libere per la nuova fascia oraria.
+     *
+     * @pre  newPrenotazioneScegliAula non è null.
+     * @post newPrenotazioneScegliAula.getValue() è null.
+     */
     private void invalidaSceltaAula() {
         if (newPrenotazioneScegliAula.getValue() != null) {
             newPrenotazioneScegliAula.setValue(null);
         }
     }
-    
+
     /**
      * @brief Configura un DatePicker disabilitando l'input manuale e bloccando la selezione di date precedenti a una soglia minima.
      *
@@ -846,11 +1000,10 @@ public class PrenotazioneController implements Initializable {
      * oppure alla data odierna LocalDate.now() nel caso in cui riferimento
      * sia null o non abbia alcuna data selezionata.
      *
+     * @pre  target non è null.
      * @param[in] target      il DatePicker da configurare
      * @param[in] riferimento il DatePicker da cui ricavare la data minima consentita;
      *                        può essere null per impostare come soglia la data odierna
-     *
-     * @pre  target non è null
      * @post target non è modificabile manualmente e disabilita le date precedenti
      *       alla data selezionata in riferimento (o alla data odierna se riferimento è null o vuoto)
      */
@@ -869,29 +1022,33 @@ public class PrenotazioneController implements Initializable {
             }
         });
     }
+
     /**
      * @brief Configura un ComboBox per mostrare una voce disabilitata personalizzata quando contiene un elemento nullo.
-     * @param[in] comboBox          il ComboBox da configurare
-     * @param[in] messaggioVuoto    il testo da mostrare come voce non selezionabile quando l'elemento è null
-     * @post le celle del menu a tendina del comboBox visualizzano messaggioVuoto in stile disabilitato se l'elemento è null,
+     *
+     * Imposta una cellFactory personalizzata sulla tendina del ComboBox in modo
+     * che un elemento null venga renderizzato come testo informativo disabilitato
+     * in corsivo grigio, mentre gli elementi non null vengono visualizzati normalmente.
+     *
+     * @pre  comboBox e messaggioVuoto non sono null.
+     * @param[in] comboBox       il ComboBox da configurare
+     * @param[in] messaggioVuoto il testo da mostrare come voce non selezionabile quando l'elemento è null
+     * @post Le celle del menu a tendina del comboBox visualizzano messaggioVuoto in stile disabilitato se l'elemento è null,
      *       altrimenti mostrano la rappresentazione testuale dell'elemento selezionabile.
      */
     private <T> void configuraComboBoxVuoto(ComboBox<T> comboBox, String messaggioVuoto) {
-        // Definisce come deve essere creata e disegnata ogni singola riga (cella) del menu a tendina del ComboBox
         comboBox.setCellFactory(listView -> new ListCell<T>() {
-
-            // Metodo chiamato automaticamente da JavaFX ogni volta che una riga della lista deve essere aggiornata o ridisegnata
             @Override
             protected void updateItem(T item, boolean empty) {
                 super.updateItem(item, empty);
-                if (empty) { //se non ha alcun elemento al proprio interno
+                if (empty) {
                     setText(null);
                     setDisable(false);
-                } else if (item == null) { //se il ComboBox contiene un solo elemento nella lista che è null
+                } else if (item == null) {
                     setText(messaggioVuoto);
                     setDisable(true);
                     setStyle("-fx-text-fill: gray; -fx-font-style: italic;");
-                } else { // Altrimenti mostra il contenuto normalmente, riabilitando la cella e resettandone lo stile
+                } else {
                     setText(item.toString());
                     setDisable(false);
                     setStyle("");
@@ -901,21 +1058,22 @@ public class PrenotazioneController implements Initializable {
     }
 
     /**
-    * @brief Apre una finestra di dialogo modale per la modifica di una prenotazione esistente.
-    *
-    * Mostra un modulo precompilato con i dati della prenotazione passata come parametro
-    * (aula, docente, tipo di attività, denominazione, data e fasce orarie), permettendo
-    * di salvarne le modifiche solo quando tutti i campi obbligatori sono valorizzati e
-    * l'orario di inizio precede quello di fine. Alla conferma verifica la disponibilità
-    * di aula e docente e aggiorna la prenotazione nel model e nella tabella.
-    *
-    * @param[in] p la prenotazione da modificare
-    *
-    * @pre  p non è null; model, aulaModel, docenteModel, operatorePrenotante e tabellaPrenotazioni sono inizializzati
-    * @post Se l'utente conferma con "Salva", i vincoli di disponibilità sono rispettati e non si
-    *       verificano errori sul database, la prenotazione viene aggiornata e la tabella viene ricaricata;
-    *       altrimenti viene mostrato un avviso e non viene applicata alcuna modifica
-    */
+     * @brief Apre una finestra di dialogo modale per la modifica di una prenotazione esistente.
+     *
+     * Mostra un modulo precompilato con i dati della prenotazione passata come parametro
+     * (data/ora fisse, docente, tipo di attività, denominazione e aula), caricando
+     * dinamicamente le aule libere per la fascia oraria della singola prenotazione o per
+     * tutte le occorrenze future della ricorrenza. Alla conferma con "Salva" oppure
+     * "Salva per tutte le future", verifica i vincoli di disponibilità di aula e docente
+     * e aggiorna la prenotazione nel model e nella tabella.
+     *
+     * @pre  p non è null; model, aulaModel, docenteModel e tabellaPrenotazioni sono inizializzati.
+     * @param[in] p la prenotazione da modificare
+     * @post Se l'utente conferma, i vincoli di disponibilità sono rispettati e non si
+     *       verificano errori sul database, la prenotazione (o le sue occorrenze future)
+     *       viene aggiornata e la tabella viene ricaricata; altrimenti viene mostrato
+     *       un avviso e non viene applicata alcuna modifica.
+     */
     private void apriDialogModifica(Prenotazione p) {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.initOwner(tabellaPrenotazioni.getScene().getWindow());
@@ -951,17 +1109,13 @@ public class PrenotazioneController implements Initializable {
             List<LocalDateTime[]> intervalli = new ArrayList<>();
             if (p.getIdRicorrenza() != null) {
                 LocalDateTime adesso = LocalDateTime.now();
-                // riempio la lista con gli intervalli temporali delle aule prenotate
                 for (Prenotazione x : model.getElenco().getElementi()) {
-                    //scorro ogni prenotazione e se sono prenotazioni future
                     if (Objects.equals(x.getIdRicorrenza(), p.getIdRicorrenza()) && !x.getDataOraInizio().isBefore(adesso)) {
-                        //le aggiungo alla lista di intevalli come coppia inizio-fine
                         intervalli.add(new LocalDateTime[]{x.getDataOraInizio(), x.getDataOraFine()});
                     }
                 }
             }
             if (intervalli.isEmpty()) {
-                //se la lista è vuota, aggiungo agli intervalli la data di inizio e fine della prenotazione che stiamo modificando
                 intervalli.add(new LocalDateTime[]{p.getDataOraInizio(), p.getDataOraFine()});
             }
 
@@ -971,7 +1125,6 @@ public class PrenotazioneController implements Initializable {
                 if (p.getAula() != null && !libere.contains(p.getAula())) {
                     libere.add(p.getAula());
                 }
-                //mostro le aule libere (se ce ne sono)
                 cbAula.setItems(libere.isEmpty()
                         ? FXCollections.observableArrayList(Collections.singletonList(null))
                         : FXCollections.observableArrayList(libere));
@@ -1021,7 +1174,7 @@ public class PrenotazioneController implements Initializable {
                                 3);
                     }
                 } else {
-                    if (model.modificaRicorrenzeFuture(p,cbAula.getValue(),cbDocente.getValue(),cbTipo.getValue(),nuovaDenom) == false) {
+                    if (model.modificaRicorrenzeFuture(p, cbAula.getValue(), cbDocente.getValue(), cbTipo.getValue(), nuovaDenom) == false) {
                         AlertHelper.mostra(Alert.AlertType.WARNING,
                                 "Modifica parziale",
                                 "Alcune occorrenze non sono state aggiornate",

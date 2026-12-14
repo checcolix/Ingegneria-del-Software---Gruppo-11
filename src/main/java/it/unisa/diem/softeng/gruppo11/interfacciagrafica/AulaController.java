@@ -1,3 +1,16 @@
+/**
+ * @file AulaController.java
+ * @brief Definisce il controller JavaFX per la gestione delle aule nell'interfaccia grafica.
+ *
+ * Questo file contiene l'implementazione della classe AulaController, responsabile
+ * della configurazione dei componenti grafici della sezione Aule, della validazione
+ * dei moduli di inserimento e modifica, della ricerca filtrata in tempo reale e
+ * del collegamento con AulaModel e PrenotazioneModel.
+ *
+ * @author francesco bonito, sebastiano centore
+ * @date 12 Dicembre 2026
+ * @version 2.0
+ */
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
 import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
@@ -16,9 +29,19 @@ import javafx.scene.layout.*;
 import org.apache.commons.lang3.StringUtils;
 
 /**
- * FXML Controller class
+ * @brief Controller FXML per la vista di gestione e consultazione delle aule.
  *
- * @author francesco bonito, sebastiano centore
+ * La classe AulaController implementa Initializable e coordina le interazioni
+ * dell'utente nella scheda Aule: inizializza le colonne della TableView (inclusi
+ * badge grafici per l'elettrificazione e pulsanti di azione per dettagli, modifica
+ * ed eliminazione), configura i filtri di ricerca dinamica tramite AulaCercaService
+ * e gestisce l'inserimento e l'aggiornamento delle aule nel model.
+ *
+ * @see Initializable
+ * @see AulaModel
+ * @see PrenotazioneModel
+ * @see AulaCercaService
+ * @see Aula
  */
 public class AulaController implements Initializable {
     private AulaCercaService serviceAttivo;
@@ -70,7 +93,19 @@ public class AulaController implements Initializable {
     private Button cercaButton;
 
     /**
-     * Initializes the controller class.
+     * @brief Inizializza i componenti grafici, i binding e i listener del controller.
+     *
+     * Configura le cell factory delle colonne della tabella delle aule (inclusa la
+     * resa grafica a badge per l'elettrificazione e i pulsanti Info, Modifica ed Elimina),
+     * imposta i formattatori e i listener sui campi di ricerca per avviare il filtraggio
+     * asincrono, definisce i vincoli di validazione per l'inserimento di una nuova aula
+     * e collega le azioni dei pulsanti di ricerca e reset. In questa fase i model non
+     * sono ancora stati iniettati.
+     *
+     * @pre  Tutti i componenti annotati con @FXML sono stati iniettati correttamente dal FXMLLoader.
+     * @param[in] url posizione utilizzata per risolvere i percorsi relativi dell'oggetto radice, oppure null se non nota
+     * @param[in] rb  risorse utilizzate per localizzare l'oggetto radice, oppure null se non localizzato
+     * @post La tabella, i filtri di ricerca, i vincoli di inserimento e i listener degli eventi sono configurati.
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -286,6 +321,19 @@ public class AulaController implements Initializable {
         createAulaPianoField.setTextFormatter(new TextFormatter<>(c -> c.getControlNewText().matches("([1-9]\\d*)?") ? c : null));
     }
 
+    /**
+     * @brief Associa i model al controller e collega la tabella delle aule alla lista osservabile.
+     *
+     * Memorizza i riferimenti ad AulaModel e PrenotazioneModel e imposta la lista
+     * osservabile delle aule come sorgente dati della TableView. Può essere invocato
+     * una sola volta durante il ciclo di vita del controller.
+     *
+     * @pre  Il metodo non è già stato invocato (this.model == null) e i parametri non sono null.
+     * @param[in] model             modello delle aule da associare al controller
+     * @param[in] prenotazioneModel modello delle prenotazioni utilizzato per la gestione integrata dei vincoli
+     * @post Il controller è collegato ai model e tableFilterResult visualizza gli elementi di model.getLista().
+     * @throws IllegalStateException se il model è già stato inizializzato in precedenza
+     */
     public void initModel(AulaModel model, PrenotazioneModel prenotazioneModel) {
         if (this.model != null) {
             throw new IllegalStateException("Model già inizializzato");
@@ -295,6 +343,21 @@ public class AulaController implements Initializable {
         tableFilterResult.setItems(model.getLista());
     }
 
+    /**
+     * @brief Avvia una nuova ricerca asincrona delle aule secondo i criteri specificati.
+     *
+     * Interrompe l'eventuale istanza precedente di AulaCercaService ancora in esecuzione
+     * per evitare sovrapposizioni, istanzia e avvia un nuovo servizio con i filtri
+     * passati come parametri e associa l'etichetta avvisiDisplay ai messaggi di stato
+     * del task.
+     *
+     * @pre  model non è null.
+     * @param[in] codice        codice o sottostringa dell'aula da cercare (può essere null o vuoto)
+     * @param[in] nome          nome o sottostringa dell'aula da cercare (può essere null o vuoto)
+     * @param[in] capienza      capienza minima richiesta (può essere null)
+     * @param[in] elettrificata presenza di elettrificazione richiesta (può essere null)
+     * @post Un nuovo AulaCercaService è avviato in background e avvisiDisplay riflette lo stato dell'operazione.
+     */
     public void lanciaCercaService(String codice, String nome, Integer capienza, Boolean elettrificata) {
         if (serviceAttivo != null) {
             serviceAttivo.cancel();
@@ -304,6 +367,19 @@ public class AulaController implements Initializable {
         avvisiDisplay.textProperty().bind(Bindings.when(serviceAttivo.runningProperty()).then(serviceAttivo.messageProperty()).otherwise("Elenco disponibile"));
     }
 
+    /**
+     * @brief Apre una finestra di dialogo modale per la modifica dei dati di un'aula.
+     *
+     * Mostra un modulo precompilato con gli attributi dell'aula selezionata, mantenendo
+     * disabilitato il campo del codice identificativo. Il pulsante di salvataggio viene
+     * abilitato solo quando i campi obbligatori (nome, edificio e capienza) sono valorizzati;
+     * alla conferma aggiorna l'aula tramite il model e forza l'aggiornamento della tabella.
+     *
+     * @pre  a non è null; model e tableFilterResult sono inizializzati.
+     * @param[in] a aula selezionata da modificare
+     * @post Se l'utente conferma con "Salva" e non si verificano errori sul database,
+     *       i dati dell'aula vengono aggiornati nel model e nella tabella.
+     */
     private void apriDialogModifica(Aula a) {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.initOwner(tableFilterResult.getScene().getWindow());
