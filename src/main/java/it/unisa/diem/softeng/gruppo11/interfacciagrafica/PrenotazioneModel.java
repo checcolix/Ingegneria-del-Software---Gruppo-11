@@ -7,7 +7,7 @@
  * delle aule disponibili, verifica dei conflitti orari dei docenti e gestione delle
  * prenotazioni singole e ricorrenti.
  *
- * @author sebastiano
+ * @author Sebastiano Centore
  * @date 30 November 2026
  * @version 1.1
  */

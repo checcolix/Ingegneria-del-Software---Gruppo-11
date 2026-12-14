@@ -7,7 +7,7 @@
  * rapida delle aule disponibili, dell'inserimento di prenotazioni singole e ricorrenti,
  * della ricerca filtrata in tabella e delle operazioni di modifica ed eliminazione.
  *
- * @author Francesco bonito, Sebastiano centore
+ * @author Francesco Annecchiarico, Francesco Bonito, Sebastiano Centore
  * @date 13 Dicembre 2026
  * @version 2.0
  */

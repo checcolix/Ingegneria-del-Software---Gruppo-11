@@ -7,7 +7,7 @@
  * della validazione dei dati inseriti, dell'esecuzione asincrona delle operazioni
  * di accesso e creazione account e della transizione verso la schermata Home.
  *
- * @author sebastiano
+ * @author Sebastiano Centore
  * @date 30 November 2026
  * @version 1.1
  */

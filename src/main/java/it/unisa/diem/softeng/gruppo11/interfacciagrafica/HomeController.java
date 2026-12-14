@@ -7,7 +7,7 @@
  * sull'operatore loggato, modifica profilo e logout), dello stile e centraggio
  * dei tab principali e dell'inoltro dei model ai controller delle singole sezioni.
  *
- * @author sebastiano
+ * @author Francesco Annecchiarico, Sebastiano Centore
  * @date 13 Dicembre 2026
  * @version 2.0
  */
