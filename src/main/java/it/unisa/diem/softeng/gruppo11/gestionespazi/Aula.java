@@ -90,10 +90,6 @@ public class Aula {
 
     //metodi setter
 
-    public void setCodice(String codice){
-        this.codice = codice;
-    }
-
     public void setNome (String nome){
         this.nome = nome;
     }

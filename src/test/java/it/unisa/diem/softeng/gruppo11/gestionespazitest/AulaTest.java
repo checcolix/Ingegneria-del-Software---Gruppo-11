@@ -37,11 +37,6 @@ public class AulaTest {
         assertTrue(aulaRicostruita.isDisponibile());
     }
 
-    @Test
-    public void testSetCodice() {
-        aulaNuova.setCodice("3gh");
-        assertEquals("3gh", aulaNuova.getCodice());
-    }
 
     @Test
     public void testSetNome() {
