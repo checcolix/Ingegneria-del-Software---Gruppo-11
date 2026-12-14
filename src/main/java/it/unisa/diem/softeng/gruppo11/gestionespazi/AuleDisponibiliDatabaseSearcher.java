@@ -6,7 +6,7 @@
  * che realizza l'interfaccia AuleDisponibiliSearcher interrogando il database tramite
  * JDBC per individuare le aule libere in determinate fasce orarie.
  *
- * @author sebastiano
+ * @author Francesco Bonito
  * @date 30 November 2026
  * @version 1.1
  */

@@ -5,7 +5,7 @@
 * Questa classe rappresenta un'aula all'interno di un edificio universitario, contenente informazioni come 
 * codice identificativo, nome, edificio, piano, capienza e se è elettrificata o meno.
 *
-* @author Annecchiarico
+* @author Francesco Annecchiarico
 * @date 30 November 2026
 * 
 */

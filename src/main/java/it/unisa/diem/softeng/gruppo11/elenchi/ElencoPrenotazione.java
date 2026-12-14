@@ -6,7 +6,7 @@
  * la classe astratta Elenco<Prenotazione> per gestire l'insieme delle prenotazioni in memoria
  * sincronizzandolo con il meccanismo di persistenza tramite Repository<Prenotazione>.
  *
- * @author sebastiano
+ * @author Alessio Bruno
  * @date 30 November 2026
  * @version 1.1
  */

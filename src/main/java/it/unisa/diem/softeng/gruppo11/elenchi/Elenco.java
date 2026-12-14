@@ -8,7 +8,7 @@
  * attraverso un'interfaccia Repository per la persistenza
  * dei dati.
  *
- * @author sebastiano
+ * @author Sebastiano Centore, Alessio Bruno
  * @date 30 November 2026
  * @version 1.1
  *

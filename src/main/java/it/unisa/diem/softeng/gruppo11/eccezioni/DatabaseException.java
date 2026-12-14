@@ -6,7 +6,7 @@
  * utilizzata per segnalare eventuali errori o anomalie durante
  * le operazioni di comunicazione e interazione con il database.
  *
- * @author Sebastiano Centore e Francesco Bonito
+ * @author Gruppo 11
  * @date 13 Dicembre 2026
  * @version 2.0
  */
