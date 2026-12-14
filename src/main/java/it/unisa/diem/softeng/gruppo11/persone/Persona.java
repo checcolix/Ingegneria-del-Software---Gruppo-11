@@ -8,7 +8,7 @@
  * specializzazioni, fornendo metodi per la gestione e l'aggiornamento
  * delle informazioni personali.
  *
- * @author Alessio Bruno
+ * @author Alessio Bruno, Francesco Annecchiarico
  * @date 30 November 2026
  * @version 1.1
  */

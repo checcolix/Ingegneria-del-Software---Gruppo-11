@@ -7,7 +7,7 @@
  * quali il dipartimento di appartenenza, l'elenco dei corsi sostenuti e lo stato
  * di cancellazione logica, garantendo inoltre l'immutabilità dell'email istituzionale.
  *
- * @author ALESSIO BRUNO
+ * @author Alessio Bruno,Francesco Annecchiarico
  * @date 30 November 2026
  * @version 1.1
  */

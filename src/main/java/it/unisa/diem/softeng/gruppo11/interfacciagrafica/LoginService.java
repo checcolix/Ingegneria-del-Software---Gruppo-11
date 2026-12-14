@@ -7,7 +7,7 @@
  * dal database e la verifica crittografica della password tramite Argon2id senza
  * bloccare il JavaFX Application Thread.
  *
- * @author Sebastiano
+ * @author Sebastiano Centore, Alessio Bruno
  * @date 13 Dicembre 2026
  * @version 2.0
  */

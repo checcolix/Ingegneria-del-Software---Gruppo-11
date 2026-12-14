@@ -1,3 +1,17 @@
+/**
+ * @file ElencoPrenotazioneTest.java
+ * @brief Definisce la suite di test di unità per la classe ElencoPrenotazione.
+ *
+ * Questo file contiene l'implementazione della classe di test ElencoPrenotazioneTest,
+ * responsabile della verifica funzionale e strutturale delle operazioni di
+ * inserimento, eliminazione, recupero completo, ricerca filtrata e modifica con
+ * controllo dei vincoli temporali e di sovrapposizione su ElencoPrenotazione
+ * mediante un repository simulato in memoria.
+ *
+ * @author Alessio Bruno
+ * @date 14 December 2026
+ * @version 1.0
+ */
 package it.unisa.diem.softeng.gruppo11.elenchitest;
 
 import it.unisa.diem.softeng.gruppo11.database.Repository;
@@ -13,6 +27,22 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * @brief Suite di test JUnit 5 per la verifica dei metodi di ElencoPrenotazione.
+ *
+ * La classe ElencoPrenotazioneTest utilizza il pattern Test Double (tramite la
+ * classe interna FakePrenotazioneRepository) per isolare la logica applicativa
+ * della collezione ElencoPrenotazione dall'accesso reale al database, verificando
+ * sia la coerenza dello stato interno sia il rispetto dei vincoli di disponibilità
+ * di aule e docenti in fase di modifica.
+ *
+ * @see ElencoPrenotazione
+ * @see Prenotazione
+ * @see Aula
+ * @see Docente
+ * @see Repository
+ * @see DatabaseException
+ */
 public class ElencoPrenotazioneTest {
 
     private FakePrenotazioneRepository repo;
@@ -26,6 +56,15 @@ public class ElencoPrenotazioneTest {
     private LocalDateTime inizio;
     private LocalDateTime fine;
 
+    /**
+     * @brief Inizializza l'ambiente di test prima dell'esecuzione di ciascun caso di test.
+     *
+     * Istanzia un nuovo repository fittizio FakePrenotazioneRepository, crea
+     * un'istanza pulita di ElencoPrenotazione e prepara aule, docenti, intervalli
+     * temporali e prenotazioni di prova.
+     *
+     * @post repo, elenco, le entità di dominio e le prenotazioni di test sono inizializzati.
+     */
     @BeforeEach
     public void setUp() {
         repo = new FakePrenotazioneRepository();
@@ -44,6 +83,17 @@ public class ElencoPrenotazioneTest {
         pren2 = new Prenotazione("P2", aula2, docente2, tipo, "BD", inizio.plusHours(2), fine.plusHours(2), "TOK-1", "RIC-2");
     }
 
+    /**
+     * @brief Verifica l'inserimento di una nuova prenotazione e il blocco dei duplicati con lo stesso ID.
+     *
+     * Controlla che l'aggiunta di una prenotazione valida aggiorni sia la lista
+     * in memoria sia il repository, e che un successivo inserimento con lo stesso
+     * identificativo univoco venga ignorato senza salvare nuovamente.
+     *
+     * @pre  elenco è vuoto e pren1 non è presente.
+     * @post elenco contiene un solo elemento e repo.salvati ha dimensione 1.
+     * @throws DatabaseException se si verifica un errore simulato nel repository
+     */
     @Test
     public void testAggiungiEGetElementi() throws DatabaseException {
         elenco.aggiungi(pren1);
@@ -57,6 +107,17 @@ public class ElencoPrenotazioneTest {
         assertEquals(1, repo.salvati.size());
     }
 
+    /**
+     * @brief Verifica la rimozione di una prenotazione esistente dall'elenco e dal repository.
+     *
+     * Inserisce una prenotazione nell'elenco, ne richiede l'eliminazione e
+     * verifica che la collezione risulti vuota e che la cancellazione sia stata
+     * inoltrata al repository.
+     *
+     * @pre  pren1 è presente in elenco.
+     * @post elenco risulta vuoto e repo.eliminati contiene esattamente un elemento.
+     * @throws DatabaseException se si verifica un errore simulato nel repository
+     */
     @Test
     public void testElimina() throws DatabaseException {
         elenco.aggiungi(pren1);
@@ -66,6 +127,17 @@ public class ElencoPrenotazioneTest {
         assertEquals(1, repo.eliminati.size());
     }
 
+    /**
+     * @brief Verifica il recupero completo delle prenotazioni combinando memoria e repository.
+     *
+     * Inserisce pren1 in memoria e pren2 nel repository fittizio, quindi invoca
+     * getElementiTutti() controllando che la lista restituita contenga entrambe
+     * le prenotazioni.
+     *
+     * @pre  pren1 è presente in elenco e pren2 è presente in repo.archivio.
+     * @post getElementiTutti() restituisce una lista di dimensione 2.
+     * @throws DatabaseException se si verifica un errore simulato nel repository
+     */
     @Test
     public void testGetElementiTutti() throws DatabaseException {
         elenco.aggiungi(pren1);
@@ -75,6 +147,17 @@ public class ElencoPrenotazioneTest {
         assertEquals(2, tutte.size());
     }
 
+    /**
+     * @brief Verifica che il metodo cerca inoltri correttamente tutti i filtri e i valori serializzati al repository.
+     *
+     * Configura un risultato atteso nel repository fittizio, esegue cerca()
+     * specificando tutti i criteri di ricerca e verifica la corrispondenza dei
+     * nomi delle colonne e dei valori passati.
+     *
+     * @pre  repo.risultatoFiltro contiene pren1.
+     * @post Viene restituita una lista contenente pren1 e gli array ultimiFiltri e ultimiValori corrispondono ai criteri forniti.
+     * @throws DatabaseException se si verifica un errore simulato nel repository
+     */
     @Test
     public void testCercaInoltraFiltri() throws DatabaseException {
         repo.risultatoFiltro = Collections.singletonList(pren1);
@@ -94,6 +177,18 @@ public class ElencoPrenotazioneTest {
         );
     }
 
+    /**
+     * @brief Verifica l'aggiornamento corretto di una prenotazione in assenza di conflitti.
+     *
+     * Modifica aula, docente, tipo attività, denominazione, fascia oraria e token
+     * operatore di pren1 tramite modificaPrenotazione(), accertando che il metodo
+     * restituisca true, normalizzi le stringhe con trim() e propaghi l'aggiornamento
+     * al repository.
+     *
+     * @pre  pren1 è presente in elenco e in repo.archivio e non esistono prenotazioni conflittuali.
+     * @post modificaPrenotazione restituisce true, tutti gli attributi di pren1 sono aggiornati e repo.aggiornati ha dimensione 1.
+     * @throws DatabaseException se si verifica un errore simulato nel repository
+     */
     @Test
     public void testModificaPrenotazioneValida() throws DatabaseException {
         elenco.aggiungi(pren1);
@@ -118,6 +213,17 @@ public class ElencoPrenotazioneTest {
         assertEquals(1, repo.aggiornati.size());
     }
 
+    /**
+     * @brief Verifica il rifiuto della modifica in caso di intervallo orario non valido o sovrapposizione sull'aula.
+     *
+     * Controlla che modificaPrenotazione() restituisca false e non aggiorni il
+     * repository quando l'ora di fine precede quella di inizio oppure quando
+     * l'aula scelta risulta già occupata da un'altra prenotazione nella fascia richiesta.
+     *
+     * @pre  pren1 è presente in elenco e in repo.archivio.
+     * @post Entrambe le modifiche non valide restituiscono false e repo.aggiornati rimane vuoto.
+     * @throws DatabaseException se si verifica un errore simulato nel repository
+     */
     @Test
     public void testModificaPrenotazioneRifiutaOrarioNonValidoESovrapposizione() throws DatabaseException {
         elenco.aggiungi(pren1);
@@ -141,6 +247,17 @@ public class ElencoPrenotazioneTest {
         assertEquals(0, repo.aggiornati.size());
     }
 
+    /**
+     * @brief Verifica il rifiuto della modifica quando il docente è già impegnato in un'altra prenotazione sovrapposta.
+     *
+     * Inserisce nel repository un'altra prenotazione per docente1 su un'aula diversa
+     * in una fascia oraria sovrapposta e verifica che modificaPrenotazione()
+     * restituisca false senza applicare aggiornamenti.
+     *
+     * @pre  pren1 e conflittoDocente sono presenti in repo.archivio con fasce orarie sovrapposte.
+     * @post modificaPrenotazione restituisce false e repo.aggiornati rimane vuoto.
+     * @throws DatabaseException se si verifica un errore simulato nel repository
+     */
     @Test
     public void testModificaPrenotazioneRifiutaSovrapposizioneDocente() throws DatabaseException {
         elenco.aggiungi(pren1);
@@ -159,6 +276,17 @@ public class ElencoPrenotazioneTest {
         assertEquals(0, repo.aggiornati.size());
     }
 
+    /**
+     * @brief Verifica il rifiuto della modifica per prenotazioni non presenti nell'elenco o riferimenti null.
+     *
+     * Controlla che modificaPrenotazione() restituisca false e non effettui
+     * alcuna operazione sul repository quando la prenotazione non è presente in
+     * elenco oppure quando il parametro passato è null.
+     *
+     * @pre  elenco è vuoto.
+     * @post Tutte le invocazioni non valide restituiscono false e repo.aggiornati rimane vuoto.
+     * @throws DatabaseException se si verifica un errore simulato nel repository
+     */
     @Test
     public void testModificaPrenotazioneNonPresenteENull() throws DatabaseException {
         assertFalse(elenco.modificaPrenotazione(
@@ -170,6 +298,15 @@ public class ElencoPrenotazioneTest {
         assertEquals(0, repo.aggiornati.size());
     }
 
+    /**
+     * @brief Implementazione fittizia in memoria di Repository<Prenotazione> per i test di unità.
+     *
+     * Simula le operazioni di persistenza tramite strutture dati in memoria e
+     * tiene traccia delle entità salvate, eliminate, aggiornate e degli ultimi
+     * filtri ricevuti.
+     *
+     * @see Repository
+     */
     private static class FakePrenotazioneRepository implements Repository<Prenotazione> {
         final Map<String, Prenotazione> archivio = new LinkedHashMap<>();
         final List<Prenotazione> salvati = new ArrayList<>();
@@ -179,29 +316,66 @@ public class ElencoPrenotazioneTest {
         String[] ultimiFiltri;
         String[] ultimiValori;
 
+        /**
+         * @brief Registra il salvataggio della prenotazione nella lista di audit e nell'archivio in memoria.
+         *
+         * @param[in] entity la prenotazione da salvare
+         * @post entity viene aggiunta a salvati e inserita in archivio con chiave entity.getId().
+         * @throws DatabaseException mai sollevata nell'implementazione fittizia
+         */
         @Override
         public void salva(Prenotazione entity) throws DatabaseException {
             salvati.add(entity);
             archivio.put(entity.getId(), entity);
         }
 
+        /**
+         * @brief Registra l'eliminazione della prenotazione nella lista di audit e la rimuove dall'archivio in memoria.
+         *
+         * @param[in] entity la prenotazione da eliminare
+         * @post entity viene aggiunta a eliminati e rimossa da archivio.
+         * @throws DatabaseException mai sollevata nell'implementazione fittizia
+         */
         @Override
         public void elimina(Prenotazione entity) throws DatabaseException {
             eliminati.add(entity);
             archivio.remove(entity.getId());
         }
 
+        /**
+         * @brief Registra l'aggiornamento della prenotazione nella lista di audit e aggiorna l'archivio in memoria.
+         *
+         * @param[in] entity la prenotazione da aggiornare
+         * @post entity viene aggiunta a aggiornati e aggiornata in archivio.
+         * @throws DatabaseException mai sollevata nell'implementazione fittizia
+         */
         @Override
         public void aggiorna(Prenotazione entity) throws DatabaseException {
             aggiornati.add(entity);
             archivio.put(entity.getId(), entity);
         }
 
+        /**
+         * @brief Restituisce tutte le prenotazioni attualmente presenti nell'archivio in memoria.
+         *
+         * @post Lo stato dell'archivio non viene modificato.
+         * @return una lista contenente tutte le prenotazioni salvate in archivio
+         * @throws DatabaseException mai sollevata nell'implementazione fittizia
+         */
         @Override
         public List<Prenotazione> scaricaTutti() throws DatabaseException {
             return new ArrayList<>(archivio.values());
         }
 
+        /**
+         * @brief Memorizza i filtri ricevuti e restituisce la lista preconfigurata risultatoFiltro.
+         *
+         * @param[in] filtri nomi dei campi su cui filtrare
+         * @param[in] valori valori associati ai filtri
+         * @post ultimiFiltri e ultimiValori memorizzano gli array passati come argomento.
+         * @return la lista preimpostata in risultatoFiltro
+         * @throws DatabaseException mai sollevata nell'implementazione fittizia
+         */
         @Override
         public List<Prenotazione> scaricaConFiltro(String[] filtri, String[] valori) throws DatabaseException {
             this.ultimiFiltri = filtri;

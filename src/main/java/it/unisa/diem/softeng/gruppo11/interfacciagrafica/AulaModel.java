@@ -7,7 +7,7 @@
  * rimozione delle aule mantenendo sincronizzate sia la persistenza sia le
  * prenotazioni associate.
  *
- * @author sebastiano
+ * @author Sebastiano Centore
  * @date 13 Dicembre 2026
  * @version 1.1
  */
