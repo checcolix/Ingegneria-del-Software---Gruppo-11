@@ -22,7 +22,7 @@
 <?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.text.Font?>
 
-<HBox prefHeight="479.0" prefWidth="1340.0" spacing="15.0" style="-fx-background-color: #F1F5F9;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
+<HBox prefHeight="479.0" prefWidth="1340.0" spacing="15.0" style="-fx-background-color: #F1F5F9;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.gruppo11.interfacciagrafica.PrenotazioneController">
    <padding>
       <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
    </padding>
@@ -56,7 +56,7 @@
                               <VBox spacing="4.0" HBox.hgrow="ALWAYS">
                                  <children>
                                     <Label text="Data" textFill="#334155" />
-                                    <DatePicker fx:id="cercaDataDisponibili" maxWidth="1.7976931348623157E308" />
+                                    <DatePicker fx:id="cercaDataDisponibili" maxWidth="1.7976931348623157E308" showWeekNumbers="false" />
                                  </children>
                               </VBox>
                            </children>

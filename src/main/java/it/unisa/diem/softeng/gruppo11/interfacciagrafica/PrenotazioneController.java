@@ -258,6 +258,7 @@ public class PrenotazioneController implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        
         configuraResetAula();
         configuraSpinners();
         configuraBindingInserisci();
@@ -266,6 +267,8 @@ public class PrenotazioneController implements Initializable {
         configuraDatePickerMinimo(newPrenotazioneData, null);
         configuraDatePickerMinimo(newPrenotazioneTermineRicorrenza, newPrenotazioneData);
 
+        cercaDataDisponibili.setEditable(false);
+        
         configuraComboBoxVuoto(newPrenotazioneScegliAula, "Non ci sono aule disponibili");
         configuraComboBoxVuoto(newCorsi, "Il docente non ha corsi");
 
