@@ -14,6 +14,7 @@ import javafx.application.*;
 import javafx.fxml.*;
 import javafx.scene.*;
 import javafx.scene.image.Image;
+import javafx.stage.Stage;
 import javax.imageio.ImageIO;
 
 /**
