@@ -1,7 +1,14 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file AuleDisponibiliDatabaseSearcher.java
+ * @brief Definisce l'implementazione su database per la ricerca delle aule disponibili.
+ *
+ * Questo file contiene l'implementazione della classe AuleDisponibiliDatabaseSearcher,
+ * che realizza l'interfaccia AuleDisponibiliSearcher interrogando il database tramite
+ * JDBC per individuare le aule libere in determinate fasce orarie.
+ *
+ * @author sebastiano
+ * @date 30 November 2026
+ * @version 1.1
  */
 package it.unisa.diem.softeng.gruppo11.gestionespazi;
 
@@ -12,11 +19,17 @@ import java.time.*;
 import java.util.*;
 
 /**
+ * @brief Implementazione di AuleDisponibiliSearcher basata su database relazionale.
  *
- * @author sebastiano
+ * La classe AuleDisponibiliDatabaseSearcher esegue query SQL attraverso la classe
+ * Database per verificare la disponibilità delle aule registrate, escludendo quelle
+ * che presentano prenotazioni sovrapposte agli intervalli temporali richiesti.
+ *
+ * @see AuleDisponibiliSearcher
+ * @see Database
+ * @see Aula
  */
-public class AuleDisponibiliDatabaseSearcher implements AuleDisponibiliSearcher{
-    
+public class AuleDisponibiliDatabaseSearcher implements AuleDisponibiliSearcher {
     private Database database;
     
     
