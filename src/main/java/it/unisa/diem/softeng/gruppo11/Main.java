@@ -10,9 +10,11 @@ import it.unisa.diem.softeng.gruppo11.gestionespazi.AuleDisponibiliDatabaseSearc
 import it.unisa.diem.softeng.gruppo11.interfacciagrafica.*;
 import javafx.application.*;
 import static javafx.application.Application.*;
+
 import javafx.fxml.*;
 import javafx.scene.*;
 import javafx.stage.*;
+import javafx.scene.image.*;
 /**
  *
  * @author sebastiano
@@ -48,6 +50,10 @@ public class Main extends Application {
         Parent root = loader.load();
         RegistrazioneLoginController rlController = loader.getController();
         rlController.initModel(operatoreModel,aulaModel,docenteModel,prenotazioneModel, operatoreModel);
+
+        // Imposta l'icona della finestra e della barra delle applicazioni
+        Image icona = new Image(getClass().getResourceAsStream("/it/unisa/diem/softeng/gruppo11/interfacciagrafica/logo_standard.png"));
+        stage.getIcons().add(icona);
 
         Scene scene = new Scene(root);
         stage.setScene(scene);
