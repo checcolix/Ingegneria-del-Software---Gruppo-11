@@ -351,6 +351,7 @@ public class PrenotazioneController implements Initializable {
                     + " dalle " + dataInizio.toLocalTime() + " alle " + dataFine.toLocalTime());
             dialog.getDialogPane().setContent(hb);
             dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+            AlertHelper.applicaStileDialog(dialog, "Conferma eliminazione", "");
             dialog.showAndWait();
         });
 
@@ -673,7 +674,6 @@ public class PrenotazioneController implements Initializable {
                     Alert conferma = new Alert(Alert.AlertType.CONFIRMATION);
                     conferma.initOwner(getScene().getWindow());
                     conferma.setTitle("Conferma eliminazione");
-                    conferma.setHeaderText("Eliminare la prenotazione selezionata?");
                     conferma.setContentText("L'operazione non può essere annullata.");
 
                     ButtonType elimina = new ButtonType("Elimina", ButtonBar.ButtonData.OK_DONE);
@@ -724,7 +724,8 @@ public class PrenotazioneController implements Initializable {
                                 rigaDate));
                         conferma.getDialogPane().setMinWidth(560); // Allarga la finestra per ospitare comodamente i 3 pulsanti
                     }
-
+                    
+                    AlertHelper.applicaStileDialog(conferma, "Conferma eliminazione", "");
                     conferma.showAndWait().ifPresent(risposta -> {
                         try {
                             if (risposta == elimina) {
@@ -1078,7 +1079,6 @@ public class PrenotazioneController implements Initializable {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.initOwner(tabellaPrenotazioni.getScene().getWindow());
         dialog.setTitle("Modifica prenotazione");
-        dialog.setHeaderText("Modifica i dati della prenotazione");
 
         ButtonType salvaBtn = new ButtonType("Salva", ButtonBar.ButtonData.OK_DONE);
         ButtonType salvaFutureBtn = new ButtonType("Salva per tutte le future", ButtonBar.ButtonData.OK_DONE);
@@ -1158,6 +1158,7 @@ public class PrenotazioneController implements Initializable {
 
         dialog.getDialogPane().setContent(grid);
 
+        AlertHelper.applicaStileDialog(dialog, "Modifica Prenotazione", "");
         Optional<ButtonType> risultato = dialog.showAndWait();
         if (risultato.isPresent() && (risultato.get() == salvaBtn || risultato.get() == salvaFutureBtn)) {
             String nuovaDenom = tfDenominazione.getText().trim();

@@ -150,6 +150,7 @@ public class DocenteController implements Initializable {
                     ButtonType annulla = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
                     conferma.getButtonTypes().setAll(elimina, annulla);
 
+                    AlertHelper.applicaStileDialog(conferma, "Conferma eliminazione", "");
                     conferma.showAndWait().ifPresent(risposta -> {
                         if (risposta == elimina) {
                             try {
@@ -296,7 +297,6 @@ public class DocenteController implements Initializable {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.initOwner(tableFilterResult.getScene().getWindow());
         dialog.setTitle("Modifica docente");
-        dialog.setHeaderText("Modifica i dati del docente");
 
         TextField nomeField = new TextField(d.getNome());
         TextField cognomeField = new TextField(d.getCognome());
@@ -362,6 +362,7 @@ public class DocenteController implements Initializable {
             .or(cognomeField.textProperty().isEmpty())
             .or(dipartimentoField.textProperty().isEmpty()));
 
+        AlertHelper.applicaStileDialog(dialog, "Modifica Docente", "");
         dialog.showAndWait().ifPresent(risposta -> {
             if (risposta == salva) {
                 try {

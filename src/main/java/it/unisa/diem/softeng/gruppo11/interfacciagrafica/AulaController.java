@@ -176,6 +176,7 @@ public class AulaController implements Initializable {
                     ButtonType annulla = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
                     conferma.getButtonTypes().setAll(elimina, annulla);
 
+                    AlertHelper.applicaStileDialog(conferma, "Conferma eliminazione", "");
                     conferma.showAndWait().ifPresent(risposta -> {
                         if (risposta == elimina) {
                             try {
@@ -415,7 +416,8 @@ public class AulaController implements Initializable {
             edificioField.textProperty().isEmpty()
             .or(capienzaField.textProperty().isEmpty())
             .or(nomeField.textProperty().isEmpty()));
-
+           
+        AlertHelper.applicaStileDialog(dialog, "Modifica Aula", "");      
         dialog.showAndWait().ifPresent(risposta -> {
             if (risposta == salva) {
                 String nome = nomeField.getText().trim();

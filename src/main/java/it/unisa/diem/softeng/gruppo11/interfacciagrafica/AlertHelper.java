@@ -11,10 +11,19 @@
 package it.unisa.diem.softeng.gruppo11.interfacciagrafica;
 
 import java.util.*;
+
 import javafx.animation.*;
 import javafx.scene.control.*;
 import javafx.stage.*;
 import javafx.util.*;
+import javafx.geometry.*;
+import javafx.scene.Node;
+import javafx.scene.image.*;
+import javafx.scene.layout.*;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Polygon;
+import javafx.scene.text.*;
 
 /**
  * @brief Classe di utilità per la creazione e la visualizzazione di Alert.
@@ -55,6 +64,202 @@ public class AlertHelper {
         }
     }
 
+    private static void applicaStile(Alert alert, String titolo, String intestazione, String contenuto) {
+        alert.initStyle(StageStyle.TRANSPARENT);
+
+        DialogPane dialogPane = alert.getDialogPane();
+        dialogPane.getScene().setFill(Color.TRANSPARENT);
+        dialogPane.setStyle("-fx-background-color: #F8FAFC; -fx-background-radius: 10; "
+                + "-fx-border-color: #CBD5E1; -fx-border-radius: 10; -fx-border-width: 1; -fx-padding: 0;");
+
+        // --- BARRA SUPERIORE BLU (#0B2240) ---
+        HBox topBar = new HBox(10);
+        topBar.setAlignment(Pos.CENTER_LEFT);
+        topBar.setPadding(new Insets(10, 14, 10, 14));
+        topBar.setStyle("-fx-background-color: #0B2240; -fx-background-radius: 9 9 0 0;");
+
+        if (AlertHelper.class.getResourceAsStream("logo_standard.png") != null) {
+            ImageView logo = new ImageView(new Image(AlertHelper.class.getResourceAsStream("logo_standard.png")));
+            logo.setFitWidth(24);
+            logo.setFitHeight(24);
+            logo.setPreserveRatio(true);
+            topBar.getChildren().add(logo);
+        }
+
+        Label titleLbl = new Label(titolo);
+        titleLbl.setStyle("-fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 14px;");
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        Button closeBtn = new Button("✕");
+        closeBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-size: 14px; -fx-cursor: hand;");
+        closeBtn.setOnAction(e -> alert.close());
+
+        topBar.getChildren().addAll(titleLbl, spacer, closeBtn);
+
+        // --- CORPO CENTRALE (Icona arancione + Titolo + Testo) ---
+        javafx.scene.layout.StackPane iconBadge = new javafx.scene.layout.StackPane();
+        Polygon triangolo = new Polygon(22.0, 0.0, 44.0, 38.0, 0.0, 38.0);
+        triangolo.setFill(Color.web("#FF8C00"));
+        Label esclamativo = new Label("!");
+        esclamativo.setStyle("-fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 20px; -fx-padding: 6 0 0 0;");
+        iconBadge.getChildren().addAll(triangolo, esclamativo);
+
+        VBox textBox = new VBox(5);
+        textBox.setAlignment(Pos.CENTER_LEFT);
+        if (intestazione != null && !intestazione.isEmpty()) {
+            Label headLbl = new Label(intestazione);
+            headLbl.setStyle("-fx-text-fill: #0B2240; -fx-font-weight: bold; -fx-font-size: 17px;");
+            headLbl.setWrapText(true);
+            textBox.getChildren().add(headLbl);
+        }
+        Label msgLbl = new Label(contenuto);
+        msgLbl.setStyle("-fx-text-fill: #1E293B; -fx-font-size: 13.5px;");
+        msgLbl.setWrapText(true);
+        textBox.getChildren().add(msgLbl);
+
+        HBox body = new HBox(18, iconBadge, textBox);
+        body.setAlignment(Pos.CENTER_LEFT);
+        body.setPadding(new Insets(22, 24, 22, 24));
+        body.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-width: 0 0 1 0;");
+
+        // Inserisce barra + corpo sostituendo header e content standard
+        dialogPane.setHeader(topBar);
+        dialogPane.setContent(body);
+
+        // --- PULSANTI IN BASSO ---
+        Node buttonBar = dialogPane.lookup(".button-bar");
+        if (buttonBar != null) {
+            buttonBar.setStyle("-fx-background-color: #F1F5F9; -fx-background-radius: 0 0 9 9; -fx-padding: 10 18 10 18;");
+        }
+        for (ButtonType bt : dialogPane.getButtonTypes()) {
+            Node btn = dialogPane.lookupButton(bt);
+            if (bt.getButtonData() == ButtonBar.ButtonData.OK_DONE || bt == ButtonType.YES) {
+                btn.setStyle("-fx-background-color: #0B2240; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; "
+                        + "-fx-font-size: 13px; -fx-background-radius: 6; -fx-padding: 7 26 7 26; -fx-cursor: hand;");
+            } else {
+                btn.setStyle("-fx-background-color: #64748B; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; "
+                        + "-fx-font-size: 13px; -fx-background-radius: 6; -fx-padding: 7 20 7 20; -fx-cursor: hand;");
+            }
+        }
+    }
+
+    /**
+     * @brief Applica lo stile a qualsiasi Dialog o Alert con contenuto personalizzato
+     *        (es. Modifica prenotazione, Elimina prenotazione, Modifica account).
+     */
+/**
+     * @brief Applica lo stile Prototipo 1 a qualsiasi Dialog o Alert (Modifica, Eliminazione, Account, Logout)
+     *        in tutte le classi dell'applicazione.
+     */
+    public static void applicaStileDialog(Dialog<?> dialog, String titolo, String sottotitolo) {
+        try {
+            dialog.initStyle(StageStyle.TRANSPARENT);
+        } catch (IllegalStateException ignored) {
+            // Se lo Stage è già stato inizializzato
+        }
+
+        // Collega alla finestra principale attiva se non ha già un owner
+        if (dialog.getOwner() == null) {
+            @SuppressWarnings("deprecation")
+            Iterator<Window> it = Window.impl_getWindows();
+            while (it.hasNext()) {
+                Window w = it.next();
+                if (w.isShowing() && w instanceof Stage) {
+                    dialog.initOwner(w);
+                    dialog.initModality(Modality.WINDOW_MODAL);
+                    break;
+                }
+            }
+        }
+
+        DialogPane dialogPane = dialog.getDialogPane();
+        dialogPane.setStyle("-fx-background-color: #F8FAFC; -fx-background-radius: 10; "
+                + "-fx-border-color: #CBD5E1; -fx-border-radius: 10; -fx-border-width: 1; -fx-padding: 0;");
+
+        // --- BARRA SUPERIORE BLU (#0B2240) ---
+        HBox topBar = new HBox(10);
+        topBar.setAlignment(Pos.CENTER_LEFT);
+        topBar.setPadding(new Insets(10, 14, 10, 14));
+        topBar.setStyle("-fx-background-color: #0B2240; -fx-background-radius: 9 9 0 0;");
+
+        if (AlertHelper.class.getResourceAsStream("logo_standard.png") != null) {
+            ImageView logo = new ImageView(new Image(AlertHelper.class.getResourceAsStream("logo_standard.png")));
+            logo.setFitWidth(24);
+            logo.setFitHeight(24);
+            logo.setPreserveRatio(true);
+            topBar.getChildren().add(logo);
+        }
+
+        Label titleLbl = new Label(titolo);
+        titleLbl.setStyle("-fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 14px;");
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        Button closeBtn = new Button("✕");
+        closeBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-size: 14px; -fx-cursor: hand;");
+        closeBtn.setOnAction(e -> dialog.close());
+
+        topBar.getChildren().addAll(titleLbl, spacer, closeBtn);
+
+        // --- CONTENUTO ESISTENTE ---
+        Node contenutoOriginale = dialogPane.getContent();
+        String testoContenuto = dialogPane.getContentText();
+
+        VBox bodyWrapper = new VBox(12);
+        bodyWrapper.setPadding(new Insets(18, 22, 18, 22));
+        bodyWrapper.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-width: 0 0 1 0;");
+
+        if (sottotitolo != null && !sottotitolo.isEmpty()) {
+            Label subLbl = new Label(sottotitolo);
+            subLbl.setStyle("-fx-text-fill: #0B2240; -fx-font-weight: bold; -fx-font-size: 16px;");
+            subLbl.setWrapText(true);
+            bodyWrapper.getChildren().add(subLbl);
+        }
+
+        if (contenutoOriginale != null) {
+            bodyWrapper.getChildren().add(contenutoOriginale);
+        } else if (testoContenuto != null && !testoContenuto.isEmpty()) {
+            Label msgLbl = new Label(testoContenuto);
+            msgLbl.setStyle("-fx-text-fill: #1E293B; -fx-font-size: 13.5px;");
+            msgLbl.setWrapText(true);
+            bodyWrapper.getChildren().add(msgLbl);
+        }
+
+        dialogPane.setHeader(topBar);
+        dialogPane.setContent(bodyWrapper);
+
+        // Applica trasparenza Scene e stile pulsanti al momento esatto dell'apertura
+        dialog.setOnShowing(e -> {
+            if (dialogPane.getScene() != null) {
+                dialogPane.getScene().setFill(Color.TRANSPARENT);
+            }
+            Node buttonBar = dialogPane.lookup(".button-bar");
+            if (buttonBar != null) {
+                buttonBar.setStyle("-fx-background-color: #F1F5F9; -fx-background-radius: 0 0 9 9; -fx-padding: 10 18 10 18;");
+            }
+            for (ButtonType bt : dialogPane.getButtonTypes()) {
+                Node btn = dialogPane.lookupButton(bt);
+                String testo = bt.getText() != null ? bt.getText().toLowerCase() : "";
+
+                if (testo.contains("elimina") && !testo.contains("tutta")) {
+                    btn.setStyle("-fx-background-color: #DC2626; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; "
+                            + "-fx-font-size: 13px; -fx-background-radius: 6; -fx-padding: 7 20 7 20; -fx-cursor: hand;");
+                } else if (bt.getButtonData() == ButtonBar.ButtonData.OK_DONE || bt == ButtonType.YES || testo.equals("salva") || testo.equals("ok")) {
+                    btn.setStyle("-fx-background-color: #0B2240; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; "
+                            + "-fx-font-size: 13px; -fx-background-radius: 6; -fx-padding: 7 22 7 22; -fx-cursor: hand;");
+                } else if (testo.contains("tutte") || testo.contains("tutta")) {
+                    btn.setStyle("-fx-background-color: #FF8C00; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; "
+                            + "-fx-font-size: 13px; -fx-background-radius: 6; -fx-padding: 7 18 7 18; -fx-cursor: hand;");
+                } else {
+                    btn.setStyle("-fx-background-color: #64748B; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; "
+                            + "-fx-font-size: 13px; -fx-background-radius: 6; -fx-padding: 7 18 7 18; -fx-cursor: hand;");
+                }
+            }
+        });
+    }    
     /**
      * @brief Mostra un Alert e attende che l'utente lo chiuda.
      *
@@ -69,8 +274,7 @@ public class AlertHelper {
         Alert alert = new Alert(tipo);
         collegaAFinestraAttiva(alert);
         alert.setTitle(titolo);
-        alert.setHeaderText(intestazione);
-        alert.setContentText(contenuto);
+        applicaStile(alert, titolo, intestazione, contenuto);
         alert.showAndWait();
     }
 
@@ -91,8 +295,7 @@ public class AlertHelper {
         Alert alert = new Alert(tipo);
         collegaAFinestraAttiva(alert);
         alert.setTitle(titolo);
-        alert.setHeaderText(intestazione);
-        alert.setContentText(contenuto);
+        applicaStile(alert, titolo, intestazione, contenuto);
 
         // Recupera lo Stage sottostante all'alert per mantenerlo sempre in primo piano sopra le altre finestre
         Stage alertStage = (Stage) alert.getDialogPane().getScene().getWindow();
