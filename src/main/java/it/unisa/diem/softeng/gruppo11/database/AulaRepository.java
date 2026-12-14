@@ -7,9 +7,9 @@
  * fornendo un livello di astrazione tra la logica applicativa
  * e la gestione della persistenza dei dati.
  *
- * @author Francesco Bonito, sebastianoCentore
- * @date 30 November 2026
- * @version 1.1
+ * @author Francesco Bonito, Sebastiano Centore
+ * @date 14 Dicembre 2026
+ * @version 2.0
  *
  */
 package it.unisa.diem.softeng.gruppo11.database;

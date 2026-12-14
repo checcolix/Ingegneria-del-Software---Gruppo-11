@@ -6,7 +6,7 @@
  * la classe astratta Elenco<Docente> per gestire l'insieme dei docenti in memoria
  * sincronizzandolo con il meccanismo di persistenza tramite Repository<Docente>.
  *
- * @author sebastiano
+ * @author Alessio Bruno
  * @date 14 Dicembre 2026
  * @version 1.1
  */

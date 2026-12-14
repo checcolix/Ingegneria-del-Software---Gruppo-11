@@ -5,7 +5,7 @@
  * Questa classe rappresenta una prenotazione di un'aula da parte di un docente per un'attività specifica, 
  * contenente informazioni come l'aula prenotata, il docente, il tipo di attività, la denominazione dell'attività,
  * le date e gli orari di inizio e fine della prenotazione, e il token dell'operatore che ha effettuato la prenotazione.
- * @author Annecchiarico
+ * @author Francesco Annecchiarico, Alessio Bruno
  * @date 30 November 2026 
  * 
 */

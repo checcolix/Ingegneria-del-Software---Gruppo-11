@@ -6,7 +6,7 @@
  * la classe astratta Elenco<Aula> per gestire l'insieme delle aule in memoria
  * sincronizzandolo con il meccanismo di persistenza tramite Repository<Aula>.
  *
- * @author sebastiano
+ * @author Alessio Bruno
  * @date 13 Dicembre 2026
  * @version 2.0
  */

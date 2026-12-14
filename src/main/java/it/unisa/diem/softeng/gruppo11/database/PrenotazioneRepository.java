@@ -6,7 +6,7 @@
  * agli oggetti Prenotazione, consentendo il recupero, il salvataggio,
  * l'eliminazione e la ricerca tramite criteri di filtro.
  *
- * @author Francesco Bonito
+ * @author Francesco Bonito, Sebastiano Centore
  * @date 07 December 2026
  * @version 1.2
  *
@@ -61,7 +61,6 @@ public class PrenotazioneRepository implements Repository<Prenotazione> {
         this.aulaRepo = aulaRepo;
         this.docenteRepo = docenteRepo;
     }    
-    
     
     /**
      * @brief Recupera tutte le prenotazioni presenti nel database.

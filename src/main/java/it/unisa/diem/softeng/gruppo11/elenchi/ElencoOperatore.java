@@ -6,7 +6,7 @@
  * la classe astratta Elenco<Operatore> per gestire l'insieme degli operatori in memoria
  * sincronizzandolo con il meccanismo di persistenza tramite Repository<Operatore>.
  *
- * @author sebastiano
+ * @author Alessio Bruno
  * @date 13 Dicembre 2026
  * @version 2.0
  */

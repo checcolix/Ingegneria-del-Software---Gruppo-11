@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.softeng.gruppo11.gestionespazi;
 
 import it.unisa.diem.softeng.gruppo11.eccezioni.DatabaseException;
@@ -10,7 +5,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * @author sebastiano
+ * @author Sebastiano Centore
  * @brief Interfaccia per le ricerche di aule che incrociano più entità del dominio (aule e prenotazioni).
  *
  * Il Repository recupera i dati filtrando solo sui campi del singolo oggetto.
