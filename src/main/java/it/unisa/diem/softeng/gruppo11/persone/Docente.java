@@ -1,147 +1,209 @@
+/**
+ * @file Docente.java
+ * @brief Modella un docente universitario specializzando la classe Persona.
+ *
+ * Questo file contiene la definizione della classe Docente, che estende Persona
+ * ereditandone i dati anagrafici di base e introducendo attributi specifici
+ * quali il dipartimento di appartenenza, l'elenco dei corsi sostenuti e lo stato
+ * di cancellazione logica, garantendo inoltre l'immutabilità dell'email istituzionale.
+ *
+ * @author ALESSIO BRUNO
+ * @date 30 November 2026
+ * @version 1.1
+ */
 package it.unisa.diem.softeng.gruppo11.persone;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * @file Docente.java
- * @brief Modella un docente universitario specializzando la classe Persona.
+ * @brief Rappresenta un docente del dipartimento universitario.
  *
- * La classe Docente estende la classe Persona, ereditandone
- * le informazioni anagrafiche e introducendo attributi specifici
- * relativi al dipartimento di appartenenza, ai corsi sostenuti
- * e all'indirizzo email istituzionale.
+ * La classe Docente estende Persona per riutilizzare le informazioni anagrafiche
+ * e specializza il comportamento rendendo l'indirizzo email istituzionale
+ * (utilizzato come identificativo univoco) non modificabile dopo la creazione.
  *
- * Consente di gestire l'elenco dei corsi del docente attraverso
- * operazioni di aggiunta e rimozione, evitando l'inserimento
- * di corsi duplicati.
- *
- * Ridefinisce inoltre il metodo setEmail della superclasse
- * per impedire la modifica dell'indirizzo email istituzionale,
- * utilizzato come identificativo del docente.
+ * Consente inoltre di gestire l'elenco dei corsi sostenuti tramite operazioni di
+ * aggiunta e rimozione evitando duplicati, e supporta la cancellazione logica
+ * mediante un apposito flag booleano.
  *
  * @see Persona
  * @see ArrayList
+ * @see List
  */
-
-
-/**
- * @brief Rappresenta un docente del dipartimento universitario.
- * 
- * Questa classe estende Persona per riutilizzare i dati anagrafici di base e
- * specializza il comportamento rendendo l'email istituzionale (identificativo univoco)
- * non modificabile dopo la creazione.
- * 
- * @author ALESSIO BRUNO
- */
-public class Docente extends Persona{
+public class Docente extends Persona {
     private String dipartimento;
     private List<String> corsiSostenuti;
     private String emailDocente;
     private Boolean eliminato;
-    
-/**
- * @brief Costruttore della classe Docente.
- * Inizializza un nuovo oggetto Docente invocando il costruttore della superclasse Persona
- * e impostando il dipartimento e una lista vuota di corsi
- * 
- * @param nome nome del docente
- * @param cognome cognome del docente
- * @param email email istituzionale univoca
- * @param dipartimento dipartimento di appartenenza (es.DIEM) 
- * 
- * @pre L'email deve rispettare il formato istituzionale ed essere univoca
- * @post Il docente viene creato con un elenco di corsi inizialmente vuoto
- */
-    public Docente(String nome, String cognome, String email, String dipartimento, ArrayList<String> corsiSostenuti){
+
+    /**
+     * @brief Costruisce un nuovo oggetto Docente con i dati anagrafici, il dipartimento e i corsi specificati.
+     *
+     * Inizializza la superclasse Persona con nome, cognome ed email istituzionale,
+     * imposta il dipartimento di appartenenza e la lista dei corsi sostenuti, e
+     * inizializza il flag di eliminazione logica a false.
+     *
+     * @pre  nome, cognome, email e dipartimento non sono null; email rispetta il formato istituzionale ed è univoca.
+     * @param[in] nome           nome del docente
+     * @param[in] cognome        cognome del docente
+     * @param[in] email          email istituzionale univoca del docente
+     * @param[in] dipartimento   dipartimento di appartenenza (es. DIEM)
+     * @param[in] corsiSostenuti lista iniziale dei corsi sostenuti dal docente
+     * @post Il docente è inizializzato con i dati forniti e risulta attivo (eliminato == false).
+     */
+    public Docente(String nome, String cognome, String email, String dipartimento, ArrayList<String> corsiSostenuti) {
         super(nome, cognome, email);
         this.dipartimento = dipartimento;
         this.corsiSostenuti = corsiSostenuti;
-        this.eliminato=false;
+        this.eliminato = false;
     }
- 
-//    --------Getter & Setter---------
-    public String getDipartimento(){
+
+    /**
+     * @brief Restituisce il dipartimento di appartenenza del docente.
+     *
+     * @post Lo stato dell'oggetto Docente non viene modificato.
+     * @return il nome o la sigla del dipartimento del docente
+     */
+    public String getDipartimento() {
         return this.dipartimento;
     }
-    
-    public void setDipartimento(String dipartimento){
+
+    /**
+     * @brief Imposta il dipartimento di appartenenza del docente.
+     *
+     * @param[in] dipartimento nuovo dipartimento da associare al docente
+     * @post L'attributo dipartimento del docente assume il valore specificato.
+     */
+    public void setDipartimento(String dipartimento) {
         this.dipartimento = dipartimento;
     }
-    
-    public List<String> getCorsiSostenuti(){
+
+    /**
+     * @brief Restituisce l'elenco dei corsi sostenuti dal docente.
+     *
+     * @post Lo stato dell'oggetto Docente non viene modificato.
+     * @return la lista delle denominazioni dei corsi sostenuti dal docente
+     */
+    public List<String> getCorsiSostenuti() {
         return corsiSostenuti;
     }
-    public Boolean getEliminato(){
+
+    /**
+     * @brief Restituisce lo stato di cancellazione logica del docente.
+     *
+     * @post Lo stato dell'oggetto Docente non viene modificato.
+     * @return true se il docente è stato contrassegnato come eliminato, false altrimenti
+     */
+    public Boolean getEliminato() {
         return this.eliminato;
     }
-    public void setEliminato(){
-        this.eliminato=true;
+
+    /**
+     * @brief Contrassegna il docente come eliminato (cancellazione logica).
+     *
+     * Imposta a true il flag eliminato per disattivare il docente preservandone
+     * lo storico nelle prenotazioni esistenti.
+     *
+     * @post L'attributo eliminato del docente risulta impostato a true.
+     */
+    public void setEliminato() {
+        this.eliminato = true;
     }
-    
-    public void setCorsiSostenuti(ArrayList<String> corsiSostenuti){
+
+    /**
+     * @brief Imposta l'elenco dei corsi sostenuti dal docente.
+     *
+     * @param[in] corsiSostenuti nuova lista di corsi da associare al docente
+     * @post L'attributo corsiSostenuti del docente fa riferimento alla lista passata come parametro.
+     */
+    public void setCorsiSostenuti(ArrayList<String> corsiSostenuti) {
         this.corsiSostenuti = corsiSostenuti;
     }
-    
-    
+
     /**
      * @brief Aggiunge un singolo corso all'elenco dei corsi sostenuti dal docente.
-     * 
-     * L'inserimento avviene solo se il nome del corso non è nullo e non è già
-     * presente nella lista dei corsi del docente (evita duplicati).
-     * 
-     * @param corso Nome del corso da aggiungere.
-     * @return true se il corso è stato aggiunto con successo, false se è null o già presente.
-     * 
-     * @post Se l'operazione ha successo, la dimensione di corsiSostenuti aumenta di 1.
+     *
+     * Inserisce il corso nella lista interna solo se la stringa passata non è null
+     * e non risulta già presente tra i corsi sostenuti, evitando duplicati.
+     *
+     * @pre  corsiSostenuti non è null.
+     * @param[in] corso denominazione del corso da aggiungere
+     * @post Se corso non era null né già presente, viene aggiunto a corsiSostenuti e la
+     *       dimensione della lista aumenta di 1; altrimenti la lista resta invariata.
+     * @return true se il corso è stato aggiunto con successo, false se è null o già presente
      */
-    public boolean addCorso(String corso) { 
-        if (corso != null && !corsiSostenuti.contains(corso)) { 
+    public boolean addCorso(String corso) {
+        if (corso != null && !corsiSostenuti.contains(corso)) {
             corsiSostenuti.add(corso);
             return true;
-        }else{
+        } else {
             return false;
-        } 
+        }
     }
-    
+
     /**
      * @brief Rimuove un corso dall'elenco dei corsi sostenuti dal docente.
-     * 
-     * @param corso Nome del corso da rimuovere.
-     * @return true se il corso era presente ed è stato rimosso, false altrimenti.
-     * 
-     * @post Se il corso era presente, non fa più parte di corsiSostenuti.
+     *
+     * Ricerca la prima occorrenza della denominazione indicata all'interno della
+     * lista dei corsi sostenuti e, se presente, la rimuove.
+     *
+     * @pre  corsiSostenuti non è null.
+     * @param[in] corso denominazione del corso da rimuovere
+     * @post Se il corso era presente, non fa più parte di corsiSostenuti; altrimenti la lista resta invariata.
+     * @return true se il corso era presente ed è stato rimosso, false altrimenti
      */
     public boolean removeCorso(String corso) {
-        return corsiSostenuti.remove(corso); 
+        return corsiSostenuti.remove(corso);
     }
-    
-    
+
     /**
      * @brief Impedisce la modifica dell'email istituzionale del docente.
-     * 
-     * Scelta progettuale: Override del metodo setEmail della superclasse Persona per
-     * garantire l'immutabilità dell'identificativo univoco anche in caso di upcast a Persona.
-     * 
-     * @param emailDocente Nuovo indirizzo email (non ammesso).
-     * @exception IllegalStateException Lanciata sempre per impedire la modifica dell'email istituzionale.
+     *
+     * Ridefinisce il metodo setEmail della superclasse Persona per garantire
+     * l'immutabilità dell'identificativo univoco del docente anche in caso di
+     * upcast a Persona.
+     *
+     * @param[in] emailDocente nuovo indirizzo email (non consentito)
+     * @post Lo stato dell'oggetto Docente rimane invariato.
+     * @throws IllegalStateException sempre lanciata per impedire la modifica dell'email istituzionale
      */
     @Override
-    public void setEmail(String emailDocente)throws IllegalStateException{
+    public void setEmail(String emailDocente) throws IllegalStateException {
         throw new IllegalStateException("Non è possibile modificare la mail di un docente");
     }
+
+    /**
+     * @brief Verifica l'uguaglianza tra questo docente e un altro oggetto.
+     *
+     * Due istanze di Docente sono considerate uguali se appartengono alla stessa
+     * classe concreta e possiedono lo stesso indirizzo email istituzionale.
+     *
+     * @pre  this.getEmail() non è null.
+     * @param[in] o oggetto da confrontare con l'istanza corrente
+     * @post Lo stato di entrambi gli oggetti non viene modificato.
+     * @return true se o è un'istanza di Docente con la stessa email, false altrimenti
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null) return false;
-        if(this.getClass() != o.getClass()) return false;       
+        if (this.getClass() != o.getClass()) return false;
 
         Docente docente = (Docente) o;
         return docente.getEmail().equals(this.getEmail());
     }
+
+    /**
+     * @brief Restituisce una rappresentazione testuale del docente.
+     *
+     * Formatta il docente concatenando il nome e il cognome separati da uno spazio.
+     *
+     * @post Lo stato dell'oggetto Docente non viene modificato.
+     * @return una stringa nel formato "Nome Cognome"
+     */
     @Override
-    public String toString(){
-        return this.getNome()+" "+this.getCognome();
+    public String toString() {
+        return this.getNome() + " " + this.getCognome();
     }
-            
 }
