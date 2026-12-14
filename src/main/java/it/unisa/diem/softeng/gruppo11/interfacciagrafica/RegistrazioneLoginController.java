@@ -102,7 +102,7 @@ public class RegistrazioneLoginController implements Initializable {
     /**
      * @brief Valida i dati inseriti e avvia in background il servizio di registrazione di un nuovo operatore.
      *
-     * Verifica preliminarmente il formato sintattico dell'indirizzo email; in caso
+     * Verifica preliminarmente il formato sintattico dell'indirizzo email e della password; in caso
      * di formato non valido mostra un avviso e interrompe l'operazione. Altrimenti
      * istanzia e avvia RegistrazioneService, collegando l'indicatore di avanzamento
      * e lo stato di disabilitazione del pulsante di registrazione all'esecuzione del task.
@@ -123,6 +123,11 @@ public class RegistrazioneLoginController implements Initializable {
         if (!email.trim().matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
             AlertHelper.mostra("Email non valida", "Formato email errato",
                     "Inserisci un indirizzo email valido (es. nome@dominio.it).");
+            return;
+        }
+        if (!password.matches("^(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\\s])\\S{8,}$")) {
+            AlertHelper.mostra("Password non valida", "Formato password errato",
+                    "La password deve avere almeno 8 caratteri (senza spazi) e contenere almeno una lettera maiuscola, un numero e un carattere speciale.");
             return;
         }
 

@@ -230,16 +230,17 @@ public class PrenotazioneController implements Initializable {
     @FXML
     private Label RipetizioneLabel;
     @FXML
-    private DatePicker filterDataSelector11;
-    @FXML
     private HBox hboxSingola;
-    private static final int dataOraFineDefault = 19;
-    private static final int dataOraInizioDefault = 8;
     @FXML
     private HBox hboxTermineRicorrenza;
     @FXML
     private HBox hboxRipetizione;
+    @FXML
+    private DatePicker filterDataSelectorFine;
 
+    private static final int dataOraFineDefault = 19;
+    private static final int dataOraInizioDefault = 8;
+    
     /**
      * @brief Inizializza i componenti grafici, i binding, i DatePicker e i listener del controller.
      *
@@ -266,6 +267,7 @@ public class PrenotazioneController implements Initializable {
 
         configuraDatePickerMinimo(newPrenotazioneData, null);
         configuraDatePickerMinimo(newPrenotazioneTermineRicorrenza, newPrenotazioneData);
+        configuraDatePickerMinimo(filterDataSelectorFine,filterDataSelector);
 
         cercaDataDisponibili.setEditable(false);
         
@@ -284,20 +286,24 @@ public class PrenotazioneController implements Initializable {
         });
 
         cercaButton.setOnAction(e -> {
-            LocalDate data = filterDataSelector.getValue();
+            LocalDate dataInizio = filterDataSelector.getValue();
+            LocalDate dataFine = filterDataSelectorFine.getValue(); 
 
-            LocalDateTime dataOraInizioParsed = null;
+            LocalTime oraInizio = LocalTime.of(filterOraInizioOre.getValue(), filterOraInizioMin.getValue());
+            LocalTime oraFine = LocalTime.of(filterOraFineOre.getValue(), filterOraFineMin.getValue());
+            boolean fineDefault = filterOraFineOre.getValue() == dataOraFineDefault && filterOraFineMin.getValue() == 0;
+
+            LocalDateTime dataOraInizioParsed = (dataInizio != null)
+                    ? LocalDateTime.of(dataInizio, oraInizio)
+                    : null;
+
             LocalDateTime dataOraFineParsed = null;
-
-            if (data != null) {
-                dataOraInizioParsed = LocalDateTime.of(data, LocalTime.of(filterOraInizioOre.getValue(), filterOraInizioMin.getValue()));
-
-                // con la fine al valore di default non si pone un limite superiore, lascio dataOraFineParsed a null:
-                // la ricerca restituisce le lezioni dal giorno scelto in poi
-                boolean fineDefault = filterOraFineOre.getValue() == dataOraFineDefault && filterOraFineMin.getValue() == 0;
-                if (!fineDefault) {
-                    dataOraFineParsed = LocalDateTime.of(data, LocalTime.of(filterOraFineOre.getValue(), filterOraFineMin.getValue()));
-                }
+            if (dataFine != null) {
+                // Se è stata scelta una data di fine esplicita, imposta sempre il limite superiore
+                dataOraFineParsed = LocalDateTime.of(dataFine, oraFine);
+            } else if (dataInizio != null && !fineDefault) {
+                // Se è scelta solo la data di inizio ma l'ora di fine è stata modificata, filtra su quel singolo giorno
+                dataOraFineParsed = LocalDateTime.of(dataInizio, oraFine);
             }
 
             String codiceAula = (filterAulaSearch.getValue() != null)
@@ -308,7 +314,9 @@ public class PrenotazioneController implements Initializable {
 
             lanciaCercaService(codiceAula, emailDocente, denominazione.isEmpty() ? null : denominazione, null, dataOraInizioParsed, dataOraFineParsed, model, docenteModel, aulaModel, null);
         });
-
+        
+        filterDataSelector.setOnAction(e -> filterDataSelectorFine.setValue(null));
+        
         cercaAuleDisponibiliBtn.setOnAction(e -> {
             List<Aula> auleLibere = null;
             LocalDate data = cercaDataDisponibili.getValue();
@@ -874,6 +882,7 @@ public class PrenotazioneController implements Initializable {
             filterPrenotazioneDenominazioneAttivita.clear();
             filterPrenotazioneScegliDocente.setValue(null);
             filterDataSelector.setValue(null);
+            filterDataSelectorFine.setValue(null);
             filterOraInizioOre.getValueFactory().setValue(dataOraInizioDefault);
             filterOraInizioMin.getValueFactory().setValue(0);
             filterOraFineOre.getValueFactory().setValue(dataOraFineDefault);
@@ -1016,9 +1025,8 @@ public class PrenotazioneController implements Initializable {
             @Override
             public void updateItem(LocalDate date, boolean empty) {
                 super.updateItem(date, empty);
-                LocalDate soglia = (riferimento != null && riferimento.getValue() != null)
-                        ? riferimento.getValue() : LocalDate.now();
-                if (date != null && date.isBefore(soglia)) {
+                LocalDate soglia = (riferimento != null) ? riferimento.getValue() : LocalDate.now();
+                if (date != null && soglia != null && date.isBefore(soglia)) {
                     setDisable(true);
                     setStyle("-fx-background-color: #eeeeee;");
                 }

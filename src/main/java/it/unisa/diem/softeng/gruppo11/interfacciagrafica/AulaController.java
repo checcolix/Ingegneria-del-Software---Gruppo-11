@@ -319,7 +319,7 @@ public class AulaController implements Initializable {
         });
 
         createAulaCapienzaField.setTextFormatter(new TextFormatter<>(c -> c.getControlNewText().matches("([1-9]\\d*)?") ? c : null));
-        createAulaPianoField.setTextFormatter(new TextFormatter<>(c -> c.getControlNewText().matches("([1-9]\\d*)?") ? c : null));
+        createAulaPianoField.setTextFormatter(new TextFormatter<>(c -> c.getControlNewText().matches("(-([1-9]\\d*)?)|(0|[1-9]\\d*)?") ? c : null));
     }
 
     /**
@@ -396,6 +396,9 @@ public class AulaController implements Initializable {
         elettrificataField.setSelected(a.isElettrificata());
         TextField nomeField = new TextField(a.getNome());
 
+        capienzaField.setTextFormatter(new TextFormatter<>(c -> c.getControlNewText().matches("([1-9]\\d*)?") ? c : null));
+        pianoField.setTextFormatter(new TextFormatter<>(c -> c.getControlNewText().matches("(-([1-9]\\d*)?)|(0|[1-9]\\d*)?") ? c : null));
+        
         GridPane griglia = new GridPane();
         griglia.setHgap(10);
         griglia.setVgap(10);
@@ -412,15 +415,16 @@ public class AulaController implements Initializable {
         griglia.addRow(4, new Label("Capienza"), capienzaField);
         griglia.addRow(5, new Label("Elettrificata"), elettrificataField);
         dialog.getDialogPane().setContent(griglia);
-
+        
         ButtonType salva = new ButtonType("Salva", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(salva, ButtonType.CANCEL);
 
         Node salvaBtn = dialog.getDialogPane().lookupButton(salva);
         salvaBtn.disableProperty().bind(
-            edificioField.textProperty().isEmpty()
-            .or(capienzaField.textProperty().isEmpty())
-            .or(nomeField.textProperty().isEmpty()));
+            Bindings.createBooleanBinding(() -> edificioField.getText().trim().isEmpty(), edificioField.textProperty())
+            .or(Bindings.createBooleanBinding(() -> nomeField.getText().trim().isEmpty(), nomeField.textProperty()))
+            .or(Bindings.createBooleanBinding(() -> !pianoField.getText().trim().matches("-?\\d+"), pianoField.textProperty()))
+            .or(Bindings.createBooleanBinding(() -> !capienzaField.getText().trim().matches("[1-9]\\d*"), capienzaField.textProperty())));
            
         AlertHelper.applicaStileDialog(dialog, "Modifica Aula", "");      
         dialog.showAndWait().ifPresent(risposta -> {

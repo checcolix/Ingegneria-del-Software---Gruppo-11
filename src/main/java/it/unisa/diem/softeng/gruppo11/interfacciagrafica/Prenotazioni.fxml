@@ -470,7 +470,7 @@
                         <VBox alignment="CENTER" spacing="5.0">
                            <children>
                               <DatePicker fx:id="filterDataSelector" prefWidth="135.0" promptText="Data inizio" showWeekNumbers="false" />
-                              <DatePicker fx:id="filterDataSelector11" prefWidth="135.0" promptText="Data fine" showWeekNumbers="false" />
+                              <DatePicker fx:id="filterDataSelectorFine" prefWidth="135.0" promptText="Data fine" showWeekNumbers="false" />
                            </children>
                         </VBox>
                         <VBox alignment="CENTER" spacing="5.0">
