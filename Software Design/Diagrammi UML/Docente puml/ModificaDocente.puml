@@ -1,12 +1,12 @@
 @startuml
-title Diagramma di Sequenza Modifica Docente (Caso d'Uso)
+title Diagramma di Sequenza - Modifica Docente (Caso d'Uso)
 
 autonumber
 actor Utente as "Utente\n(Operatore)"
 
 box "Interfaccia Grafica" #Transparent
-participant View as "ModificaDocenteView\n"
-participant Ctrl as "DocenteController\n<<Controller>>"
+participant View as ":ModificaDocenteView"
+participant Ctrl as ":DocenteController\n<<Controller>>"
 end box
 
 box "Layer interno" #Transparent
@@ -16,7 +16,7 @@ end box
 
 box "Persistenza Dati" #Transparent
 participant Repo as "docenteRepo : DocenteRepository\n<<Repository>>"
-database DB as "Database\n<<Database>>"
+database DB as ":Database\n<<Database>>"
 end box
 
 Utente -> View : 1. Seleziona docente da modificare
@@ -32,11 +32,13 @@ deactivate Model
 alt Docente Non Trovato (docenteEsistente == null)
     Ctrl --> View : mostraErrore(\n"Docente non trovato in archivio")
     View --> Utente : Notifica errore e ripristina la vista
+    deactivate Ctrl
+    deactivate View
 else Docente Trovato in Archivio
     Ctrl --> View : mostraFormModifica(\ndocenteEsistente)
     View --> Utente : Mostra form con i dati attuali\n(Nome, Cognome, Dipartimento, Corsi)
-    deactivate View
     deactivate Ctrl
+    deactivate View
 
     Utente -> View : 2. Invio dati modificati\n(nuovoNome, nuovoCognome,\nnuovoDipartimento, nuoviCorsi)
     activate View
@@ -59,13 +61,13 @@ else Docente Trovato in Archivio
         Model -> Repo : salva(docenteEsistente)
         activate Repo
 
-        Repo -> DB : executeUpdate(\n"UPDATE Docente SET ...\nWHERE email = emailDocente")
+        Repo -> DB : executeUpdate(\n"UPDATE Docente SET ...\nWHERE email = ?")
         activate DB
 
         alt Errore Persistenza DB / Comunicazione
             DB --> Repo : SQLException
-            Repo --> Model : throw DatabaseException(\n"Errore aggiornamento DB")
             deactivate DB
+            Repo --> Model : throw DatabaseException(\n"Errore aggiornamento DB")
             deactivate Repo
             Model --> Ctrl : catch DatabaseException
             deactivate Model
@@ -74,12 +76,9 @@ else Docente Trovato in Archivio
 
         else Aggiornamento DB Riuscito
             DB --> Repo : success (record aggiornato)
-            activate DB
-            activate Repo
-            Repo --> Model : esitoPositivo
             deactivate DB
+            Repo --> Model : esitoPositivo
             deactivate Repo
-            activate Model
 
             Model -> Model : elementi.put(emailDocente, docenteEsistente)\n[Aggiorna Mappa Locale]
             Model --> Ctrl : confermaModifica
@@ -89,9 +88,8 @@ else Docente Trovato in Archivio
             View --> Utente : Mostra messaggio di successo\ne aggiorna elenco visivo
         end
     end
+    deactivate Ctrl
+    deactivate View
 end
 
-deactivate Ctrl
-deactivate View
-
-@endl
+@enduml

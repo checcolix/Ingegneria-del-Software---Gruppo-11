@@ -1,0 +1,84 @@
+@startuml
+title Diagramma di Sequenza - Cancellazione Prenotazione (Caso d'Uso)
+
+autonumber
+actor Utente as "Utente\n(Operatore)"
+
+box "Interfaccia Grafica" #Transparent
+participant View as ":PrenotazioneView"
+participant Ctrl as ":PrenotazioneController\n<<Controller>>"
+end box
+
+box "Layer interno" #Transparent
+participant Model as "elencoPrenotazioni : ElencoPrenotazione\n<<Model>>"
+participant Entity as "prenotazione : Prenotazione\n<<Entity>>"
+end box
+
+box "Persistenza Dati" #Transparent
+participant Repo as "prenotazioneRepo : PrenotazioneRepository\n<<Repository>>"
+database DB as ":Database\n<<Database>>"
+end box
+
+Utente -> View : 1. Seleziona una prenotazione dall'elenco\ne richiede "Cancella"
+activate View
+View -> Ctrl : cancellaPrenotazione(idPrenotazione)
+activate Ctrl
+
+Ctrl -> Model : cercaPerId(idPrenotazione)
+activate Model
+Model --> Ctrl : prenotazioneSelezionata
+deactivate Model
+
+Ctrl --> View : richiediConferma(\n"L'eliminazione rimuoverà automaticamente\nanche tutte le eventuali prenotazioni\nricorrenti future. Continuare?")
+View --> Utente : Mostra avviso sulle ricorrenze future\ne richiede conferma
+deactivate Ctrl
+deactivate View
+
+Utente -> View : 2. Scelta conferma (Conferma / Annulla)
+activate View
+View -> Ctrl : confermaCancellazione(idPrenotazione, confermato)
+activate Ctrl
+
+alt Flusso 4a: Utente Annulla la Conferma (confermato == false)
+    Ctrl --> View : annullaOperazione()
+    View --> Utente : Interrompe l'eliminazione e\nporta alla sezione "Gestione Prenotazioni"
+
+else Utente Conferma l'Operazione (confermato == true)
+    Ctrl -> Model : elimina(idPrenotazione)
+    activate Model
+
+    Model -> Repo : elimina(idPrenotazione)
+    activate Repo
+
+    Repo -> DB : executeUpdate(\n"DELETE FROM Prenotazione WHERE id = ?")
+    activate DB
+
+    alt Flusso 5a: Errore Persistenza DB / Comunicazione
+        DB --> Repo : SQLException
+        deactivate DB
+        Repo --> Model : throw DatabaseException(\n"Errore cancellazione DB")
+        deactivate Repo
+        Model --> Ctrl : catch DatabaseException
+        deactivate Model
+        Ctrl --> View : mostraErrore(\n"Impossibile rimuovere la prenotazione")
+        View --> Utente : Segnala errore di sistema e\nporta alla sezione "Gestione Prenotazioni"
+
+    else Cancellazione DB Riuscita
+        DB --> Repo : success (record eliminato)
+        deactivate DB
+        Repo --> Model : esitoPositivo
+        deactivate Repo
+
+        Model -> Model : elementi.remove(idPrenotazione)\n[Aggiorna Mappa Locale]
+        Model --> Ctrl : confermaEliminazione
+        deactivate Model
+
+        Ctrl --> View : mostraConferma(\n"Prenotazione e eventuali ricorrenze\nfuture cancellate con successo")
+        View --> Utente : Mostra messaggio di successo e\naggiorna l'elenco delle prenotazioni
+    end
+end
+
+deactivate Ctrl
+deactivate View
+
+@enduml

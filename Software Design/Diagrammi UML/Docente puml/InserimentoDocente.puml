@@ -1,4 +1,3 @@
-
 @startuml
 title Diagramma di Sequenza - Inserimento Docente (Caso d'Uso)
 
@@ -6,8 +5,8 @@ autonumber
 actor Utente as "Utente\n(Operatore)"
 
 box "Interfaccia Grafica" #Transparent
-participant View as "InserimentoDocenteView\n"
-participant Ctrl as "DocenteController\n<<Controller>>"
+participant View as ":InserimentoDocenteView"
+participant Ctrl as ":DocenteController\n<<Controller>>"
 end box
 
 box "Layer interno" #Transparent
@@ -17,7 +16,7 @@ end box
 
 box "Persistenza Dati" #Transparent
 participant Repo as "docenteRepo : DocenteRepository\n<<Repository>>"
-database DB as "Database\n<<Database>>"
+database DB as ":Database\n<<Database>>"
 end box
 
 Utente -> View : 1. Seleziona "Nuovo Docente"
@@ -25,7 +24,7 @@ activate View
 View --> Utente : Mostra form inserimento\n(Nome, Cognome, Dipartimento,\nEmail1, Email2, Corsi)
 deactivate View
 
-Utente -> View : 2. Invio dati form ()
+Utente -> View : 2. Invio dati form\n(nome, cognome, dipartimento, email1, email2, corsi)
 activate View
 View -> Ctrl : inserisciDocente(nome, cognome,\ndipartimento, email1, email2, corsi)
 activate Ctrl
@@ -36,7 +35,7 @@ alt Flusso 5a: Coincidenza Email (email1 != email2)
     Ctrl --> View : mostraErrore(\n"Le email inserite non coincidono")
     View --> Utente : Notifica errore coincidenza mail\n(ritorno al passo 2)
 
-else Flusso 5b: Sintassi Email (!isFormatValido(email1))
+else Flusso 5b: Sintassi Email (!isFormatoValido(email1))
     Ctrl --> View : mostraErrore(\n"Sintassi email non valida")
     View --> Utente : Notifica errore sintassi mail\n(ritorno al passo 2)
 
@@ -47,13 +46,13 @@ else Validazione Coincidenza e Sintassi OK
     deactivate Model
 
     alt Flusso 5c: Email già registrata\n(docenteEsistente != null)
-        Ctrl --> View : mostraErrore(\n"Email già associata\n ad un altro docente")
+        Ctrl --> View : mostraErrore(\n"Email già associata\nad un altro docente")
         View --> Utente : Notifica errore mail duplicata\n(ritorno al passo 2)
 
     else Email Univoca e Dati Validi
-        Ctrl -> Entity : new Docente()
+        Ctrl -> Entity ** : new Docente(nome, cognome, email1, dipartimento, corsi)
         activate Entity
-        Entity -> Entity : super(...)\n[Inizializza Persona]
+        Entity -> Entity : super(nome, cognome, email1)\n[Inizializza Persona]
         Entity --> Ctrl : istanzaDocente
         deactivate Entity
 
@@ -68,22 +67,19 @@ else Validazione Coincidenza e Sintassi OK
 
         alt Errore Persistenza DB / Comunicazione
             DB --> Repo : SQLException
-            Repo --> Model : throw DatabaseException(\n"Errore salvataggio DB")
             deactivate DB
+            Repo --> Model : throw DatabaseException(\n"Errore salvataggio DB")
             deactivate Repo
             Model --> Ctrl : catch DatabaseException
             deactivate Model
-            Ctrl --> View : mostraErrore(\n"Impossibile salvare\n il docente sul database")
+            Ctrl --> View : mostraErrore(\n"Impossibile salvare\nil docente sul database")
             View --> Utente : Segnala errore di sistema e\nritorna alla sezione Docenti
 
         else Salvataggio DB Riuscito
             DB --> Repo : success (record inserito)
-            activate DB
-            activate Repo
-            Repo --> Model : esitoPositivo
             deactivate DB
+            Repo --> Model : esitoPositivo
             deactivate Repo
-            activate Model
 
             Model -> Model : elementi.put(email1, docente)\n[Aggiorna Mappa Locale]
             Model --> Ctrl : confermaAggiunta

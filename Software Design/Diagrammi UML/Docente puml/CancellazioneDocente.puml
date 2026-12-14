@@ -1,0 +1,105 @@
+@startuml
+title Diagramma di Sequenza - Cancellazione Docente (Caso d'Uso)
+
+autonumber
+actor Utente as "Utente\n(Operatore)"
+
+box "Interfaccia Grafica" #Transparent
+participant View as ":DocenteView"
+participant Ctrl as ":DocenteController\n<<Controller>>"
+end box
+
+box "Layer interno" #Transparent
+participant Model as "elencoDocenti : ElencoDocente\n<<Model>>"
+participant ModelPren as "elencoPrenotazioni : ElencoPrenotazione\n<<Model>>"
+participant Entity as "docente : Docente\n<<Entity>>"
+end box
+
+box "Persistenza Dati" #Transparent
+participant PrenRepo as "prenotazioneRepo : PrenotazioneRepository\n<<Repository>>"
+participant Repo as "docenteRepo : DocenteRepository\n<<Repository>>"
+database DB as ":Database\n<<Database>>"
+end box
+
+Utente -> View : 1. Seleziona docente e richiede "Elimina"
+activate View
+View -> Ctrl : cancellaDocente(emailDocente)
+activate Ctrl
+
+Ctrl -> Model : cercaPerEmail(emailDocente)
+activate Model
+Model --> Ctrl : docenteEsistente
+deactivate Model
+
+alt Docente Non Trovato (docenteEsistente == null)
+    Ctrl --> View : mostraErrore(\n"Docente non trovato in archivio")
+    View --> Utente : Notifica errore e ripristina la vista
+    deactivate Ctrl
+    deactivate View
+else Docente Trovato in Archivio
+
+    Ctrl --> View : richiediConferma(\n"L'eliminazione cancellerà tutte\nle prenotazioni future del docente. Continuare?")
+    View --> Utente : Mostra popup di avviso e richiesta conferma
+    deactivate Ctrl
+    deactivate View
+    
+    Utente -> View : 2. Scelta conferma (Conferma / Annulla)
+    activate View
+    View -> Ctrl : confermaCancellazione(emailDocente, confermato)
+    activate Ctrl
+
+    alt Flusso 4a: Utente Annulla Operazione (confermato == false)
+        Ctrl --> View : annullaOperazione()
+        View --> Utente : Interrompe la procedura e\nritorna alla sezione Docenti
+
+    else Utente Conferma Cancellazione (confermato == true)
+        Ctrl -> ModelPren : eliminaPrenotazioniFuture(emailDocente, LocalDateTime.now())
+        activate ModelPren
+        ModelPren -> PrenRepo : eliminaFuturePerDocente(emailDocente, LocalDateTime.now())
+        activate PrenRepo
+        PrenRepo -> DB : executeUpdate(\n"DELETE FROM Prenotazione WHERE\ndocente_email = ? AND data_ora_inizio > NOW()")
+        activate DB
+        DB --> PrenRepo : success (prenotazioni eliminate)
+        deactivate DB
+        PrenRepo --> ModelPren : esitoEliminazionePrenotazioni
+        deactivate PrenRepo
+        ModelPren -> ModelPren : rimuoviPrenotazioniFutureLocali(emailDocente, LocalDateTime.now())
+        ModelPren --> Ctrl : confermaCancellazionePrenotazioni
+        deactivate ModelPren
+
+        Ctrl -> Model : elimina(emailDocente)
+        activate Model
+        Model -> Repo : elimina(emailDocente)
+        activate Repo
+        Repo -> DB : executeUpdate(\n"DELETE FROM Docente WHERE email = ?")
+        activate DB
+
+        alt Errore Persistenza DB / Comunicazione
+            DB --> Repo : SQLException
+            deactivate DB
+            Repo --> Model : throw DatabaseException(\n"Errore cancellazione DB")
+            deactivate Repo
+            Model --> Ctrl : catch DatabaseException
+            deactivate Model
+            Ctrl --> View : mostraErrore(\n"Impossibile cancellare\nil docente dal database")
+            View --> Utente : Segnala errore di sistema e\nritorna alla sezione Docenti
+
+        else Cancellazione DB Riuscita
+            DB --> Repo : success (record eliminato)
+            deactivate DB
+            Repo --> Model : esitoPositivo
+            deactivate Repo
+
+            Model -> Model : elementi.remove(emailDocente)\n[Aggiorna Mappa Locale]
+            Model --> Ctrl : confermaEliminazioneDocente
+            deactivate Model
+
+            Ctrl --> View : mostraConferma(\n"Docente e prenotazioni future\ncancellati con successo")
+            View --> Utente : Aggiorna l'elenco visivo dei docenti\ne mostra messaggio di successo
+        end
+    end
+    deactivate Ctrl
+    deactivate View
+end
+
+@enduml

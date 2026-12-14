@@ -5,8 +5,8 @@ autonumber
 actor Utente as "Utente\n(Operatore)"
 
 box "Interfaccia Grafica" #Transparent
-participant View as "RicercaDocenteView\n"
-participant Ctrl as "DocenteController\n<<Controller>>"
+participant View as ":RicercaDocenteView"
+participant Ctrl as ":DocenteController\n<<Controller>>"
 end box
 
 box "Layer interno" #Transparent
@@ -16,7 +16,7 @@ end box
 
 box "Persistenza Dati" #Transparent
 participant Repo as "docenteRepo : DocenteRepository\n<<Repository>>"
-database DB as "Database\n<<Database>>"
+database DB as ":Database\n<<Database>>"
 end box
 
 == FASE 1: Visualizzazione Iniziale Elenco Docenti ==
@@ -37,28 +37,31 @@ alt Elenco locale vuoto (occorre sincronizzazione da DB)
 
     alt Errore Comunicazione DB
         DB --> Repo : SQLException
-        Repo --> Model : throw DatabaseException(\n"Errore caricamento DB")
         deactivate DB
+        Repo --> Model : throw DatabaseException(\n"Errore caricamento DB")
         deactivate Repo
         Model --> Ctrl : catch DatabaseException
+        deactivate Model
         Ctrl --> View : mostraErrore(\n"Impossibile recuperare i dati dal database")
         View --> Utente : Segnala errore di sistema
     else Caricamento DB Riuscito
         DB --> Repo : resultSetDocenti
-        activate DB
-        activate Repo
-        Repo --> Model : listaDocentiDB
         deactivate DB
+        Repo --> Model : listaDocentiDB
         deactivate Repo
         Model -> Model : popolaMappaLocale(listaDocentiDB)
+        Model --> Ctrl : listaDocenti
+        deactivate Model
+        Ctrl --> View : mostraElencoDocenti(listaDocenti)
+        View --> Utente : Mostra la tabella completa dei docenti
     end
+else Elenco locale già popolato
+    Model --> Ctrl : listaDocenti
+    deactivate Model
+    Ctrl --> View : mostraElencoDocenti(listaDocenti)
+    View --> Utente : Mostra la tabella completa dei docenti
 end
 
-Model --> Ctrl : listaDocenti
-deactivate Model
-
-Ctrl --> View : mostraElencoDocenti(listaDocenti)
-View --> Utente : Mostra la tabella completa dei docenti
 deactivate Ctrl
 deactivate View
 

@@ -5,8 +5,8 @@ autonumber
 actor Utente as "Utente\n(Operatore)"
 
 box "Interfaccia Grafica" #Transparent
-participant View as "ModificaPrenotazioneView\n"
-participant Ctrl as "PrenotazioneController\n<<Controller>>"
+participant View as ":ModificaPrenotazioneView"
+participant Ctrl as ":PrenotazioneController\n<<Controller>>"
 end box
 
 box "Layer interno" #Transparent
@@ -16,7 +16,7 @@ end box
 
 box "Persistenza Dati" #Transparent
 participant Repo as "prenotazioneRepo : PrenotazioneRepository\n<<Repository>>"
-database DB as "Database\n<<Database>>"
+database DB as ":Database\n<<Database>>"
 end box
 
 Utente -> View : 1. Seleziona una prenotazione dall'elenco\ne richiede "Modifica"
@@ -31,8 +31,8 @@ deactivate Model
 
 Ctrl --> View : mostraFormModifica(\nprenotazioneSelezionata)
 View --> Utente : Mostra form con i dati attuali\ne richiede la scelta dell'ambito
-deactivate View
 deactivate Ctrl
+deactivate View
 
 Utente -> View : 2. Inserisce i nuovi dati e seleziona l'ambito\n(solo occorrenza corrente vs intera serie futura)
 activate View
@@ -62,13 +62,13 @@ else Parametri Validi e Nessun Conflitto
     Model -> Repo : salva(prenotazioneSelezionata)
     activate Repo
 
-    Repo -> DB : executeUpdate(\n"UPDATE Prenotazione SET...")
+    Repo -> DB : executeUpdate(\n"UPDATE Prenotazione SET ... WHERE id = ?")
     activate DB
 
     alt Flusso 5a: Errore Persistenza DB / Comunicazione
         DB --> Repo : SQLException
-        Repo --> Model : throw DatabaseException(\n"Errore aggiornamento DB")
         deactivate DB
+        Repo --> Model : throw DatabaseException(\n"Errore aggiornamento DB")
         deactivate Repo
         Model --> Ctrl : catch DatabaseException
         deactivate Model
@@ -77,12 +77,9 @@ else Parametri Validi e Nessun Conflitto
 
     else Aggiornamento DB Riuscito
         DB --> Repo : success (record aggiornato)
-        activate DB
-        activate Repo
-        Repo --> Model : esitoPositivo
         deactivate DB
+        Repo --> Model : esitoPositivo
         deactivate Repo
-        activate Model
 
         Model -> Model : elementi.put(idPrenotazione, prenotazioneSelezionata)\n[Aggiorna Mappa Locale]
         Model --> Ctrl : confermaModifica
@@ -96,4 +93,4 @@ end
 deactivate Ctrl
 deactivate View
 
-@endl
+@enduml

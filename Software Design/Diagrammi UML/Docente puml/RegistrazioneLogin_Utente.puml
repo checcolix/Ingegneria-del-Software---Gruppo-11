@@ -2,11 +2,11 @@
 title Diagramma di Sequenza - Registrazione e Login Utente (Caso d'Uso)
 
 autonumber
-actor Utente as "Utente\n(Operatore)"
+actor Utente as "UtenteNonRegistrato /\nUtente (Operatore)"
 
 box "Interfaccia Grafica" #Transparent
-participant View as "LoginRegistrazioneView\n"
-participant Ctrl as "RegistrazioneLoginController\n<<Controller>>"
+participant View as ":LoginRegistrazioneView"
+participant Ctrl as ":RegistrazioneLoginController\n<<Controller>>"
 end box
 
 box "Layer interno" #Transparent
@@ -16,7 +16,7 @@ end box
 
 box "Persistenza Dati" #Transparent
 participant Repo as "operatoreRepo : OperatoreRepository\n<<Repository>>"
-database DB as "Database\n<<Database>>"
+database DB as ":Database\n<<Database>>"
 end box
 
 == FASE 1: Registrazione Nuovo Utente ==
@@ -45,7 +45,7 @@ else Validazione Input Registrazione OK
         View --> Utente : Notifica errore email duplicata\n(ritorno al form registrazione)
 
     else Email Univoca e Dati Validi
-        Ctrl -> Entity : new Operatore(nome, cognome,\nemail, hashPassword)
+        Ctrl -> Entity ** : new Operatore(nome, cognome,\nemail, hashPassword)
         activate Entity
         Entity -> Entity : super(nome, cognome, email)\n[Inizializza Persona & Token UUID]
         Entity --> Ctrl : istanzaOperatore
@@ -62,8 +62,8 @@ else Validazione Input Registrazione OK
 
         alt Errore Persistenza DB / Comunicazione
             DB --> Repo : SQLException
-            Repo --> Model : throw DatabaseException(\n"Errore salvataggio DB")
             deactivate DB
+            Repo --> Model : throw DatabaseException(\n"Errore salvataggio DB")
             deactivate Repo
             Model --> Ctrl : catch DatabaseException
             deactivate Model
@@ -72,12 +72,9 @@ else Validazione Input Registrazione OK
 
         else Salvataggio DB Riuscito
             DB --> Repo : success (record inserito)
-            activate DB
-            activate Repo
-            Repo --> Model : esitoPositivo
             deactivate DB
+            Repo --> Model : esitoPositivo
             deactivate Repo
-            activate Model
 
             Model -> Model : elementi.put(email, operatore)\n[Aggiorna Mappa Locale]
             Model --> Ctrl : confermaRegistrazione

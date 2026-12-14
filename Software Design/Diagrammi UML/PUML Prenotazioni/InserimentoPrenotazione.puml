@@ -5,8 +5,8 @@ autonumber
 actor Utente as "Utente\n(Operatore)"
 
 box "Interfaccia Grafica" #Transparent
-participant View as "InserimentoPrenotazioneView\n"
-participant Ctrl as "PrenotazioneController\n<<Controller>>"
+participant View as ":InserimentoPrenotazioneView"
+participant Ctrl as ":PrenotazioneController\n<<Controller>>"
 end box
 
 box "Layer interno" #Transparent
@@ -16,7 +16,7 @@ end box
 
 box "Persistenza Dati" #Transparent
 participant Repo as "prenotazioneRepo : PrenotazioneRepository\n<<Repository>>"
-database DB as "Database\n<<Database>>"
+database DB as ":Database\n<<Database>>"
 end box
 
 Utente -> View : 1. Accede a "Gestione Prenotazioni"\ne seleziona "Aggiungi Prenotazione"
@@ -29,7 +29,7 @@ activate View
 View -> Ctrl : inserisciPrenotazione(aula, docente,\ntipoAttivita, denominazione, dataOraInizio,\ndataOraFine, ricorrente, dataTermineRicorrenza)
 activate Ctrl
 
-Ctrl -> Model : isAulaLibera(aula, dataOraInizio,\ndataOraFine, ricorrente, dataTermine)
+Ctrl -> Model : isAulaLibera(aula, dataOraInizio,\ndataOraFine, ricorrente, dataTermineRicorrenza)
 activate Model
 Model --> Ctrl : esitoAula
 deactivate Model
@@ -39,7 +39,7 @@ alt Flusso 3a: Aula non libera per l'intera durata (esitoAula == false)
     View --> Utente : Segnala errore occupazione aula\n(ritorno al passo 2)
 
 else Aula Libera
-    Ctrl -> Model : isDocenteLibero(docente, dataOraInizio,\ndataOraFine, ricorrente, dataTermine)
+    Ctrl -> Model : isDocenteLibero(docente, dataOraInizio,\ndataOraFine, ricorrente, dataTermineRicorrenza)
     activate Model
     Model --> Ctrl : esitoDocente
     deactivate Model
@@ -49,7 +49,7 @@ else Aula Libera
         View --> Utente : Segnala errore impegno docente\n(ritorno al passo 2)
 
     else Aula e Docente Liberi
-        Ctrl -> Entity : new Prenotazione(id, aula, docente,\ntipoAttivita, denominazione, dataOraInizio,\ndataOraFine, tokenOperatore)
+        Ctrl -> Entity ** : new Prenotazione(id, aula, docente,\ntipoAttivita, denominazione, dataOraInizio,\ndataOraFine, tokenOperatore)
         activate Entity
         Entity --> Ctrl : istanzaPrenotazione
         deactivate Entity
@@ -65,8 +65,8 @@ else Aula Libera
 
         alt Flusso 4a: Errore Persistenza DB / Comunicazione
             DB --> Repo : SQLException
-            Repo --> Model : throw DatabaseException(\n"Errore registrazione DB")
             deactivate DB
+            Repo --> Model : throw DatabaseException(\n"Errore registrazione DB")
             deactivate Repo
             Model --> Ctrl : catch DatabaseException
             deactivate Model
@@ -75,12 +75,9 @@ else Aula Libera
 
         else Registrazione DB Riuscita
             DB --> Repo : success (record inserito)
-            activate DB
-            activate Repo
-            Repo --> Model : esitoPositivo
             deactivate DB
+            Repo --> Model : esitoPositivo
             deactivate Repo
-            activate Model
 
             Model -> Model : elementi.put(id, prenotazione)\n[Aggiorna Mappa Locale]
             Model --> Ctrl : confermaAggiunta
