@@ -7,7 +7,7 @@
  * dei moduli di inserimento e modifica, della gestione dei corsi sostenuti dai docenti,
  * della ricerca filtrata in tempo reale e del collegamento con DocenteModel.
  *
- * @author Sebastiano Centore
+ * @author Sebastiano Centore, Francesco Annecchiarico
  * @date 30 November 2026
  * @version 1.1
  */
