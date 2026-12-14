@@ -175,6 +175,9 @@ public class AlertHelper {
         }
 
         DialogPane dialogPane = dialog.getDialogPane();
+        dialogPane.setMinWidth(580);
+        dialogPane.setPrefWidth(580);
+        dialogPane.setMaxWidth(640);
         dialogPane.setStyle("-fx-background-color: #F8FAFC; -fx-background-radius: 10; "
                 + "-fx-border-color: #CBD5E1; -fx-border-radius: 10; -fx-border-width: 1; -fx-padding: 0;");
 
@@ -231,6 +234,13 @@ public class AlertHelper {
         dialogPane.setHeader(topBar);
         dialogPane.setContent(bodyWrapper);
 
+        // Adatta sempre la finestra trasparente se il contenuto interno cambia altezza (es. apertura ComboBox)
+        dialogPane.heightProperty().addListener((obs, oldH, newH) -> {
+            if (dialogPane.getScene() != null && dialogPane.getScene().getWindow() != null) {
+                dialogPane.getScene().getWindow().sizeToScene();
+            }
+        });
+
         // Applica trasparenza Scene e stile pulsanti al momento esatto dell'apertura
         dialog.setOnShowing(e -> {
             if (dialogPane.getScene() != null) {
@@ -238,25 +248,29 @@ public class AlertHelper {
             }
             Node buttonBar = dialogPane.lookup(".button-bar");
             if (buttonBar != null) {
-                buttonBar.setStyle("-fx-background-color: #F1F5F9; -fx-background-radius: 0 0 9 9; -fx-padding: 10 18 10 18;");
+                buttonBar.setStyle("-fx-background-color: #F1F5F9; -fx-background-radius: 0 0 9 9; -fx-padding: 10 18 12 18;");
             }
             for (ButtonType bt : dialogPane.getButtonTypes()) {
                 Node btn = dialogPane.lookupButton(bt);
+                ButtonBar.setButtonUniformSize(btn, false);
                 String testo = bt.getText() != null ? bt.getText().toLowerCase() : "";
 
                 if (testo.contains("elimina") && !testo.contains("tutta")) {
                     btn.setStyle("-fx-background-color: #DC2626; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; "
                             + "-fx-font-size: 13px; -fx-background-radius: 6; -fx-padding: 7 20 7 20; -fx-cursor: hand;");
-                } else if (bt.getButtonData() == ButtonBar.ButtonData.OK_DONE || bt == ButtonType.YES || testo.equals("salva") || testo.equals("ok")) {
-                    btn.setStyle("-fx-background-color: #0B2240; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; "
-                            + "-fx-font-size: 13px; -fx-background-radius: 6; -fx-padding: 7 22 7 22; -fx-cursor: hand;");
                 } else if (testo.contains("tutte") || testo.contains("tutta")) {
                     btn.setStyle("-fx-background-color: #FF8C00; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; "
                             + "-fx-font-size: 13px; -fx-background-radius: 6; -fx-padding: 7 18 7 18; -fx-cursor: hand;");
+                } else if (bt.getButtonData() == ButtonBar.ButtonData.OK_DONE || bt == ButtonType.YES || testo.equals("salva") || testo.equals("ok")) {
+                    btn.setStyle("-fx-background-color: #0B2240; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; "
+                            + "-fx-font-size: 13px; -fx-background-radius: 6; -fx-padding: 7 22 7 22; -fx-cursor: hand;");
                 } else {
                     btn.setStyle("-fx-background-color: #64748B; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; "
                             + "-fx-font-size: 13px; -fx-background-radius: 6; -fx-padding: 7 18 7 18; -fx-cursor: hand;");
                 }
+            }
+            if (dialogPane.getScene() != null && dialogPane.getScene().getWindow() != null) {
+                dialogPane.getScene().getWindow().sizeToScene();
             }
         });
     }    

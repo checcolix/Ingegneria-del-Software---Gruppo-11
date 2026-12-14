@@ -345,6 +345,11 @@ public class DocenteController implements Initializable {
         griglia.setHgap(10);
         griglia.setVgap(10);
         griglia.setPadding(new Insets(15));
+        double larghezzaCampo = 360;
+        ColumnConstraints colLabel = new ColumnConstraints(130);
+        ColumnConstraints colInput = new ColumnConstraints(larghezzaCampo);
+        colInput.setFillWidth(true);
+        griglia.getColumnConstraints().addAll(colLabel, colInput);
         griglia.addRow(0, new Label("Nome"), nomeField);
         griglia.addRow(1, new Label("Cognome"), cognomeField);
         griglia.addRow(2, new Label("Email"), emailField);

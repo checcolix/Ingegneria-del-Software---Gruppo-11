@@ -722,7 +722,6 @@ public class PrenotazioneController implements Initializable {
                         conferma.getDialogPane().setContent(new VBox(10,
                                 new Label("L'operazione non può essere annullata.\nSeleziona un intervallo per eliminare solo parte della ricorrenza:"),
                                 rigaDate));
-                        conferma.getDialogPane().setMinWidth(560); // Allarga la finestra per ospitare comodamente i 3 pulsanti
                     }
                     
                     AlertHelper.applicaStileDialog(conferma, "Conferma eliminazione", "");
@@ -744,7 +743,7 @@ public class PrenotazioneController implements Initializable {
                     Prenotazione p = getTableView().getItems().get(getIndex());
 
                     String docente = p.getDocente() == null ? "-"
-                            : p.getDocente().getNome() + " " + p.getDocente().getCognome()
+                            : p.getDocente().getNome() + "\n " + p.getDocente().getCognome()
                               + " (" + p.getDocente().getEmail() + ")";
                     String ricorrenza = p.getIdRicorrenza() == null ? "Prenotazione singola" : "Fa parte di una ricorrenza";
                     String operatore = operatorePrenotante == null ? "-" : operatorePrenotante.toString();
@@ -1086,21 +1085,27 @@ public class PrenotazioneController implements Initializable {
         dialog.getDialogPane().getButtonTypes().setAll(annullaBtn, salvaBtn);
         if (p.getIdRicorrenza() != null) {
             dialog.getDialogPane().getButtonTypes().add(salvaFutureBtn);
-            dialog.getDialogPane().setMinWidth(520);
         }
+
+        double larghezzaCampo = 370;
 
         ComboBox<Docente> cbDocente = new ComboBox<>(docenteModel.getLista());
         cbDocente.setValue(p.getDocente());
+        cbDocente.setPrefWidth(larghezzaCampo);
         cbDocente.setMaxWidth(Double.MAX_VALUE);
 
         ComboBox<TipoAttivita> cbTipo = new ComboBox<>(FXCollections.observableArrayList(TipoAttivita.values()));
         cbTipo.setValue(p.getTipoAttivita());
+        cbTipo.setPrefWidth(larghezzaCampo);
         cbTipo.setMaxWidth(Double.MAX_VALUE);
 
         TextField tfDenominazione = new TextField(p.getDenominazioneAttivita());
+        tfDenominazione.setPrefWidth(larghezzaCampo);
+        tfDenominazione.setMaxWidth(Double.MAX_VALUE);
 
         ComboBox<Aula> cbAula = new ComboBox<>(FXCollections.observableArrayList(p.getAula()));
         cbAula.setValue(p.getAula());
+        cbAula.setPrefWidth(larghezzaCampo);
         cbAula.setMaxWidth(Double.MAX_VALUE);
         configuraComboBoxVuoto(cbAula, "Non ci sono aule disponibili");
 
@@ -1137,6 +1142,10 @@ public class PrenotazioneController implements Initializable {
         grid.setHgap(15);
         grid.setVgap(12);
         grid.setPadding(new Insets(10, 15, 10, 15));
+        ColumnConstraints colLabel = new ColumnConstraints(120);
+        ColumnConstraints colInput = new ColumnConstraints(larghezzaCampo);
+        colInput.setMaxWidth(larghezzaCampo);
+        grid.getColumnConstraints().addAll(colLabel, colInput);
         grid.addRow(0, new Label("Inizio"), new Label(p.getDataOraInizio().format(FORMATO)));
         grid.addRow(1, new Label("Fine"), new Label(p.getDataOraFine().format(FORMATO)));
         grid.addRow(2, new Label("Docente"), cbDocente);
