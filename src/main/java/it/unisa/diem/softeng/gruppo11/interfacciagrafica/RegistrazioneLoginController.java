@@ -225,11 +225,7 @@ public class RegistrazioneLoginController implements Initializable {
                     // la cattura di questa eccezione non comporta problemi di esecuzione
                 }
             } else {                                      // email o password errati
-                Alert a = new Alert(Alert.AlertType.ERROR);
-                a.setTitle("Accesso negato");
-                a.setHeaderText("Errore");
-                a.setContentText("Email o password errati");
-                a.showAndWait();
+                AlertHelper.mostra(Alert.AlertType.ERROR, "Accesso negato", "Errore", "Email o password errati");
                 passwordLogin.clear();
             }
         });
@@ -238,7 +234,7 @@ public class RegistrazioneLoginController implements Initializable {
             loginBtn.disableProperty().unbind();
             loginBtn.setDisable(false);
             service.getException().printStackTrace();
-            new Alert(Alert.AlertType.ERROR, "Errore di connessione al database").showAndWait();
+            AlertHelper.mostra(Alert.AlertType.ERROR, "Errore", "Errore di connessione", "Errore di connessione al database");
         });
 
         service.start();
@@ -269,8 +265,7 @@ public class RegistrazioneLoginController implements Initializable {
             stage.setTitle("Home");
         } catch (IOException ex) {
             ex.printStackTrace();
-            new Alert(Alert.AlertType.ERROR, "Impossibile aprire la Home").showAndWait();
-        }
+            AlertHelper.mostra(Alert.AlertType.ERROR, "Errore", "Errore di caricamento", "Impossibile aprire la Home");         }
     }
 
     /**

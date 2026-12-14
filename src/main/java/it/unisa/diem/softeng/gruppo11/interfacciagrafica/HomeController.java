@@ -231,8 +231,8 @@ public class HomeController implements Initializable {
         Alert conferma = new Alert(Alert.AlertType.CONFIRMATION, "Vuoi uscire dall'account?",
                 ButtonType.YES, ButtonType.NO);
         conferma.setTitle("Logout");
-        conferma.setHeaderText(null);
         conferma.initOwner(logoutButton.getScene().getWindow());
+        AlertHelper.applicaStileDialog(conferma, "Logout", "Conferma uscita");
 
         conferma.showAndWait().ifPresent(risposta -> {
             if (risposta == ButtonType.YES) {
@@ -288,7 +288,6 @@ public class HomeController implements Initializable {
     private void apriDialogModifica(Operatore o) {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle("Modifica Account");
-        dialog.setHeaderText("Modifica i dati del tuo account");
 
         TextField nomeField = new TextField(o.getNome());
         TextField cognomeField = new TextField(o.getCognome());
@@ -324,7 +323,8 @@ public class HomeController implements Initializable {
             cognomeField.textProperty(),
             emailField.textProperty()
         ));
-
+        
+        AlertHelper.applicaStileDialog(dialog, "Modifica Account", "");
         dialog.showAndWait().ifPresent(risposta -> {
             if (risposta == salva) {
                 String email = emailField.getText().trim();
