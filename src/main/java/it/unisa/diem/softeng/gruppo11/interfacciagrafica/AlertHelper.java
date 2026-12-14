@@ -22,7 +22,7 @@ import javafx.scene.image.*;
 import javafx.scene.layout.*;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Polygon;
+import javafx.scene.shape.*;
 import javafx.scene.text.*;
 
 /**
@@ -83,6 +83,7 @@ public class AlertHelper {
             logo.setFitWidth(24);
             logo.setFitHeight(24);
             logo.setPreserveRatio(true);
+            logo.setSmooth(true);
             topBar.getChildren().add(logo);
         }
 
@@ -98,14 +99,30 @@ public class AlertHelper {
 
         topBar.getChildren().addAll(titleLbl, spacer, closeBtn);
 
-        // --- CORPO CENTRALE (Icona arancione + Titolo + Testo) ---
-        javafx.scene.layout.StackPane iconBadge = new javafx.scene.layout.StackPane();
-        Polygon triangolo = new Polygon(22.0, 0.0, 44.0, 38.0, 0.0, 38.0);
-        triangolo.setFill(Color.web("#FF8C00"));
-        Label esclamativo = new Label("!");
-        esclamativo.setStyle("-fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 20px; -fx-padding: 6 0 0 0;");
-        iconBadge.getChildren().addAll(triangolo, esclamativo);
+       // --- CORPO CENTRALE (Icona dinamica in base al tipo di Alert) ---
+        StackPane iconBadge = new StackPane();
+        Alert.AlertType tipo = alert.getAlertType();
 
+        if (tipo == Alert.AlertType.INFORMATION) {
+            Circle cerchioInfo = new Circle(21);
+            cerchioInfo.setFill(Color.web("#1A4473"));
+            Label infoLbl = new Label("i");
+            infoLbl.setStyle("-fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-style: italic; -fx-font-size: 22px;");
+            iconBadge.getChildren().addAll(cerchioInfo, infoLbl);
+        } else if (tipo == Alert.AlertType.ERROR) {
+            Circle cerchioErr = new Circle(21);
+            cerchioErr.setFill(Color.web("#DC2626"));
+            Label errLbl = new Label("✕");
+            errLbl.setStyle("-fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 18px;");
+            iconBadge.getChildren().addAll(cerchioErr, errLbl);
+        } else {
+            Polygon triangolo = new Polygon(22.0, 0.0, 44.0, 38.0, 0.0, 38.0);
+            triangolo.setFill(Color.web("#FF8C00"));
+            Label esclamativo = new Label("!");
+            esclamativo.setStyle("-fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 20px; -fx-padding: 6 0 0 0;");
+            iconBadge.getChildren().addAll(triangolo, esclamativo);
+        }
+        
         VBox textBox = new VBox(5);
         textBox.setAlignment(Pos.CENTER_LEFT);
         if (intestazione != null && !intestazione.isEmpty()) {
