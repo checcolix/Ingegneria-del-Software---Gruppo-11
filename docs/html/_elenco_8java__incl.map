@@ -1,7 +1,0 @@
-<map id="src/main/java/it/unisa/diem/softeng/gruppo11/elenchi/Elenco.java" name="src/main/java/it/unisa/diem/softeng/gruppo11/elenchi/Elenco.java">
-<area shape="rect" id="Node000001" title="Definisce una struttura generica per la gestione di collezioni di elementi." alt="" coords="62,5,219,61"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="5,109,81,135"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="113,60,70,101,66,96,108,62"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="105,109,370,135"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="172,59,215,98,210,98,170,64"/>
-</map>

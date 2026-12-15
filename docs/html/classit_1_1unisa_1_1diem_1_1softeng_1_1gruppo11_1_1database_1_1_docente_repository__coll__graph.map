@@ -1,8 +1,0 @@
-<map id="it.unisa.diem.softeng.gruppo11.database.DocenteRepository" name="it.unisa.diem.softeng.gruppo11.database.DocenteRepository">
-<area shape="rect" id="Node000001" title="Gestisce le operazioni di persistenza degli oggetti Docente." alt="" coords="375,61,635,102"/>
-<area shape="rect" id="Node000002" href="$interfaceit_1_1unisa_1_1diem_1_1softeng_1_1gruppo11_1_1database_1_1_repository.html" title=" " alt="" coords="5,5,266,46"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="281,45,377,61,372,63,281,50"/>
-<area shape="rect" id="Node000003" href="$classit_1_1unisa_1_1diem_1_1softeng_1_1gruppo11_1_1database_1_1_database.html" title="Gestisce la connessione al database PostgreSQL." alt="" coords="5,117,266,158"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="281,113,377,101,372,102,281,118"/>
-<area shape="poly" id="edge3_Node000003_Node000003" title=" " alt="" coords="103,99,115,93,135,91,154,93,167,98,173,107,170,118,166,115,167,108,163,102,153,98,136,96,117,98,106,104"/>
-</map>

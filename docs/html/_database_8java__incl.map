@@ -1,9 +1,0 @@
-<map id="src/main/java/it/unisa/diem/softeng/gruppo11/database/Database.java" name="src/main/java/it/unisa/diem/softeng/gruppo11/database/Database.java">
-<area shape="rect" id="Node000001" title="Gestisce la connessione al database PostgreSQL." alt="" coords="160,5,326,61"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="5,109,142,135"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="192,61,112,104,109,99,187,62"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="165,109,320,135"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="245,59,245,95,241,92,241,63"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="344,109,499,135"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="299,59,385,102,380,102,298,64"/>
-</map>

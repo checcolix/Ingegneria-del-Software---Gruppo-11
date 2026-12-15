@@ -1,9 +1,0 @@
-<map id="src/main/java/it/unisa/diem/softeng/gruppo11/gestionespazi/Prenotazione.java" name="src/main/java/it/unisa/diem/softeng/gruppo11/gestionespazi/Prenotazione.java">
-<area shape="rect" id="Node000001" title="Definisce la struttura e le caratteristiche di una prenotazione." alt="" coords="345,5,558,61"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="5,109,298,135"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="360,62,209,107,208,102,354,62"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="322,109,581,135"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="453,59,454,95,449,92,450,63"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="604,109,771,135"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="526,59,643,103,638,103,525,64"/>
-</map>

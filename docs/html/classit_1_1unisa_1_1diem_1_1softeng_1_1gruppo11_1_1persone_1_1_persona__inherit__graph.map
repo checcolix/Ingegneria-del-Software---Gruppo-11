@@ -1,7 +1,0 @@
-<map id="it.unisa.diem.softeng.gruppo11.persone.Persona" name="it.unisa.diem.softeng.gruppo11.persone.Persona">
-<area shape="rect" id="Node000001" title="Classe astratta che modella una generica persona nel sistema." alt="" coords="5,39,259,79"/>
-<area shape="rect" id="Node000002" href="$classit_1_1unisa_1_1diem_1_1softeng_1_1gruppo11_1_1persone_1_1_docente.html" title="Rappresenta un docente del dipartimento universitario." alt="" coords="307,5,560,46"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="274,41,309,39,304,40,275,46"/>
-<area shape="rect" id="Node000003" href="$classit_1_1unisa_1_1diem_1_1softeng_1_1gruppo11_1_1persone_1_1_operatore.html" title="Importa la classe UUID del package java.util, utilizzata per generare identificativi univoci universa..." alt="" coords="307,71,560,111"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="274,71,309,77,304,78,274,77"/>
-</map>

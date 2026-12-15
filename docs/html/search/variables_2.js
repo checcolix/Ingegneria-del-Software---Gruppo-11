@@ -1,9 +1,0 @@
-var searchData=
-[
-  ['database_0',['database',['../classit_1_1unisa_1_1diem_1_1softeng_1_1gruppo11_1_1database_1_1_aula_repository.html#ac06288ee5d1c900faf28649dd1e41d3c',1,'it.unisa.diem.softeng.gruppo11.database.AulaRepository.database'],['../classit_1_1unisa_1_1diem_1_1softeng_1_1gruppo11_1_1database_1_1_docente_repository.html#aff7bd9af7cec86fb6f80a8581f77d512',1,'it.unisa.diem.softeng.gruppo11.database.DocenteRepository.database'],['../classit_1_1unisa_1_1diem_1_1softeng_1_1gruppo11_1_1database_1_1_operatore_repository.html#a64348d0bcf006171e599cf661918e71b',1,'it.unisa.diem.softeng.gruppo11.database.OperatoreRepository.database']]],
-  ['dataorafine_1',['dataOraFine',['../classit_1_1unisa_1_1diem_1_1softeng_1_1gruppo11_1_1gestionespazi_1_1_prenotazione.html#a5d32ba6af936bdf6193638cbde4fa6c9',1,'it::unisa::diem::softeng::gruppo11::gestionespazi::Prenotazione']]],
-  ['dataorainizio_2',['dataOraInizio',['../classit_1_1unisa_1_1diem_1_1softeng_1_1gruppo11_1_1gestionespazi_1_1_prenotazione.html#a09b76679a8c8bb48a9c902434925978a',1,'it::unisa::diem::softeng::gruppo11::gestionespazi::Prenotazione']]],
-  ['denominazioneattivita_3',['denominazioneAttivita',['../classit_1_1unisa_1_1diem_1_1softeng_1_1gruppo11_1_1gestionespazi_1_1_prenotazione.html#a2e99a9c6959deca0cbcf770582aef862',1,'it::unisa::diem::softeng::gruppo11::gestionespazi::Prenotazione']]],
-  ['dipartimento_4',['dipartimento',['../classit_1_1unisa_1_1diem_1_1softeng_1_1gruppo11_1_1persone_1_1_docente.html#a700eb83154f5a5ef11264a35a2e59913',1,'it::unisa::diem::softeng::gruppo11::persone::Docente']]],
-  ['docente_5',['docente',['../classit_1_1unisa_1_1diem_1_1softeng_1_1gruppo11_1_1gestionespazi_1_1_prenotazione.html#ac5c51770d6a941fe3d1f4622ad43336b',1,'it::unisa::diem::softeng::gruppo11::gestionespazi::Prenotazione']]]
-];
