@@ -124,7 +124,7 @@ public class OperatoreRepository implements Repository<Operatore>{
      */
     @Override
     public void elimina(Operatore elemento) throws DatabaseException{
-        String sql = "DELETE FROM aule WHERE token_account = ?";
+        String sql = "DELETE FROM operatori WHERE token_account = ?";
         try {
             Connection connection = database.getConnection();
             try (PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -132,7 +132,7 @@ public class OperatoreRepository implements Repository<Operatore>{
                 stmt.executeUpdate();
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Errore durante l'eliminazione dell'aula: " + e.getMessage());
+            throw new DatabaseException("Errore durante l'eliminazione dell'operatore: " + e.getMessage());
         }
     }
     
