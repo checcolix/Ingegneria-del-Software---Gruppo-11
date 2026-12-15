@@ -6,8 +6,7 @@ Gruppo 11 - Membri:
 * Bruno Alessio 0612710203
 * Centore Sebastiano 0612710202
 ---
-GitHub repository pubblicata il 13 dicembre 2026
-NB: per compilare il progetto tramite maven inserire un file con le credenziali nel formato richiesto nella cartella: 
+GitHub repository pubblicata il 14 dicembre 2026
 ---
 ### Descrizione
 
